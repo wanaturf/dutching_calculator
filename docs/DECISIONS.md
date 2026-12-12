@@ -1,0 +1,45 @@
+# Choix de conception
+
+Ce document garde la trace des décisions prises pendant la refonte, pour ne pas les remettre en cause par erreur.
+
+## Calculs
+
+- **Formules inchangées.** Sans décote, les résultats sont identiques à l'ancienne calculatrice (vérifié par `tests/test_equivalence.py`). Toute modification de `source/engine.js` doit repasser ce test.
+- **Arrondi au centime** pour les mises affichées.
+- **Gain visé = gain brut.** La commission est déduite à la fin : un gain visé de 50 € avec 5 % de commission donne 47,50 € encaissés. C'est voulu.
+- **Commission sur la somme finale seulement.** Le gain affiché sur chaque ligne (« Brut ») est avant commission.
+- **Remboursé (non-partant)** : le cheval est neutralisé. Sa mise est égale à la mise totale divisée par sa cote, de sorte que s'il gagne, on récupère la mise totale (gain nul). Fonctionne aussi en mode gain visé : les autres chevaux restent calés sur le gain visé.
+- **Décote de 0 à 90 %, par pas de 10.** Elle remplace l'ancien mode « Manual ». Le cheval décoté rapporte (1 − décote) fois le retour des autres chevaux. Le gain peut devenir négatif, jamais au point de perdre la mise totale. Une perte est surlignée sur la ligne et rappelée en rouge dans le ticket.
+- **Mise à la main** (menu ⋮ d'une ligne) : une seule ligne à la fois. À l'ouverture, le montant est entièrement sélectionné pour être remplacé.
+
+## Saisie
+
+- **Cotes au dixième** (PMU, par défaut) **ou au centième** (bookmakers étrangers), dans les Réglages. Les boutons − et + avancent de 0,1 ou 0,01. Cote minimale : 1,1 ou 1,01.
+- Une cote saisie hors du format n'est jamais modifiée d'elle-même ; elle se cale sur le format au prochain appui sur − ou +.
+- **+ sur une cote vide** met 2. Garder le doigt appuyé fait défiler, de plus en plus vite.
+- Sur PC : flèches haut et bas = un pas ; avec Maj = dix pas.
+- **Touche Entrée** : passe à la cote suivante ; sur la dernière ligne, ferme le clavier. Une nouvelle ligne ne s'ajoute que par le bouton Ajouter, qui n'ouvre pas le clavier.
+- Toucher une mise la copie (pour la coller sur le site de paris).
+- Pas de case « Placé » : jugée inutile.
+
+## Écran
+
+- **Ticket du bas (téléphone)** : toujours complet, sans dépliage. Gain net et bouton Vider, puis Retour, Cote finale, Commission. Pas de texte d'aide, sauf deux cas utiles : l'alerte rouge de perte, et la ligne grise quand le gain dépend du gagnant (ex. « 0,00 € si le n°1 gagne »).
+- **Vider** remet la liste à zéro, avec 6 secondes pour annuler.
+- Lignes par défaut : 7 sur PC, 2 sur téléphone.
+- **Pied de page** (crédit et version) : en bas de l'écran sur PC, en bas des Réglages sur téléphone.
+- **Écran de lancement** : 2 secondes, téléphone et tablette seulement, logo horizontal et « Bienvenue ! Prêt pour la prochaine course ? ». Suit le mode clair ou sombre. Un toucher le passe.
+- **Installation** : proposée uniquement sur téléphone et tablette (bandeau Android, instructions iPhone), jamais sur PC.
+- **Mise à jour** : l'appli compare sa version à `version.json` (à l'ouverture, au retour dans l'appli, toutes les 15 minutes) et affiche « Mise à jour disponible » avec un bouton Actualiser.
+
+## Préférences par défaut
+
+Français, euro, mode sombre, cotes au dixième. Langue, devise, thème et format de cote sont mémorisés sur l'appareil (stockage du navigateur, clé `wanaturf.v1`).
+
+## Identité visuelle
+
+- Couleurs mode sombre : fond `#08112C`, cartes `#0F1B3E`, champs `#16264F`, traits `#24345E`, texte `#EEF1F8`, texte secondaire `#9AA7C7`, or `#D3B34C`, dégradé or `#D3B34C` → `#F2E3BB`, logo `#E2C46E`, gain `#5FD49B`, perte `#FF8A80`.
+- Couleurs mode clair : fond `#F1F3F8`, cartes `#FFFFFF`, texte `#08112C`, texte secondaire `#55607E`, or `#C9A640`, logo `#B08A2A`, mot WanaTurf `#08112C`, gain `#157548`, perte `#C62828`.
+- Polices : Barlow (texte) et Barlow Condensed (chiffres), hébergées avec le site.
+- Logos : vectorisés à partir des deux images d'origine (`marque/originaux`). Le logo horizontal (tête de cheval + WanaTurf) sert dans l'en-tête et l'écran de lancement ; le dessin du jockey au poteau (sans texte) sert de filigrane sur téléphone et d'illustration dans l'en-tête sur PC. Le logo vertical complet (avec WANA TURF) n'est pas utilisé dans l'appli pour l'instant.
+- Réglages en boutons segmentés (EN | FR, € | £, 3,5 | 3,45, clair | sombre), pas de drapeaux : un drapeau désigne un pays, pas une langue.

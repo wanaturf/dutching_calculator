@@ -1,0 +1,127 @@
+/* WanaTurf dutching engine.
+   Same formulas as the 2025 calculator; additions:
+   - profit cut per horse (0 to 0.9 in steps of 0.1): the horse is staked as if its chance were cut by that share,
+     so its return is (1 - cut) x the return of the full horses (it can end in a loss, never the whole stake);
+   - refunded horses are honoured in target-profit mode;
+   - a manual stake can sit alongside cuts and refunds. */
+const WTEngine = (() => {
+  const MIN_ODDS = 1.01, MAX_ODDS = 1000;
+
+  function parseNum(v) {
+    if (v === null || v === undefined) return NaN;
+    const s = String(v).trim().replace(/[\s  ]/g, '').replace(',', '.');
+    if (s === '' || !/^\+?(\d+\.?\d*|\.\d+)$/.test(s)) return NaN;
+    return parseFloat(s);
+  }
+
+  function compute(input) {
+    const errors = [];
+    const mode = input.mode === 'target' ? 'target' : 'stake';
+    const commissionOn = !!input.commissionOn;
+    const rate = commissionOn ? ((parseNum(input.commissionRate) || 0) / 100) : 0;
+
+    const rows = (input.rows || []).map((r, i) => {
+      const raw = r.odds === undefined || r.odds === null ? '' : String(r.odds).trim();
+      const o = parseNum(raw);
+      const filled = raw !== '';
+      const invalid = filled && !(o >= MIN_ODDS && o <= MAX_ODDS);
+      return {
+        i,
+        odds: filled && !invalid ? o : 0,
+        invalid,
+        refund: !!r.refund && !r.manual,
+        cut: (!r.refund && !r.manual) ? (+r.cut || 0) : 0,
+        manual: !!r.manual,
+        manualStake: parseNum(r.manualStake) || 0
+      };
+    });
+
+    const valid = rows.filter(r => r.odds > 0);
+    const hasInvalid = rows.some(r => r.invalid);
+    if (hasInvalid) errors.push('oddsRange');
+    const manual = valid.find(r => r.manual) || null;
+    const refunds = valid.filter(r => r.refund && r !== manual);
+    const others = valid.filter(r => !r.refund && r !== manual);
+    const weight = r => 1 - r.cut;
+
+    let pRefund = 0; refunds.forEach(r => { pRefund += 1 / r.odds; });
+    let W = 0; others.forEach(r => { W += weight(r) / r.odds; });
+    let coverage = 0; valid.forEach(r => { coverage += 1 / r.odds; });
+    const best = others.length ? Math.max(...others.map(weight)) : 0;
+
+    let total;
+    let target = null;
+    if (mode === 'target') {
+      target = parseNum(input.target) || 0;
+      total = 0;
+      if (target > 0 && valid.length && !hasInvalid) {
+        const sm = manual ? manual.manualStake : 0;
+        const k = W > 0 ? best * (1 - pRefund) / W - 1 : 0;
+        if (k > 0) total = (target + best * sm / W) / k;
+        else errors.push('targetUnreachable');
+      }
+    } else {
+      total = parseNum(input.total) || 0;
+    }
+
+    let ok = total > 0 && valid.length > 0 && !hasInvalid;
+    const out = rows.map(r => ({ i: r.i, invalid: r.invalid, active: r.odds > 0, chance: r.odds > 0 ? 1 / r.odds : null, stake: null, ret: null, gross: null }));
+
+    if (ok) {
+      let remaining = total;
+      if (manual) {
+        if (manual.manualStake >= total) { ok = false; errors.push('manualTooHigh'); }
+        else remaining = total - manual.manualStake;
+      }
+      if (ok) {
+        let refundStake = 0;
+        refunds.forEach(r => { refundStake += total / r.odds; });
+        if (refundStake > 0) remaining = remaining - refundStake;
+        if (others.length > 0 && remaining <= 0) { ok = false; errors.push('refundInvalid'); }
+        else {
+          const R = W > 0 ? remaining / W : 0;
+          valid.forEach(r => {
+            const o = out[r.i];
+            if (r === manual) { o.stake = r.manualStake; o.ret = o.stake * r.odds; }
+            else if (r.refund) { o.stake = total / r.odds; o.ret = total; }
+            else if (r.cut) { o.ret = weight(r) * R; o.stake = o.ret / r.odds; }
+            else { o.stake = R / r.odds; o.ret = R; }
+            o.gross = o.ret - total;
+          });
+        }
+      }
+    }
+
+    const result = { ok, errors, mode, total, target, coverage, rate, rows: out, summary: null };
+    if (ok) {
+      const act = out.filter(o => o.active);
+      const fee = g => (commissionOn && g > 0) ? g * rate : 0;
+      const maxRet = Math.max(...act.map(o => o.ret));
+      const minRet = Math.min(...act.map(o => o.ret));
+      const gross = maxRet - total, commission = fee(gross);
+      const worstGross = minRet - total;
+      let sumStakes = 0; act.forEach(o => { sumStakes += o.stake; });
+      act.forEach(o => { o.net = o.gross - fee(o.gross); });
+      result.summary = {
+        finalReturn: maxRet,
+        gross,
+        commission,
+        net: gross - commission,
+        netReturn: maxRet - commission,
+        finalOdds: maxRet / total,
+        worstGross,
+        worstNet: worstGross - fee(worstGross),
+        uniform: Math.abs(maxRet - minRet) < 1e-9,
+        bestRows: act.filter(o => Math.abs(o.ret - maxRet) < 1e-9).map(o => o.i),
+        worstRows: act.filter(o => Math.abs(o.ret - minRet) < 1e-9).map(o => o.i),
+        lossRows: act.filter(o => o.gross < -0.004999).map(o => o.i),
+        sumStakes
+      };
+      if (result.summary.net < 0) errors.push('negativeProfit');
+    }
+    return result;
+  }
+
+  return { compute, parseNum, MIN_ODDS, MAX_ODDS };
+})();
+if (typeof module !== 'undefined') module.exports = WTEngine;

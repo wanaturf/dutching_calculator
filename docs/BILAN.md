@@ -9,8 +9,8 @@ Un outil gratuit, d'abord pour soi, ses amis et sa famille, qui se fasse connaî
 ## Ordre des étapes
 
 1. **Choisir le nom** (WanaTurf ou une marque plus neutre si l'on vise aussi les paris sportifs), puis vérifier la disponibilité du nom de domaine et chercher une marque déposée identique sur le site de l'INPI.
-2. **Acheter le nom de domaine** (un .com pour l'international, et si possible le .fr qui redirige vers lui). Compter en général une dizaine à une vingtaine d'euros par an. Pas besoin d'hébergeur payant : Netlify héberge gratuitement et fournit le HTTPS.
-3. **Brancher le domaine sur Netlify, avant de diffuser l'appli.** Une appli installée reste liée à son adresse : changer d'adresse plus tard oblige chacun à la réinstaller.
+2. **Acheter le nom de domaine** (un .com pour l'international, et si possible le .fr qui redirige vers lui). Compter en général une dizaine à une vingtaine d'euros par an. Pas besoin d'hébergeur payant : Cloudflare Pages héberge gratuitement et fournit le HTTPS.
+3. **Brancher le domaine sur Cloudflare Pages, avant de diffuser l'appli.** Dans le projet Pages, ajouter le domaine personnalisé. Pour l'adresse sans « www », la gestion DNS du domaine doit être confiée à Cloudflare. Une appli installée reste liée à son adresse : changer d'adresse plus tard oblige chacun à la réinstaller.
 4. **Ajouter le mode Paris sportifs** dans l'appli existante.
 5. **Écrire les pages du site** (voir plus bas), avec mentions légales, confidentialité et jeu responsable.
 6. **Corriger le message d'installation iPhone** et ajouter un QR code sur la version PC.
@@ -68,7 +68,7 @@ Le site est visible partout, mais Google montre les pages françaises aux recher
 
 ## Sources consultées
 
-- Netlify, HTTPS et domaines : https://docs.netlify.com/domains/secure-domains-with-https/https-ssl/
+- Cloudflare Pages, domaines personnalisés : https://developers.cloudflare.com/pages/configuration/custom-domains/
 - Google Play, jeux d'argent : https://support.google.com/googleplay/android-developer/answer/9877032
 - Google Play, test fermé (12 testeurs) : https://support.google.com/googleplay/android-developer/answer/14151465
 - PWA sur Google Play (Bubblewrap) : https://developers.google.com/codelabs/pwa-in-play

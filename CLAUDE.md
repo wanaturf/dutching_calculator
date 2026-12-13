@@ -1,0 +1,100 @@
+# WanaTurf : consignes pour Claude
+
+WanaTurf est une calculatrice de dutching en PWA (application web installable, utilisable hors connexion). Ce fichier reprend `docs/REPRISE-AVEC-CLAUDE.md` et `docs/DECISIONS.md`. Ces deux documents, avec `docs/BILAN.md` et `README.md`, restent la référence détaillée.
+
+## Règles absolues
+
+- **Ne jamais modifier les formules de calcul sans mon accord explicite.** Cela couvre `source/engine.js` (`WTEngine.compute`) et tout comportement qui change un montant affiché : mises, retours, gains, commission, remboursé, décote, gain visé, arrondis. Proposer le changement, expliquer son effet sur les résultats, puis attendre ma réponse.
+- Toute modification de `source/engine.js` doit repasser le test d'équivalence avec `"diff": 0`.
+- **Toujours répondre en français.** L'appli tutoie l'utilisateur (« Saisis les cotes… »).
+- Ne pas remettre en cause les choix listés dans `docs/DECISIONS.md` sans me le demander.
+
+## Façon de travailler
+
+- Avant un changement important (calculs, organisation de l'écran, marque), proposer et attendre l'accord.
+- Toujours tester sur téléphone (390 px de large, et 360 px) et sur PC (1024 et 1440 px), en mode clair et en mode sombre.
+- À chaque livraison :
+  1. nouveau numéro de version (`VERSION`) et nouvelle date (`DATE`, format AAAA-MM-JJ) dans `outils/build.py` ;
+  2. `python outils/build.py` ;
+  3. `python tests/test_equivalence.py 200`, qui doit afficher `"diff": 0` ;
+  4. rappeler la version affichée en bas de l'appli.
+- Ne jamais modifier à la main les fichiers produits par le build (`site/index.html`, `site/sw.js`, `site/manifest.webmanifest`, `site/version.json`, `site/_headers`, `apercu.html`) : modifier `source/` ou `outils/build.py`, puis relancer le build. Le nom du cache dans `site/sw.js` contient l'heure du build : il change à chaque lancement.
+
+## Publication
+
+- Hébergement : **Cloudflare Pages**, relié à ce dépôt GitHub. Dossier de publication : `site`. Aucune commande de build : le dossier `site` est construit en local par `outils/build.py`, puis envoyé dans le dépôt.
+- Cloudflare Pages publie automatiquement chaque envoi sur la branche de production : un push sur cette branche met la version en ligne.
+- Le fichier `site/_headers` règle le cache (même syntaxe que sous Netlify, reprise par Cloudflare Pages).
+- Une appli installée reste liée à son adresse : changer d'adresse oblige chacun à la réinstaller.
+
+## Architecture technique
+
+- **Un seul fichier d'interface** : `source/app.html` contient le HTML, le CSS et le JavaScript. Quatre repères y sont remplacés par `outils/build.py` :
+  - `/*@@ENGINE@@*/` : le contenu de `source/engine.js` ;
+  - `<!--@@HEAD@@-->` : polices et liens PWA (locaux pour `site/`, Google Fonts pour `apercu.html`) ;
+  - `/*@@PWA@@*/false` : `true` dans `site/` (installation, service worker, vérification des mises à jour) ;
+  - `/*@@VERSION@@*/{ v: 'dev', d: '' }` : la version et la date.
+- **Moteur de calcul** : `WTEngine.compute(input)` dans `source/engine.js`, fonction pure.
+  - Entrée : `mode` (`'stake'` ou `'target'`), `total`, `target`, `commissionOn`, `commissionRate`, `rows` (chaque ligne : `odds`, `cut` de `''` à `'0.9'`, `refund`, `manual`, `manualStake`). Les nombres peuvent être saisis avec une virgule.
+  - Sortie : `ok`, `mode`, `total`, `target`, `coverage`, `rate`, `errors` (`oddsRange`, `manualTooHigh`, `refundInvalid`, `targetUnreachable`, `negativeProfit`), `rows` (`stake`, `ret`, `gross`, `net`, `chance`, `invalid`, `active`) et `summary` (`finalReturn`, `gross`, `commission`, `net`, `netReturn`, `finalOdds`, `worstGross`, `worstNet`, `uniform`, `bestRows`, `worstRows`, `lossRows`, `sumStakes`).
+- **État de l'appli** : objet `S` enregistré dans le stockage du navigateur sous la clé `wanaturf.v1` (`v`, `lang`, `cur`, `theme`, `oddsFmt`, `mode`, `total`, `target`, `commOn`, `rate`, `rows`). Autres clés : `wanaturf.install` (bandeau d'installation repoussé de 3 jours) et `wanaturf.seen` (dernière version vue).
+- **Thème** : attribut `data-mode` (`dark` ou `light`) sur `<html>`, posé avant l'affichage par un petit script en tête de page. Ne pas utiliser `data-theme`, déjà pris par l'aperçu des artefacts Claude.
+- **Textes** : objet `TX` avec `en` et `fr`. Les éléments portant `data-t="clé"` sont traduits automatiquement.
+- **Mise en page** : moins de 1024 px = téléphone (cartes empilées, ticket fixe en bas, réglages dans une feuille) ; 1024 px et plus = PC (deux colonnes, tableau, ticket collant à gauche) ; entre 1024 et 1279 px, les colonnes Chance et Retour sont masquées.
+- **Écran de lancement** : masqué sur PC grâce à la classe `nosplash` posée en tête de page ; supprimé par JavaScript au bout de 2,5 s, car le réglage « réduire les animations » coupe les animations CSS.
+- **PWA** : `site/sw.js` met tout en cache pour le hors connexion ; `version.json` n'est jamais mis en cache et sert à détecter les nouvelles versions.
+
+## Organisation des dossiers
+
+- `site/` : le site prêt à publier (produit par le build).
+- `source/` : `app.html` (interface), `engine.js` (calculs), polices, icônes.
+- `outils/` : `build.py` fabrique `site/` et `apercu.html` à partir de `source/` ; `icones.py` régénère les icônes.
+- `tests/` : `test_equivalence.py` compare les calculs avec l'ancienne calculatrice.
+- `reference/` : l'ancienne calculatrice (version Gemini), référence des tests. Ne pas la modifier.
+- `marque/` : logos en SVG, icône, images d'origine.
+- `docs/` : choix de conception, bilan stratégique, fiche de reprise.
+
+## Tests
+
+- Prérequis : `pip install playwright` puis `playwright install chromium`. La variable d'environnement `CHROME_PATH` permet d'utiliser un Chrome déjà installé.
+- `python outils/build.py` puis `python tests/test_equivalence.py 200` : le résultat doit afficher `"diff": 0` (comparaison avec `reference/ancienne-version-gemini.html` sur 200 cas tirés au hasard). Les cas avec décote ne sont pas comparés, l'ancienne version ne la connaissait pas.
+
+## Choix de conception à respecter (résumé de `docs/DECISIONS.md`)
+
+### Calculs
+
+- Formules inchangées : sans décote, résultats identiques à l'ancienne calculatrice.
+- Arrondi au centime pour les mises affichées.
+- Gain visé = gain brut : la commission est déduite à la fin (50 € visés avec 5 % de commission donnent 47,50 € encaissés). C'est voulu.
+- Commission sur la somme finale seulement ; le « Brut » de chaque ligne est avant commission.
+- Remboursé (non-partant) : mise = mise totale / cote, donc s'il gagne on récupère la mise totale (gain nul). Fonctionne aussi en gain visé : les autres chevaux restent calés sur le gain visé.
+- Décote de 0 à 90 %, par pas de 10 (remplace l'ancien mode « Manual ») : le cheval décoté rapporte (1 − décote) fois le retour des autres. Le gain peut devenir négatif, jamais au point de perdre la mise totale. La perte est surlignée sur la ligne et rappelée en rouge dans le ticket.
+- Mise à la main (menu ⋮) : une seule ligne à la fois ; à l'ouverture, le montant est entièrement sélectionné.
+
+### Saisie
+
+- Cotes au dixième (PMU, par défaut) ou au centième, dans les Réglages. − et + avancent de 0,1 ou 0,01 ; cote minimale 1,1 ou 1,01.
+- Une cote hors format n'est jamais modifiée d'elle-même ; elle se cale au prochain appui sur − ou +.
+- + sur une cote vide met 2 ; appui long = défilement de plus en plus rapide. Sur PC : flèches haut et bas = un pas, avec Maj = dix pas.
+- Entrée passe à la cote suivante ; sur la dernière ligne, ferme le clavier. Une ligne ne s'ajoute que par le bouton Ajouter, qui n'ouvre pas le clavier.
+- Toucher une mise la copie. Pas de case « Placé ».
+
+### Écran
+
+- Ticket du bas (téléphone) toujours complet, sans dépliage : gain net et Vider, puis Retour, Cote finale, Commission. Pas de texte d'aide, sauf l'alerte rouge de perte et la ligne grise quand le gain dépend du gagnant.
+- Vider remet la liste à zéro, avec 6 secondes pour annuler.
+- Lignes par défaut : 7 sur PC, 2 sur téléphone.
+- Pied de page (crédit et version) : en bas de l'écran sur PC, en bas des Réglages sur téléphone.
+- Écran de lancement : 2 s, téléphone et tablette seulement, logo horizontal et « Bienvenue ! Prêt pour la prochaine course ? », suit le thème, un toucher le passe.
+- Installation proposée uniquement sur téléphone et tablette, jamais sur PC.
+- Mise à jour : comparaison avec `version.json` (à l'ouverture, au retour dans l'appli, toutes les 15 minutes), bandeau « Mise à jour disponible » avec bouton Actualiser.
+
+### Préférences et identité visuelle
+
+- Par défaut : français, euro, mode sombre, cotes au dixième. Mémorisés sur l'appareil.
+- Couleurs, polices (Barlow, Barlow Condensed, hébergées avec le site) et usage des logos : voir `docs/DECISIONS.md`, section « Identité visuelle ».
+- Réglages en boutons segmentés (EN | FR, € | £, 3,5 | 3,45, clair | sombre), pas de drapeaux.
+
+## Points ouverts
+
+Voir `docs/BILAN.md`, sections « Ordre des étapes » et « Mis de côté pour plus tard ». Correction connue à faire : le message d'installation iPhone dit « Touche Partager », alors que sous iOS 26 ce bouton est rangé derrière « ··· » dans Safari.

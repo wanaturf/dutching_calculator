@@ -17,7 +17,7 @@ Version actuelle : **1.5 du 12/12/2026**. © WanaTurf, tous droits réservés.
 
 | Dossier | Contenu |
 |---|---|
-| `site/` | **Le site prêt à publier.** C'est ce dossier que Netlify met en ligne. |
+| `site/` | **Le site prêt à publier.** C'est ce dossier que Cloudflare Pages met en ligne. |
 | `source/` | Les sources : `app.html` (interface), `engine.js` (calculs), polices, icônes. |
 | `outils/` | `build.py` fabrique `site/` à partir de `source/`. `icones.py` régénère les icônes. |
 | `tests/` | `test_equivalence.py` compare les calculs avec l'ancienne calculatrice. |
@@ -25,17 +25,18 @@ Version actuelle : **1.5 du 12/12/2026**. © WanaTurf, tous droits réservés.
 | `marque/` | Logos en SVG (or pour fond sombre, marine ou clair pour fond clair), icône, images d'origine. |
 | `docs/` | Choix de conception, bilan stratégique, et fiche pour reprendre le projet avec Claude. |
 
-## Publier sur Netlify
+## Publier sur Cloudflare Pages
 
-**Sans GitHub (glisser-déposer)** : sur app.netlify.com, ouvre ton site, onglet *Deploys*, puis glisse le dossier `site` dans la zone de dépôt.
-
-**Avec ce dépôt GitHub** : dans Netlify, ouvre ton site existant (pour garder la même adresse), puis *Site configuration* > *Build & deploy* > *Link repository*, et choisis ce dépôt. Réglages :
+**Avec ce dépôt GitHub (recommandé)** : sur dash.cloudflare.com, ouvre *Workers & Pages*, crée une application de type *Pages* en la reliant à Git, puis choisis ce dépôt. Réglages :
+- Framework preset : *None*
 - Build command : *(vide)*
-- Publish directory : `site`
+- Build output directory : `site`
 
-Ensuite, chaque modification envoyée sur GitHub est publiée automatiquement.
+Ensuite, chaque modification envoyée sur la branche de production du dépôt est publiée automatiquement. Le site est servi en HTTPS à l'adresse `nom-du-projet.pages.dev`, en attendant un nom de domaine. Le fichier `site/_headers` (règles de cache) est pris en compte tel quel.
 
-Important : une appli installée reste liée à son adresse. Si l'adresse change (nouveau nom de domaine), il faudra la réinstaller. Mieux vaut brancher le nom de domaine définitif avant de diffuser l'appli.
+**Sans GitHub (glisser-déposer)** : dans *Workers & Pages*, crée une application *Pages* par envoi direct de fichiers, puis glisse le dossier `site`. Attention : un projet créé ainsi ne peut pas être relié à GitHub par la suite, il faudrait en créer un nouveau (donc une nouvelle adresse).
+
+Important : une appli installée reste liée à son adresse. Si l'adresse change (passage de Netlify à Cloudflare, nouveau nom de domaine), il faudra la réinstaller. Mieux vaut brancher le nom de domaine définitif avant de diffuser l'appli.
 
 ## Modifier et republier
 

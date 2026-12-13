@@ -1,0 +1,13 @@
+// Réglages Cloudflare Workers : publie le dossier « site » tel quel, sans programme côté serveur.
+// "name" doit rester identique au nom du projet dans Cloudflare.
+{
+  "name": "dutching-calculator",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./site"
+  },
+  // Adresse principale : dutching-calculator.<ton-sous-domaine>.workers.dev
+  "workers_dev": true,
+  // Adresses d'aperçu, pour tester une branche avant de la publier sur main
+  "preview_urls": true
+}

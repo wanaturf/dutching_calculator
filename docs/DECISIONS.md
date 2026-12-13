@@ -26,6 +26,7 @@ Ce document garde la trace des décisions prises pendant la refonte, pour ne pas
 
 - **Ticket du bas (téléphone)** : toujours complet, sans dépliage. Gain net et bouton Vider, puis Retour, Cote finale, Commission. Pas de texte d'aide, sauf deux cas utiles : l'alerte rouge de perte, et la ligne grise quand le gain dépend du gagnant (ex. « 0,00 € si le n°1 gagne »).
 - **Gain visé** : la mise totale à jouer est mise en évidence dans un encadré doré, montant en gros chiffres dorés comme les mises (sous les deux champs sur téléphone, entre le gain visé et la commission sur PC). Dans le ticket, « Mise totale » passe aussi en doré. Rien ne change en mise fixe.
+- **Lignes Cote et Décote sur téléphone** : alignées au pixel près, boutons − et + l'un sous l'autre, champs de même largeur (62 px ; 52 px et boutons de 36 px sous 390 px de large). Les montants de la mise et du brut gardent leur taille et ne rétrécissent que s'ils ne tiennent pas dans la colonne.
 - **Vider** remet la liste à zéro, avec 3 secondes pour annuler (6 secondes jusqu'à la 1.6, jugé trop long).
 - Lignes par défaut : 7 sur PC, 2 sur téléphone.
 - **Pied de page** (crédit et version) : en bas de l'écran sur PC, en bas des Réglages sur téléphone.

@@ -86,6 +86,7 @@ WanaTurf est une calculatrice de dutching en PWA (application web installable, u
 
 - Ticket du bas (téléphone) toujours complet, sans dépliage : gain net et Vider, puis Retour, Cote finale, Commission. Pas de texte d'aide, sauf l'alerte rouge de perte et la ligne grise quand le gain dépend du gagnant.
 - Gain visé : mise totale à jouer dans un encadré doré (sous les deux champs sur téléphone, entre le gain visé et la commission sur PC), et « Mise totale » en doré dans le ticket. Rien ne change en mise fixe.
+- Téléphone : lignes Cote et Décote alignées (mêmes boutons − et +, champs de même largeur : 62 px, ou 52 px sous 390 px). Mise et brut ne rétrécissent que s'ils ne tiennent pas (variable CSS `--n` = nombre de caractères, posée par le script, et requêtes de conteneur). Toujours vérifier qu'aucun montant ne déborde à 360 px.
 - Vider remet la liste à zéro, avec 3 secondes pour annuler.
 - Lignes par défaut : 7 sur PC, 2 sur téléphone.
 - Pied de page (crédit et version) : en bas de l'écran sur PC, en bas des Réglages sur téléphone.

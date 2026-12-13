@@ -170,7 +170,7 @@ html.nosplash #splash{display:none}
 #rowMenu{position:fixed}
 .rows{display:grid;gap:10px}
 .sel.head-row{display:none}
-.sel{display:grid;grid-template-columns:40px 132px minmax(0,1fr) 22px;grid-template-areas:"no odds stake menu" "no odds gross menu" "cut cut cut cut";gap:2px 8px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:18px;background:var(--card)}
+.sel{display:grid;grid-template-columns:40px 150px minmax(0,1fr) 22px;grid-template-areas:"no odds stake menu" "no odds gross menu" "cut cut cut cut";gap:2px 8px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:18px;background:var(--card)}
 .sel.loss,.sel.bad{border-color:var(--neg)}
 .c-no{grid-area:no}.c-odds{grid-area:odds;display:grid;gap:2px}.c-chance{grid-area:chance;display:none}.c-stake{grid-area:stake;text-align:right}.c-ret{grid-area:ret;display:none;text-align:right}.c-gross{grid-area:gross;display:flex;justify-content:flex-end;align-items:baseline;gap:6px}.c-gross .v{font-size:16px}.c-menu{grid-area:menu}.c-cut{grid-area:cut}
 .c-loss,.c-err{grid-column:1/-1}
@@ -197,6 +197,15 @@ html.nosplash #splash{display:none}
 .cv{flex:none;width:62px;height:44px;border-radius:22px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font:600 18px/1 'Barlow Condensed',sans-serif;color:var(--muted);white-space:nowrap}
 .cv.on{border-color:var(--gold);background:var(--sel);color:var(--ink);font-weight:700}
 .c-cut .lb{flex:none;margin-right:2px}
+@media (max-width:1023px){
+.c-cut{gap:8px}.c-cut .lb{width:40px;margin-right:0;white-space:nowrap}
+.c-stake,.c-gross{container-type:inline-size}
+/* --n = nombre de caractères du montant (posé par le script) : le texte rétrécit seulement s'il ne tient pas dans la colonne */
+.c-gross{--lbw:30px}:root[lang=en] .c-gross{--lbw:36px}
+.c-stake .v{font-size:max(13px,min(26px,calc(100cqi / (var(--n,8) * .44))))}.c-stake .v.long{font-size:max(13px,min(21px,calc(100cqi / (var(--n,8) * .44))))}
+.c-gross .v{font-size:max(11px,min(16px,calc((100cqi - var(--lbw)) / (var(--n,8) * .43))))}.c-gross .v.long{font-size:max(11px,min(15px,calc((100cqi - var(--lbw)) / (var(--n,8) * .43))))}
+}
+@media (max-width:389px){.sel{grid-template-columns:40px 132px minmax(0,1fr) 22px}.ob{width:36px}.cv{width:52px}}
 .cut{flex:1;height:44px;border-radius:22px;border:1px solid var(--line);background:none;color:var(--muted);font-size:13px;font-weight:500;padding:0 2px;white-space:nowrap}
 .cut.wide{flex:1}
 .cut[aria-pressed=true]{border-color:var(--gold);background:var(--sel);color:var(--ink);font-weight:600}
@@ -524,7 +533,7 @@ function update() {
     const el = document.querySelector(`.sel[data-id="${r.id}"]`);
     if (!el) return;
     const o = res.rows[i], n = label(r, i);
-    const put = (k, txt, cls) => { const v = el.querySelector(`[data-o="${k}"]`); if (!v) return; v.textContent = txt; v.className = 'v' + (cls ? ' ' + cls : '') + (txt.length > 8 ? ' long' : ''); };
+    const put = (k, txt, cls) => { const v = el.querySelector(`[data-o="${k}"]`); if (!v) return; v.textContent = txt; v.className = 'v' + (cls ? ' ' + cls : '') + (txt.length > 8 ? ' long' : ''); v.style.setProperty('--n', txt.length); };
     put('chance', o.chance ? pct(o.chance) : '–');
     if (res.ok && o.active) {
       put('stake', money(o.stake));

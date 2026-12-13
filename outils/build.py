@@ -16,7 +16,7 @@ import json
 import shutil
 from pathlib import Path
 
-VERSION = '1.6.1'
+VERSION = '1.6.2'
 DATE = '2026-12-13'  # format AAAA-MM-JJ, affiché « 13/12/2026 » dans l'appli
 
 ROOT = Path(__file__).resolve().parent.parent

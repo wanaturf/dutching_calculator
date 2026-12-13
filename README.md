@@ -17,24 +17,23 @@ Version actuelle : **1.5 du 12/12/2026**. © WanaTurf, tous droits réservés.
 
 | Dossier | Contenu |
 |---|---|
-| `site/` | **Le site prêt à publier.** C'est ce dossier que Cloudflare Pages met en ligne. |
+| `site/` | **Le site prêt à publier.** C'est ce dossier que Cloudflare met en ligne. |
 | `source/` | Les sources : `app.html` (interface), `engine.js` (calculs), polices, icônes. |
 | `outils/` | `build.py` fabrique `site/` à partir de `source/`. `icones.py` régénère les icônes. |
 | `tests/` | `test_equivalence.py` compare les calculs avec l'ancienne calculatrice. |
 | `reference/` | L'ancienne calculatrice (version Gemini), qui sert de référence aux tests. |
 | `marque/` | Logos en SVG (or pour fond sombre, marine ou clair pour fond clair), icône, images d'origine. |
 | `docs/` | Choix de conception, bilan stratégique, et fiche pour reprendre le projet avec Claude. |
+| `wrangler.jsonc` | Réglages de publication pour Cloudflare Workers. |
 
-## Publier sur Cloudflare Pages
+## Publier sur Cloudflare
 
-**Avec ce dépôt GitHub (recommandé)** : sur dash.cloudflare.com, ouvre *Workers & Pages*, crée une application de type *Pages* en la reliant à Git, puis choisis ce dépôt. Réglages :
-- Framework preset : *None*
-- Build command : *(vide)*
-- Build output directory : `site`
+Le site est publié par Cloudflare **Workers**, dans le projet `dutching-calculator` relié à ce dépôt GitHub. Le fichier `wrangler.jsonc`, à la racine, lui indique de publier le dossier `site` tel quel : aucun programme côté serveur, aucune commande de build. Le nom inscrit dans ce fichier doit rester identique au nom du projet dans Cloudflare.
 
-Ensuite, chaque modification envoyée sur la branche de production du dépôt est publiée automatiquement. Le site est servi en HTTPS à l'adresse `nom-du-projet.pages.dev`, en attendant un nom de domaine. Le fichier `site/_headers` (règles de cache) est pris en compte tel quel.
-
-**Sans GitHub (glisser-déposer)** : dans *Workers & Pages*, crée une application *Pages* par envoi direct de fichiers, puis glisse le dossier `site`. Attention : un projet créé ainsi ne peut pas être relié à GitHub par la suite, il faudrait en créer un nouveau (donc une nouvelle adresse).
+- **Branche `main`** : chaque envoi est publié automatiquement à l'adresse officielle (`dutching-calculator.<ton-sous-domaine>.workers.dev`, en attendant un nom de domaine).
+- **Autres branches** : chaque envoi crée un **aperçu** avec sa propre adresse, pour tester sur téléphone et sur PC avant de fusionner dans `main`. Pour trouver cette adresse : sur GitHub, à côté du commit, clique sur la coche verte puis sur *Details* en face de « Workers Builds: dutching-calculator ». Ne pas installer l'appli depuis un aperçu : la tester dans le navigateur.
+- **Si une publication échoue** (croix rouge sur GitHub), le même lien *Details* mène au journal de Cloudflare, qui en donne la cause.
+- Le fichier `site/_headers` (règles de cache) est pris en compte tel quel.
 
 Important : une appli installée reste liée à son adresse. Si l'adresse change (passage de Netlify à Cloudflare, nouveau nom de domaine), il faudra la réinstaller. Mieux vaut brancher le nom de domaine définitif avant de diffuser l'appli.
 
@@ -44,7 +43,7 @@ Important : une appli installée reste liée à son adresse. Si l'adresse change
 2. Dans `outils/build.py`, change `VERSION` et `DATE`.
 3. Lance `python outils/build.py` (Python 3 suffit, rien à installer).
 4. Ouvre `apercu.html` dans ton navigateur pour vérifier.
-5. Republie le dossier `site` (ou envoie les fichiers sur GitHub).
+5. Envoie les modifications sur une branche GitHub, teste l'aperçu sur téléphone et sur PC, puis fusionne dans `main` pour publier.
 
 Les téléphones qui ont installé l'appli affichent alors « Mise à jour disponible » avec un bouton Actualiser.
 

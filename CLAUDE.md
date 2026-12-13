@@ -22,9 +22,12 @@ WanaTurf est une calculatrice de dutching en PWA (application web installable, u
 
 ## Publication
 
-- Hébergement : **Cloudflare Pages**, relié à ce dépôt GitHub. Dossier de publication : `site`. Aucune commande de build : le dossier `site` est construit en local par `outils/build.py`, puis envoyé dans le dépôt.
-- Cloudflare Pages publie automatiquement chaque envoi sur la branche de production : un push sur cette branche met la version en ligne.
-- Le fichier `site/_headers` règle le cache (même syntaxe que sous Netlify, reprise par Cloudflare Pages).
+- Hébergement : **Cloudflare Workers**, projet `dutching-calculator`, relié à ce dépôt GitHub. Le fichier `wrangler.jsonc` publie le dossier `site` tel quel (pas de programme côté serveur, pas de commande de build) : le dossier `site` est construit en local par `outils/build.py`, puis envoyé dans le dépôt.
+- `wrangler.jsonc` : `name` doit rester identique au nom du projet Cloudflare ; le bloc `previews` (même vide) est obligatoire, car Cloudflare lance `npx wrangler preview` pour les branches autres que `main`.
+- **Branche `main` = production** : chaque envoi sur `main` est publié automatiquement. Ne jamais envoyer ni fusionner sur `main` sans mon accord.
+- **Autres branches = aperçus** : chaque envoi crée un aperçu avec sa propre adresse, que je teste sur téléphone et sur PC avant de valider. Façon de travailler : changement sur une branche, build, tests, envoi, puis je teste l'aperçu, puis fusion dans `main` si je suis d'accord.
+- Résultat de la publication visible sur GitHub : vérification « Workers Builds: dutching-calculator » sur le commit (`gh api repos/wanaturf/dutching_calculator/commits/<sha>/check-runs`). Le journal détaillé n'est visible que dans le tableau de bord Cloudflare : en cas d'échec, me demander de le copier.
+- Le fichier `site/_headers` règle le cache (pris en compte par Cloudflare).
 - Une appli installée reste liée à son adresse : changer d'adresse oblige chacun à la réinstaller.
 
 ## Architecture technique
@@ -97,4 +100,7 @@ WanaTurf est une calculatrice de dutching en PWA (application web installable, u
 
 ## Points ouverts
 
-Voir `docs/BILAN.md`, sections « Ordre des étapes » et « Mis de côté pour plus tard ». Correction connue à faire : le message d'installation iPhone dit « Touche Partager », alors que sous iOS 26 ce bouton est rangé derrière « ··· » dans Safari.
+Voir `docs/BILAN.md`, sections « Ordre des étapes » et « Mis de côté pour plus tard ». Corrections connues à faire :
+
+- Le message d'installation iPhone dit « Touche Partager », alors que sous iOS 26 ce bouton est rangé derrière « ··· » dans Safari.
+- Hors connexion juste après la toute première visite : Cloudflare redirige `/index.html` vers `/`, et le service worker met en cache `./index.html` (réponse redirigée), ce qui fait échouer l'ouverture hors connexion tant que l'appli n'a pas été rouverte une fois avec du réseau. Correctif à proposer dans `outils/build.py` (liste `ASSETS` et repli du service worker sur `./`).

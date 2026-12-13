@@ -9,5 +9,7 @@
   // Adresse principale : dutching-calculator.<ton-sous-domaine>.workers.dev
   "workers_dev": true,
   // Adresses d'aperçu, pour tester une branche avant de la publier sur main
-  "preview_urls": true
+  "preview_urls": true,
+  // Exigé par « npx wrangler preview », la commande que Cloudflare lance pour les branches autres que main
+  "previews": {}
 }

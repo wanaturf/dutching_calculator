@@ -2,7 +2,7 @@
 
 WanaTurf répartit une mise sur plusieurs chevaux (ou plusieurs issues) pour obtenir le même gain quel que soit le gagnant. C'est une application web installable sur téléphone (PWA), qui fonctionne aussi hors connexion.
 
-Version actuelle : **1.6 du 13/12/2026**. © WanaTurf, tous droits réservés.
+Version actuelle : **1.6.1 du 13/12/2026**. © WanaTurf, tous droits réservés.
 
 ## Ce que fait l'appli
 
@@ -68,6 +68,7 @@ Le résultat doit indiquer `"diff": 0` : les calculs sont identiques à l'ancien
 | 1.5 | 12/12/2026 | Écran de lancement avec le logo et un message de bienvenue (2 s), crédit et version dans les Réglages sur téléphone. |
 | 1.5.1 | 13/12/2026 | Publication sur Cloudflare. Correction : l'appli s'ouvre hors connexion dès la première visite. |
 | 1.6 | 13/12/2026 | Gain visé : la mise totale à jouer est mise en évidence dans un encadré doré, et en doré dans le ticket. |
+| 1.6.1 | 13/12/2026 | Message d'installation iPhone adapté au Safari récent (Partager rangé sous « ··· »). Le message « Sélections vidées » reste 3 secondes au lieu de 6. |
 
 ## Licences
 

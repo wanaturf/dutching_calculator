@@ -13,7 +13,7 @@ Un outil gratuit, d'abord pour soi, ses amis et sa famille, qui se fasse connaî
 3. **Brancher le domaine sur Cloudflare, avant de diffuser l'appli.** Dans le projet Workers `dutching-calculator`, ajouter le domaine personnalisé. La gestion DNS du domaine doit être confiée à Cloudflare. Une appli installée reste liée à son adresse : changer d'adresse plus tard oblige chacun à la réinstaller.
 4. **Ajouter le mode Paris sportifs** dans l'appli existante.
 5. **Écrire les pages du site** (voir plus bas), avec mentions légales, confidentialité et jeu responsable.
-6. **Corriger le message d'installation iPhone** et ajouter un QR code sur la version PC.
+6. **Ajouter un QR code sur la version PC.** (Le message d'installation iPhone est corrigé depuis la version 1.6.1.)
 7. **Déclarer le site dans Google Search Console** et le faire connaître (forums de turf et de paris, groupes, bouche à oreille).
 
 ## Une appli ou deux
@@ -41,7 +41,7 @@ Sur Google Play, surtout des applis en anglais tournées vers les paris sportifs
 
 ## PC et international
 
-Le site est visible partout, mais Google montre les pages françaises aux recherches en français : pour l'international, il faudra des pages en anglais. Sur PC, la calculatrice reste utilisable directement ; un QR code invite à l'ouvrir sur son téléphone. Sur iPhone (iOS 26), un site ajouté à l'écran d'accueil s'ouvre déjà comme une appli, mais le bouton Partager de Safari est caché derrière un bouton « ··· » : le message d'installation de l'appli doit le dire.
+Le site est visible partout, mais Google montre les pages françaises aux recherches en français : pour l'international, il faudra des pages en anglais. Sur PC, la calculatrice reste utilisable directement ; un QR code invite à l'ouvrir sur son téléphone. Sur iPhone (iOS 26), un site ajouté à l'écran d'accueil s'ouvre déjà comme une appli, mais le bouton Partager de Safari est caché derrière un bouton « ··· » : le message d'installation de l'appli le dit depuis la version 1.6.1.
 
 ## Mis de côté pour plus tard
 

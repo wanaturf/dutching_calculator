@@ -365,7 +365,7 @@ const TX = {
     updTitle: 'Update available', updText: (v, d) => `Version ${v} (${fmtDate(d, 'en')}) is ready. Refresh the page to use it.`, updGo: 'Refresh', updated: (v, d) => `App updated to version ${v} (${fmtDate(d, 'en')})`,
     oddsFormat: 'Odds format', tenthsEx: 'Tenths (3.5)', hundredthsEx: 'Hundredths (3.45)', ex1: '3.5', ex2: '3.45', tenthTip: 'Odds in tenths (3.5)', hundredthTip: 'Odds in hundredths (3.45)', oddsUp: 'Raise the odds', oddsDown: 'Lower the odds', cutUp: 'Increase the profit cut', cutDown: 'Reduce the profit cut',
     clearBtn: 'Clear', clearLbl: 'Clear all selections', cleared: 'Selections cleared', undo: 'Undo',
-    instTitle: 'Install WanaTurf', instAndroid: 'Add it to your home screen. It also works offline.', instIOS: 'Tap Share', instIOS2: 'then “Add to Home Screen”.', instGo: 'Install', instClose: 'Not now', no: 'No.', odds: 'Odds', chance: 'Chance', cut: 'Cut', cutHead: 'Profit cut',
+    instTitle: 'Install WanaTurf', instAndroid: 'Add it to your home screen. It also works offline.', instIOS: 'Tap Share', instIOS2: '(or “···” then Share), then “Add to Home Screen”.', instGo: 'Install', instClose: 'Not now', no: 'No.', odds: 'Odds', chance: 'Chance', cut: 'Cut', cutHead: 'Profit cut',
     stake: 'Stake', ret: 'Return', gross: 'Gross', refund: 'Refund', runner: 'Runner number', options: n => `Options for No. ${n}`,
     manualOn: 'Set stake manually', manualOff: 'Back to automatic stake', clear: 'Clear', remove: 'Remove',
     lossLine: (n, v) => `If No. ${n} wins: loss of ${v}`, net: 'Net profit', finalOdds: 'Final odds', commStat: 'Commission', totalStat: 'Total stake',
@@ -387,7 +387,7 @@ const TX = {
     updTitle: 'Mise à jour disponible', updText: (v, d) => `La version ${v} du ${fmtDate(d, 'fr')} est prête. Actualise la page pour l’utiliser.`, updGo: 'Actualiser', updated: (v, d) => `Application mise à jour : version ${v} du ${fmtDate(d, 'fr')}`,
     oddsFormat: 'Format des cotes', tenthsEx: 'Dixièmes (3,5)', hundredthsEx: 'Centièmes (3,45)', ex1: '3,5', ex2: '3,45', tenthTip: 'Cotes au dixième (3,5)', hundredthTip: 'Cotes au centième (3,45)', oddsUp: 'Monter la cote', oddsDown: 'Baisser la cote', cutUp: 'Augmenter la décote', cutDown: 'Diminuer la décote',
     clearBtn: 'Vider', clearLbl: 'Vider toutes les sélections', cleared: 'Sélections vidées', undo: 'Annuler',
-    instTitle: 'Installer WanaTurf', instAndroid: 'Ajoute-la à ton écran d’accueil. Elle marche aussi hors connexion.', instIOS: 'Touche Partager', instIOS2: 'puis « Sur l’écran d’accueil ».', instGo: 'Installer', instClose: 'Plus tard', no: 'N°', odds: 'Cote', chance: 'Chance', cut: 'Décote', cutHead: 'Décote',
+    instTitle: 'Installer WanaTurf', instAndroid: 'Ajoute-la à ton écran d’accueil. Elle marche aussi hors connexion.', instIOS: 'Touche Partager', instIOS2: '(ou « ··· » puis Partager), puis « Sur l’écran d’accueil ».', instGo: 'Installer', instClose: 'Plus tard', no: 'N°', odds: 'Cote', chance: 'Chance', cut: 'Décote', cutHead: 'Décote',
     stake: 'Mise', ret: 'Retour', gross: 'Brut', refund: 'Remboursé', runner: 'Numéro du partant', options: n => `Options du n°${n}`,
     manualOn: 'Saisir la mise à la main', manualOff: 'Revenir au calcul automatique', clear: 'Vider', remove: 'Supprimer',
     lossLine: (n, v) => `Si le n°${n} gagne : perte de ${v}`, net: 'Gain net', finalOdds: 'Cote finale', commStat: 'Commission', totalStat: 'Mise totale',
@@ -807,7 +807,7 @@ function toast(msg, undo) {
   $('toastUndo').textContent = t().undo;
   $('toast').hidden = false;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { $('toast').hidden = true; undoFn = null; }, undo ? 6000 : 1800);
+  toastTimer = setTimeout(() => { $('toast').hidden = true; undoFn = null; }, undo ? 3000 : 1800);
 }
 $('toastUndo').addEventListener('click', () => { const f = undoFn; $('toast').hidden = true; undoFn = null; if (f) f(); });
 const DEV_SEP = (1.5).toLocaleString(navigator.language || 'en').indexOf(',') > -1 ? ',' : '.';

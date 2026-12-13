@@ -4,7 +4,7 @@ Utilisation (Python 3, aucune installation nécessaire) :
     python outils/build.py
 
 Produit :
-    site/          le dossier à publier (Netlify : glisser ce dossier, ou dossier de publication « site »)
+    site/          le dossier à publier (Cloudflare Workers, réglé par wrangler.jsonc à la racine)
     apercu.html    une version en un seul fichier, à ouvrir directement dans le navigateur pour tester
 
 Pour publier une nouvelle version : change VERSION et DATE ci-dessous, relance le script,
@@ -16,8 +16,8 @@ import json
 import shutil
 from pathlib import Path
 
-VERSION = '1.5'
-DATE = '2026-12-12'  # format AAAA-MM-JJ, affiché « 12/12/2026 » dans l'appli
+VERSION = '1.5.1'
+DATE = '2026-12-13'  # format AAAA-MM-JJ, affiché « 13/12/2026 » dans l'appli
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / 'source'
@@ -72,7 +72,9 @@ manifest = {
 (SITE / 'version.json').write_text(json.dumps({'v': VERSION, 'd': DATE}), encoding='utf-8')
 
 cache = VERSION + '-' + datetime.datetime.now().strftime('%Y%m%d-%H%M')
-assets = (['./', './index.html', './manifest.webmanifest']
+# La page est mise en cache sous './' seulement : l'hébergeur redirige /index.html vers /, et une réponse
+# redirigée en cache empêche l'appli de s'ouvrir hors connexion.
+assets = (['./', './manifest.webmanifest']
           + [f'./icons/{n.name}' for n in sorted((SITE / 'icons').iterdir())]
           + [f'./fonts/{n.name}' for n in sorted((SITE / 'fonts').iterdir()) if n.suffix == '.woff2'])
 sw = f'''/* WanaTurf service worker : fonctionne hors connexion, récupère les nouvelles versions dès qu'il y a du réseau */
@@ -90,9 +92,9 @@ self.addEventListener('fetch', e => {{
   if (req.method !== 'GET' || url.origin !== self.location.origin || url.pathname.endsWith('/version.json')) return;
   if (req.mode === 'navigate') {{
     e.respondWith(fetch(req).then(res => {{
-      if (res.ok) {{ const copy = res.clone(); caches.open(CACHE).then(c => c.put('./index.html', copy)); }}
+      if (res.ok && !res.redirected) {{ const copy = res.clone(); caches.open(CACHE).then(c => c.put('./', copy)); }}
       return res;
-    }}).catch(() => caches.match('./index.html')));
+    }}).catch(() => caches.match('./')));
     return;
   }}
   e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(res => {{

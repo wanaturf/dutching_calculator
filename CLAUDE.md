@@ -45,7 +45,7 @@ WanaTurf est une calculatrice de dutching en PWA (application web installable, u
 - **Textes** : objet `TX` avec `en` et `fr`. Les éléments portant `data-t="clé"` sont traduits automatiquement.
 - **Mise en page** : moins de 1024 px = téléphone (cartes empilées, ticket fixe en bas, réglages dans une feuille) ; 1024 px et plus = PC (deux colonnes, tableau, ticket collant à gauche) ; entre 1024 et 1279 px, les colonnes Chance et Retour sont masquées.
 - **Écran de lancement** : masqué sur PC grâce à la classe `nosplash` posée en tête de page ; supprimé par JavaScript au bout de 2,5 s, car le réglage « réduire les animations » coupe les animations CSS.
-- **PWA** : `site/sw.js` met tout en cache pour le hors connexion ; `version.json` n'est jamais mis en cache et sert à détecter les nouvelles versions.
+- **PWA** : `site/sw.js` met tout en cache pour le hors connexion ; `version.json` n'est jamais mis en cache et sert à détecter les nouvelles versions. La page est mise en cache sous `./` uniquement, jamais sous `./index.html` : Cloudflare redirige `/index.html` vers `/`, et une réponse redirigée en cache empêche l'ouverture hors connexion.
 
 ## Organisation des dossiers
 
@@ -100,7 +100,4 @@ WanaTurf est une calculatrice de dutching en PWA (application web installable, u
 
 ## Points ouverts
 
-Voir `docs/BILAN.md`, sections « Ordre des étapes » et « Mis de côté pour plus tard ». Corrections connues à faire :
-
-- Le message d'installation iPhone dit « Touche Partager », alors que sous iOS 26 ce bouton est rangé derrière « ··· » dans Safari.
-- Hors connexion juste après la toute première visite : Cloudflare redirige `/index.html` vers `/`, et le service worker met en cache `./index.html` (réponse redirigée), ce qui fait échouer l'ouverture hors connexion tant que l'appli n'a pas été rouverte une fois avec du réseau. Correctif à proposer dans `outils/build.py` (liste `ASSETS` et repli du service worker sur `./`).
+Voir `docs/BILAN.md`, sections « Ordre des étapes » et « Mis de côté pour plus tard ». Correction connue à faire : le message d'installation iPhone dit « Touche Partager », alors que sous iOS 26 ce bouton est rangé derrière « ··· » dans Safari.

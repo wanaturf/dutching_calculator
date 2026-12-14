@@ -21,6 +21,7 @@ Ce document garde la trace des décisions prises pendant la refonte, pour ne pas
 - **Touche Entrée** : passe à la cote suivante ; sur la dernière ligne, ferme le clavier. Une nouvelle ligne ne s'ajoute que par le bouton Ajouter, qui n'ouvre pas le clavier.
 - Toucher une mise la copie (pour la coller sur le site de paris).
 - Champs de nombres (cotes, mise à la main, numéro du cheval, montant, commission) : au toucher ou au clic, tout le nombre est sélectionné pour être remplacé directement ; un second toucher place le curseur. Règle commune posée une seule fois dans `source/app.html` (`NUM_FIELD`, `selectAll`) pour tout champ `inputmode="decimal"` ou `"numeric"`.
+- Téléphone : glisser une carte vers la gauche la supprime (fond rouge « Supprimer », « Annuler » pendant 3 s). Comme dans le menu ⋮, la liste garde au moins 2 lignes : la carte revient alors en place (« Au moins 2 lignes »). Rien sur PC.
 - Pas de case « Placé » : jugée inutile.
 
 ## Écran

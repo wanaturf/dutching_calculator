@@ -51,9 +51,7 @@ Test d'équivalence après chaque build : `{"cases": 200, "rows": 2433, "diff": 
 ## 4. Où on en est
 
 - Aucune modification de WanaTurf en cours : tout est publié (1.6.2), la branche et `main` sont identiques (avant ce fichier).
-- **À faire pour que la règle s'applique aussi aux autres projets** : ajouter le même script à l'environnement **Default**. Depuis une session sur « dutching_calculator », Claude ne peut pas le modifier. Deux possibilités :
-  - l'utilisateur colle le script (fichier `setup-default.sh` qu'il a reçu) dans les réglages de l'environnement Default, rubrique « Script d'installation » ;
-  - ou ouvrir une session sur l'environnement Default, y joindre `setup-default.sh` et demander à Claude de l'enregistrer comme script d'installation de cet environnement (une validation à cliquer).
+- **Règle étendue aux autres projets** : le même script (sans la ligne Playwright) est enregistré dans l'environnement **Default** (fait le 14/12/2026, validé par l'utilisateur). Pas encore prouvé dans une session neuve sur Default.
 - Prochaines étapes possibles du projet (dans `docs/BILAN.md`), **non demandées pour l'instant** : QR code sur la version PC, choix du nom et du domaine, mode Paris sportifs.
 
 ## 5. Décisions prises (et ce qu'il ne faut pas reproposer)
@@ -78,7 +76,6 @@ Test d'équivalence après chaque build : `{"cases": 200, "rows": 2433, "diff": 
 
 ## 7. En attente de l'accord de l'utilisateur / questions ouvertes
 
-- Ajouter la règle à l'environnement Default (section 4).
 - Ménage proposé, non fait : supprimer le jeton Cloudflare inutilisé « wanaturf claude » (sinon il expire seul au bout de 90 jours) ; l'ancienne appli GitHub Netlify est peut-être encore reliée au compte.
 - `docs/REPRISE-AVEC-CLAUDE.md` (lignes 7 et 31) et deux commentaires de `source/app.html` (« Netlify build ») parlent encore de Netlify : laissés tels quels, à corriger seulement si l'utilisateur le demande.
 - Ce fichier `REPRISE-SESSION.md` est sur la branche de travail ; il n'est pas sur `main` (le mettre sur `main` seulement avec accord).

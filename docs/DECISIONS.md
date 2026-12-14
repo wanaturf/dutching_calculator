@@ -46,7 +46,7 @@ Ce document garde la trace des décisions prises pendant la refonte, pour ne pas
 - **Issues nommées en Sport** : champ libre (« PSG », « Nul », « 2-1 », 30 caractères), pastille numérotée à la place du tapis de selle. Les messages disent « si le résultat est PSG ou Nul » au lieu de « si le n°1 gagne ».
 - **Carte Sport sur téléphone de la même hauteur que la carte Turf** (122 px), pour ne pas défiler davantage. Sur PC, le nom reste au-dessus de la ligne, faute de largeur pour une colonne de plus.
 - **Remboursé, décote, mise à la main** : gardés tels quels en Sport.
-- **Écran de lancement en Sport** : « Prêt pour le prochain match ? ».
+- **Écran de lancement en Sport** : même message que les paris hippiques (« Prêt pour ton prochain pari ? »).
 
 ## Préférences par défaut
 

@@ -92,7 +92,7 @@ WanaTurf est une calculatrice de dutching en PWA (application web installable, u
 - Lignes par défaut : Turf 7 sur PC, 2 sur téléphone ; Sport 3 partout.
 - Volets : barre d'onglets en bas sur téléphone (pastille dorée pleine sur le volet choisi), onglets dans l'en-tête à côté du logo sur PC (2e ligne entre 1024 et 1279 px). Carte Sport sur téléphone de la même hauteur que la carte Turf (122 px). Chaque volet garde sa liste et ses réglages de calcul ; Sport : centièmes, sans commission par défaut. Pas de dessin du jockey (fond uni).
 - Pied de page (crédit et version) : en bas de l'écran sur PC, en bas des Réglages sur téléphone.
-- Écran de lancement : 3 s, téléphone et tablette seulement, logo neutre animé (provisoire), nom WanaTurf et « Bienvenue ! Prêt pour ton prochain pari ? » (« … le prochain match ? » en Sport), suit le thème, un toucher le passe.
+- Écran de lancement : 3 s, téléphone et tablette seulement, logo neutre animé (provisoire), nom WanaTurf et « Bienvenue ! Prêt pour ton prochain pari ? », suit le thème, un toucher le passe.
 - Installation proposée uniquement sur téléphone et tablette, jamais sur PC. Message iPhone : « Touche Partager (ou « ··· » puis Partager), puis « Sur l’écran d’accueil » ».
 - Mise à jour : comparaison avec `version.json` (à l'ouverture, au retour dans l'appli, toutes les 15 minutes), bandeau « Mise à jour disponible » avec bouton Actualiser.
 

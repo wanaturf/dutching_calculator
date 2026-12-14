@@ -82,6 +82,7 @@ WanaTurf est une calculatrice de dutching en PWA (application web installable, u
 - + sur une cote vide met 2 ; appui long = défilement de plus en plus rapide. Sur PC : flèches haut et bas = un pas, avec Maj = dix pas.
 - Entrée passe à la cote suivante ; sur la dernière ligne, ferme le clavier. Une ligne ne s'ajoute que par le bouton Ajouter, qui n'ouvre pas le clavier.
 - Toucher une mise la copie. Pas de case « Placé ».
+- Champs de nombres : au toucher, tout le nombre est sélectionné pour être remplacé (règle commune `NUM_FIELD` / `selectAll`, pour tout champ `inputmode="decimal"` ou `"numeric"`).
 
 ### Écran
 

@@ -624,10 +624,6 @@ function renderRows(focusId, focusSel) {
     const el = document.querySelector(`.sel[data-id="${focusId}"] ${focusSel || '.odds'}`);
     if (el) {
       el.focus();
-      if (focusSel === '.man' && el.value) {
-        const all = () => { try { el.setSelectionRange(0, el.value.length); } catch (e) { el.select(); } };
-        all(); requestAnimationFrame(all);
-      }
       el.scrollIntoView({ block: 'center', behavior: 'smooth' });
     }
   }
@@ -961,6 +957,21 @@ async function copyStake(i) {
   catch (e) { $('copyHint').textContent = L.copyBlocked; $('copyText').value = txt; $('copyBox').hidden = false; $('copyText').select(); }
 }
 $('copyClose').addEventListener('click', () => { $('copyBox').hidden = true; });
+
+/* Champs de nombres : au toucher (ou au clic), tout le nombre est sélectionné pour être remplacé directement.
+   Vaut pour tout champ inputmode="decimal" ou "numeric" (cotes, mise à la main, numéro, montant, commission), y compris ceux ajoutés plus tard. */
+const NUM_FIELD = 'input[inputmode="decimal"],input[inputmode="numeric"]';
+function selectAll(el) {
+  const v = el.value; if (!v) return;
+  const all = () => { if (document.activeElement !== el || el.value !== v) return; try { el.setSelectionRange(0, el.value.length); } catch (e) { el.select(); } };
+  all(); requestAnimationFrame(all); setTimeout(all, 30);
+}
+let numTap = null;
+document.addEventListener('pointerdown', e => { const el = e.target.closest && e.target.closest(NUM_FIELD); numTap = el && document.activeElement !== el ? el : null; }, true);
+document.addEventListener('focusin', e => { if (e.target.matches(NUM_FIELD)) selectAll(e.target); });
+/* le relâchement du premier toucher place le curseur et défait la sélection : on l'en empêche, une seule fois */
+document.addEventListener('mouseup', e => { if (numTap && e.target === numTap) { e.preventDefault(); selectAll(numTap); } numTap = null; }, true);
+document.addEventListener('touchend', e => { if (numTap && e.target === numTap) selectAll(numTap); }, true);
 
 /* keyboard-aware slip on phones */
 const narrow = window.matchMedia('(max-width:1023px)');

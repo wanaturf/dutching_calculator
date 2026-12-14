@@ -11,7 +11,7 @@ Un outil gratuit, d'abord pour soi, ses amis et sa famille, qui se fasse connaî
 1. **Choisir le nom** (WanaTurf ou une marque plus neutre si l'on vise aussi les paris sportifs), puis vérifier la disponibilité du nom de domaine et chercher une marque déposée identique sur le site de l'INPI.
 2. **Acheter le nom de domaine** (un .com pour l'international, et si possible le .fr qui redirige vers lui). Compter en général une dizaine à une vingtaine d'euros par an. Pas besoin d'hébergeur payant : Cloudflare (Workers) héberge gratuitement et fournit le HTTPS.
 3. **Brancher le domaine sur Cloudflare, avant de diffuser l'appli.** Dans le projet Workers `dutching-calculator`, ajouter le domaine personnalisé. La gestion DNS du domaine doit être confiée à Cloudflare. Une appli installée reste liée à son adresse : changer d'adresse plus tard oblige chacun à la réinstaller.
-4. **Ajouter le mode Paris sportifs** dans l'appli existante.
+4. **Ajouter le mode Paris sportifs** dans l'appli existante. Étape 1 faite en version 1.7 (volet Sport) ; suite dans `docs/PLAN-PARIS-SPORTIFS.md`.
 5. **Écrire les pages du site** (voir plus bas), avec mentions légales, confidentialité et jeu responsable.
 6. **Ajouter un QR code sur la version PC.** (Le message d'installation iPhone est corrigé depuis la version 1.6.1.)
 7. **Déclarer le site dans Google Search Console** et le faire connaître (forums de turf et de paris, groupes, bouche à oreille).

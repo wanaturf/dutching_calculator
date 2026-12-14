@@ -2,10 +2,11 @@
 
 WanaTurf répartit une mise sur plusieurs chevaux (ou plusieurs issues) pour obtenir le même gain quel que soit le gagnant. C'est une application web installable sur téléphone (PWA), qui fonctionne aussi hors connexion.
 
-Version actuelle : **1.6.2 du 13/12/2026**. © WanaTurf, tous droits réservés.
+Version actuelle : **1.7 du 14/12/2026**. © WanaTurf, tous droits réservés.
 
 ## Ce que fait l'appli
 
+- **Deux volets, Paris hippiques et Paris sportifs** (barre en bas sur téléphone, onglets en haut sur PC). Chacun garde sa liste et ses réglages ; en Sport, les issues portent un nom (« PSG », « Nul », « 2-1 »).
 - **Mise fixe ou gain visé** : on répartit une mise totale, ou on calcule la mise nécessaire pour gagner un montant précis (gain brut, la commission est déduite à la fin).
 - **Remboursé** : un cheval non-partant est neutralisé, on récupère sa mise s'il gagne.
 - **Décote de 0 à 90 %** : on mise moins sur un cheval auquel on croit moins. Une perte est alors possible s'il gagne, jamais la mise totale ; elle est signalée en rouge.
@@ -70,6 +71,7 @@ Le résultat doit indiquer `"diff": 0` : les calculs sont identiques à l'ancien
 | 1.6 | 13/12/2026 | Gain visé : la mise totale à jouer est mise en évidence dans un encadré doré, et en doré dans le ticket. |
 | 1.6.1 | 13/12/2026 | Message d'installation iPhone adapté au Safari récent (Partager rangé sous « ··· »). Le message « Sélections vidées » reste 3 secondes au lieu de 6. |
 | 1.6.2 | 13/12/2026 | Téléphone : champ de la cote élargi comme celui de la décote, boutons − et + des deux lignes alignés ; les montants rétrécissent seulement s'ils ne tiennent pas. |
+| 1.7 | 14/12/2026 | Volet Paris sportifs : barre d'onglets en bas sur téléphone (en haut sur PC), une liste et des réglages par volet, issues nommées, cotes au centième et commission désactivée par défaut en Sport. Dessin du jockey retiré (fond uni). |
 
 ## Licences
 

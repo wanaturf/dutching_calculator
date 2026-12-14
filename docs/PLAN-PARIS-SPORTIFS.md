@@ -22,7 +22,13 @@ Plan proposé le 14/12/2026, puis complété le même jour avec tes réponses. L
   1. on joue des **issues nommées** (« PSG », « Nul », « 2-1 ») ;
   2. la **cote est figée** au moment du pari : le calcul est exact, et l'on peut répartir ses paris entre plusieurs opérateurs.
 
-## Étape 1 : le volet Sport, sans changer aucun calcul (version 1.7)
+## Étape 1 : le volet Sport, sans changer aucun calcul (version 1.7) : faite
+
+Faite le 14/12/2026, avec deux changements par rapport au tableau ci-dessous, à ta demande :
+- le sélecteur n'est pas en haut sur téléphone mais dans une **barre d'onglets en bas** (« Paris hippiques » | « Paris sportifs ») ; sur PC, les onglets sont dans l'en-tête, à côté du logo ;
+- **chaque volet garde tous ses réglages de calcul** (mise fixe ou gain visé, montants, commission), pas seulement sa liste et son format de cote.
+Détails dans `docs/DECISIONS.md`, section « Volets Paris hippiques et Paris sportifs ».
+
 
 | Élément | Détail |
 |---|---|

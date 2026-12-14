@@ -34,9 +34,22 @@ Ce document garde la trace des décisions prises pendant la refonte, pour ne pas
 - **Installation** : proposée uniquement sur téléphone et tablette (bandeau Android, instructions iPhone), jamais sur PC. Sur iPhone, le message couvre les deux cas : bouton Partager visible, ou rangé sous « ··· » (Safari récent). La version d'iOS n'est pas détectée, car le Safari récent ne l'indique plus de façon fiable.
 - **Mise à jour** : l'appli compare sa version à `version.json` (à l'ouverture, au retour dans l'appli, toutes les 15 minutes) et affiche « Mise à jour disponible » avec un bouton Actualiser.
 
+## Volets Paris hippiques et Paris sportifs (version 1.7)
+
+- **Une seule appli, deux volets** : « Paris hippiques » et « Paris sportifs ». Les calculs sont les mêmes. Le volet Turf est identique à la version 1.6.2, au dessin du jockey près (retiré, voir « Identité visuelle »).
+- **Sélecteur sur téléphone** : barre d'onglets fixe en bas (ta demande : en haut, il surchargeait l'écran), deux parties séparées par un trait, icône cheval et icône ballon. Fond de la page, plus foncé que le ticket posé au-dessus ; le volet choisi est marqué par une pastille dorée pleine, icône bleu nuit, libellé doré (option B, choisie le 14/12/2026). La barre se cache pendant la saisie.
+- **Sélecteur sur PC** : onglets dans l'en-tête, à côté du logo ; le volet choisi est un bouton doré plein. Entre 1024 et 1279 px, faute de place, les onglets passent sur une 2e ligne sous le logo.
+- **Pas d'autre couleur pour le sélecteur** : le vert et le rouge veulent déjà dire gain et perte, et une seule couleur d'accent (le doré) garde l'identité nette.
+- **Chaque volet garde ses propres réglages de calcul** : liste des lignes, format des cotes, mise fixe ou gain visé, montants, commission. Passer d'un volet à l'autre ne vide rien. Langue, devise et thème sont communs. L'appli rouvre sur le dernier volet utilisé. « Vider » ne vide que le volet affiché, et son « Annuler » disparaît si l'on change de volet.
+- **Sport par défaut** : 3 lignes (téléphone et PC), cotes au centième, commission désactivée, mise fixe de 100.
+- **Issues nommées en Sport** : champ libre (« PSG », « Nul », « 2-1 », 30 caractères), pastille numérotée à la place du tapis de selle. Les messages disent « si le résultat est PSG ou Nul » au lieu de « si le n°1 gagne ».
+- **Carte Sport sur téléphone de la même hauteur que la carte Turf** (151 px), pour ne pas défiler davantage : le nom prend la place du mot « Cote », qui s'affiche dans le champ de la cote tant qu'il est vide. Sur PC, le nom reste au-dessus de la ligne, faute de largeur pour une colonne de plus.
+- **Remboursé, décote, mise à la main** : gardés tels quels en Sport.
+- **Écran de lancement en Sport** : « Prêt pour le prochain match ? ».
+
 ## Préférences par défaut
 
-Français, euro, mode sombre, cotes au dixième. Langue, devise, thème et format de cote sont mémorisés sur l'appareil (stockage du navigateur, clé `wanaturf.v1`).
+Français, euro, mode sombre, volet Paris hippiques, cotes au dixième (au centième en Sport). Tout est mémorisé sur l'appareil (stockage du navigateur, clé `wanaturf.v1`, format v3 : un jeu de réglages par volet).
 
 ## Identité visuelle
 

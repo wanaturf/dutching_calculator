@@ -40,7 +40,8 @@ WanaTurf est une calculatrice de dutching en PWA (application web installable, u
 - **Moteur de calcul** : `WTEngine.compute(input)` dans `source/engine.js`, fonction pure.
   - Entrée : `mode` (`'stake'` ou `'target'`), `total`, `target`, `commissionOn`, `commissionRate`, `rows` (chaque ligne : `odds`, `cut` de `''` à `'0.9'`, `refund`, `manual`, `manualStake`). Les nombres peuvent être saisis avec une virgule.
   - Sortie : `ok`, `mode`, `total`, `target`, `coverage`, `rate`, `errors` (`oddsRange`, `manualTooHigh`, `refundInvalid`, `targetUnreachable`, `negativeProfit`), `rows` (`stake`, `ret`, `gross`, `net`, `chance`, `invalid`, `active`) et `summary` (`finalReturn`, `gross`, `commission`, `net`, `netReturn`, `finalOdds`, `worstGross`, `worstNet`, `uniform`, `bestRows`, `worstRows`, `lossRows`, `sumStakes`).
-- **État de l'appli** : objet `S` enregistré dans le stockage du navigateur sous la clé `wanaturf.v1` (`v`, `lang`, `cur`, `theme`, `oddsFmt`, `mode`, `total`, `target`, `commOn`, `rate`, `rows`). Autres clés : `wanaturf.install` (bandeau d'installation repoussé de 3 jours) et `wanaturf.seen` (dernière version vue).
+- **État de l'appli** : objet `S` enregistré dans le stockage du navigateur sous la clé `wanaturf.v1`, format v3 : `{ v: 3, vol, lang, cur, theme, vols: { turf: {…}, sport: {…} } }`, chaque volet ayant `oddsFmt`, `mode`, `total`, `target`, `commOn`, `rate`, `rows` (liste `VOL_KEYS`). En mémoire, les réglages du volet affiché sont à plat dans `S` (`S.rows`, `S.mode`…), ceux de l'autre volet dans `S.vols` ; `setVol` passe de l'un à l'autre, `load` reprend aussi les formats v1 et v2 (jusqu'à la 1.6.2 : tout va dans le volet Turf). Autres clés : `wanaturf.install` (bandeau d'installation repoussé de 3 jours) et `wanaturf.seen` (dernière version vue).
+- **Volets** : attribut `data-vol` (`turf` ou `sport`) sur `<html>`, posé avant l'affichage comme le thème. Lignes Sport : champ `.nm` (nom de l'issue, `r.name`) et pastille `.badge` au lieu du tapis de selle ; `sp()` vrai en Sport (textes « si le résultat est … »). Barre `#tabbar` : fixe en bas sur téléphone (variables CSS `--nh` hauteur de la barre, `--th` ticket + barre, calculées par `setTh()`), dans l'en-tête sur PC.
 - **Thème** : attribut `data-mode` (`dark` ou `light`) sur `<html>`, posé avant l'affichage par un petit script en tête de page. Ne pas utiliser `data-theme`, déjà pris par l'aperçu des artefacts Claude.
 - **Textes** : objet `TX` avec `en` et `fr`. Les éléments portant `data-t="clé"` sont traduits automatiquement.
 - **Mise en page** : moins de 1024 px = téléphone (cartes empilées, ticket fixe en bas, réglages dans une feuille) ; 1024 px et plus = PC (deux colonnes, tableau, ticket collant à gauche) ; entre 1024 et 1279 px, les colonnes Chance et Retour sont masquées.
@@ -88,15 +89,16 @@ WanaTurf est une calculatrice de dutching en PWA (application web installable, u
 - Gain visé : mise totale à jouer dans un encadré doré (sous les deux champs sur téléphone, entre le gain visé et la commission sur PC), et « Mise totale » en doré dans le ticket. Rien ne change en mise fixe.
 - Téléphone : lignes Cote et Décote alignées (mêmes boutons − et +, champs de même largeur : 62 px, ou 52 px sous 390 px). Mise et brut ne rétrécissent que s'ils ne tiennent pas (variable CSS `--n` = nombre de caractères, posée par le script, et requêtes de conteneur). Toujours vérifier qu'aucun montant ne déborde à 360 px.
 - Vider remet la liste à zéro, avec 3 secondes pour annuler.
-- Lignes par défaut : 7 sur PC, 2 sur téléphone.
+- Lignes par défaut : Turf 7 sur PC, 2 sur téléphone ; Sport 3 partout.
+- Volets : barre d'onglets en bas sur téléphone (pastille dorée pleine sur le volet choisi), onglets dans l'en-tête à côté du logo sur PC (2e ligne entre 1024 et 1279 px). Carte Sport sur téléphone de la même hauteur que la carte Turf (151 px). Chaque volet garde sa liste et ses réglages de calcul ; Sport : centièmes, sans commission par défaut. Pas de dessin du jockey (fond uni).
 - Pied de page (crédit et version) : en bas de l'écran sur PC, en bas des Réglages sur téléphone.
-- Écran de lancement : 2 s, téléphone et tablette seulement, logo horizontal et « Bienvenue ! Prêt pour la prochaine course ? », suit le thème, un toucher le passe.
+- Écran de lancement : 2 s, téléphone et tablette seulement, logo horizontal et « Bienvenue ! Prêt pour la prochaine course ? » (« … le prochain match ? » en Sport), suit le thème, un toucher le passe.
 - Installation proposée uniquement sur téléphone et tablette, jamais sur PC. Message iPhone : « Touche Partager (ou « ··· » puis Partager), puis « Sur l’écran d’accueil » ».
 - Mise à jour : comparaison avec `version.json` (à l'ouverture, au retour dans l'appli, toutes les 15 minutes), bandeau « Mise à jour disponible » avec bouton Actualiser.
 
 ### Préférences et identité visuelle
 
-- Par défaut : français, euro, mode sombre, cotes au dixième. Mémorisés sur l'appareil.
+- Par défaut : français, euro, mode sombre, volet Paris hippiques, cotes au dixième (au centième en Sport). Mémorisés sur l'appareil.
 - Couleurs, polices (Barlow, Barlow Condensed, hébergées avec le site) et usage des logos : voir `docs/DECISIONS.md`, section « Identité visuelle ».
 - Réglages en boutons segmentés (EN | FR, € | £, 3,5 | 3,45, clair | sombre), pas de drapeaux.
 

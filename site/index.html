@@ -302,13 +302,13 @@ body.typing .t-stats,body.typing .t-note{display:none}
 .app{row-gap:0;grid-template-areas:"head" "inst" "sel"}
 .head{margin-bottom:14px}.notices{margin-bottom:18px}
 .set{display:none}
-/* Ligne du haut : Mise fixe / Gain visé empilés | montant | commission | gain net ; en dessous, Retour, Cote finale et
-   Commission centrés sous les trois dernières colonnes (sous-grille). */
-.ticket{grid-template-columns:auto 78px 80px minmax(0,1fr);grid-template-areas:"mode amt comm info" "mode stats stats stats" "note note note note";align-items:center;column-gap:10px;row-gap:8px;padding:12px 14px}
+/* Ligne du haut : Mise fixe / Gain visé empilés (même hauteur que les champs et leurs libellés) | montant | commission | gain net ;
+   en dessous, Retour, Cote finale et Commission sur toute la largeur, chiffres centrés sous leur libellé. */
+.ticket{grid-template-columns:auto 78px 80px minmax(0,1fr);grid-template-areas:"mode amt comm info" "note note note note" "stats stats stats stats";align-items:center;column-gap:10px;row-gap:8px;padding:12px 14px}
 .t-mode,.t-comm{display:block}
-.t-mode{grid-area:mode;align-self:center}
-.t-mode .seg{flex-direction:column;height:auto;gap:2px;padding:3px;border-radius:18px;background:var(--field);border-color:var(--tline)}
-.t-mode .seg button{height:30px;padding:0 10px;border-radius:15px;font-size:13px;white-space:nowrap}
+.t-mode{grid-area:mode;align-self:start}
+.t-mode .seg{flex-direction:column;box-sizing:border-box;height:59px;gap:2px;padding:3px;border-radius:18px;background:var(--field);border-color:var(--tline)}
+.t-mode .seg button{flex:1;height:auto;padding:0 10px;border-radius:15px;font-size:13px;white-space:nowrap}
 .t-amt{grid-area:amt;display:grid;gap:5px;justify-items:stretch;text-align:center}
 .t-amt .t-lab,.t-comm .lbrow label,.t-info .t-lab{font-size:12px;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .t-amt .box{height:38px;padding:0 10px;border-radius:19px;border-color:var(--tline);gap:3px}
@@ -324,14 +324,14 @@ body.typing .t-stats,body.typing .t-note{display:none}
 .t-comm .box input{font-size:19px;min-width:0;text-align:right}
 .t-info{text-align:center;min-width:0;container-type:inline-size;align-self:start;display:grid;gap:5px}
 .t-net{white-space:nowrap;height:38px;display:flex;align-items:center;justify-content:center;font-size:min(32px,calc(100cqi / (var(--n,8) * .47)))}
-.t-stats{grid-column:2/5;grid-template-columns:subgrid;column-gap:10px;margin-top:0;padding-top:7px;text-align:center}
+.t-stats{text-align:center}
 .t-stats>div{min-width:0}
 body.typing-t .tabbar{display:none}
 .acts{gap:8px;align-items:center}
 .acts .btn-c{width:44px;height:44px;padding:0;border-radius:22px;border-color:var(--line);color:var(--ink)}
 .acts .btn-c span{display:none}
 }
-@media (max-width:389px){.ticket{grid-template-columns:auto 72px 76px minmax(0,1fr);column-gap:8px;padding:12px 12px}.t-stats{column-gap:8px}.t-mode .seg button{padding:0 8px;font-size:12px}.t-amt .box{padding:0 8px}.t-comm .box{padding:0 7px}}
+@media (max-width:389px){.ticket{grid-template-columns:auto 72px 76px minmax(0,1fr);column-gap:8px;padding:12px 12px}.t-mode .seg button{padding:0 8px;font-size:12px}.t-amt .box{padding:0 8px}.t-comm .box{padding:0 7px}}
 .foot{grid-area:foot;margin:4px 0 0;text-align:center;font-size:13px;color:var(--muted)}
 .foot p{margin:0}
 @media (max-width:1023px){.foot{display:none}}

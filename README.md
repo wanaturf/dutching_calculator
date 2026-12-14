@@ -71,7 +71,7 @@ Le résultat doit indiquer `"diff": 0` : les calculs sont identiques à l'ancien
 | 1.6 | 13/12/2026 | Gain visé : la mise totale à jouer est mise en évidence dans un encadré doré, et en doré dans le ticket. |
 | 1.6.1 | 13/12/2026 | Message d'installation iPhone adapté au Safari récent (Partager rangé sous « ··· »). Le message « Sélections vidées » reste 3 secondes au lieu de 6. |
 | 1.6.2 | 13/12/2026 | Téléphone : champ de la cote élargi comme celui de la décote, boutons − et + des deux lignes alignés ; les montants rétrécissent seulement s'ils ne tiennent pas. |
-| 1.7 | 14/12/2026 | Volet Paris sportifs : barre d'onglets en bas sur téléphone (en haut sur PC), une liste et des réglages par volet, issues nommées, cotes au centième et commission désactivée par défaut en Sport. Téléphone : mode et montant dans le ticket du bas (« coupon »), commission dans les Réglages. Dessin du jockey retiré (fond uni). |
+| 1.7 | 14/12/2026 | Volet Paris sportifs : barre d'onglets en bas sur téléphone (en haut sur PC), une liste et des réglages par volet, issues nommées, cotes au centième et commission désactivée par défaut en Sport. Téléphone : mode et montant dans le ticket du bas (« coupon »), commission dans les Réglages ; cartes compactes (Remboursé en pastille, décote dans le menu ⋮). Dessin du jockey retiré (fond uni). |
 
 ## Licences
 

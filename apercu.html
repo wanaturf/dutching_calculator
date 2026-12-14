@@ -215,7 +215,8 @@ html.nosplash #splash{display:none}
 <style>
 :root:not([data-vol=sport]) #splash .v-sport,:root[data-vol=sport] #splash .v-turf{display:none}
 .vi{width:22px;height:22px;flex:none}
-.c-name{grid-area:name;min-width:0}
+.c-nrow{grid-area:name;display:flex;align-items:center;gap:6px;min-width:0}
+.c-name{flex:1;min-width:0}
 .nm{display:block;width:100%;height:38px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--field);color:var(--ink);font:600 17px/1 'Barlow',sans-serif;outline:0}
 .nm:focus{border-color:var(--gold)}.nm::placeholder{color:var(--muted);font-weight:500;opacity:.8}
 .badge{grid-area:no;justify-self:center;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);color:var(--muted);font:600 15px/1 'Barlow Condensed',sans-serif}
@@ -223,11 +224,20 @@ html.nosplash #splash{display:none}
    la pastille numérotée se cale à gauche du stepper, comme « Décote » sous elle ; 2 px de marge haute en moins compensent le champ du nom. */
 @media (max-width:1023px){
 :root[data-vol=sport] .rows .sel{grid-template-areas:"name name stake menu" "no odds stake menu" "no odds gross menu" "cut cut cut cut";grid-template-rows:auto 1fr auto auto;padding-top:8px}
-:root[data-vol=sport] .rows .c-odds .lb{display:none}
+:root[data-vol=sport] .rows .c-oh{display:none}
 :root[data-vol=sport] .rows .c-odds{margin-top:5px;align-self:end}
 :root[data-vol=sport] .rows .nm{height:28px;padding:0 10px;border-radius:10px;font-size:15px}
 :root[data-vol=sport] .rows .badge{align-self:end;margin-bottom:7px}
 }
+/* Téléphone : cartes compactes (101 px). « Remboursé » en pastille sur la ligne du haut ; la ligne Décote n'apparaît
+   que si on la demande (menu ⋮) ou si une décote est réglée. Sur PC, le tableau garde ses colonnes. */
+.c-oh{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:17px}
+.cut.rchip{flex:none;height:26px;padding:0 10px;border-radius:13px;font-size:12.5px}
+@media (max-width:1023px){
+.rows .sel:not(.cut-on) .c-cut{display:none}
+.c-cut .cut.wide{display:none}
+}
+@media (min-width:1024px){.rchip,.c-oh,#rowMenu [data-act=cut]{display:none}}
 .odds::placeholder{color:var(--muted);font:500 16px/1 'Barlow',sans-serif;opacity:.85}
 @media (min-width:1280px){:root[data-vol=sport] .rows .sel{grid-template-areas:"no name name name . . . menu" "no odds chance cut stake ret gross menu";row-gap:6px}}
 @media (min-width:1024px) and (max-width:1279px){:root[data-vol=sport] .rows .sel{grid-template-areas:"no name name . . menu" "no odds cut stake gross menu";row-gap:6px}}
@@ -342,7 +352,7 @@ body.typing .tabbar{display:none}
 </style>
 </div>
 
-<div class="menu" id="rowMenu" role="menu" hidden><button type="button" role="menuitem" data-act="manual"></button><button type="button" role="menuitem" data-act="clear"></button><button type="button" role="menuitem" data-act="remove" class="danger"></button></div>
+<div class="menu" id="rowMenu" role="menu" hidden><button type="button" role="menuitem" data-act="cut"></button><button type="button" role="menuitem" data-act="manual"></button><button type="button" role="menuitem" data-act="clear"></button><button type="button" role="menuitem" data-act="remove" class="danger"></button></div>
 <style>
 .scrim{position:fixed;z-index:65;inset:0;background:rgba(4,8,20,.55)}
 .sheet{position:fixed;z-index:70;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,640px);padding:16px 16px calc(22px + env(safe-area-inset-bottom));background:var(--card);border:1px solid var(--line);border-bottom:0;border-radius:24px 24px 0 0;box-shadow:0 -16px 40px rgba(0,0,0,.35);display:grid;gap:16px}
@@ -563,8 +573,8 @@ const TX = {
     add: 'Add', copyStake: n => sp() ? `Copy the stake: ${n}` : `Copy the stake for No. ${n}`, stakeCopied: (n, v) => sp() ? `Stake copied (${n}): ${v}` : `Stake for No. ${n} copied: ${v}`,
     version: (v, d) => d ? `Version ${v} (${new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })})` : `Version ${v}`,
     updTitle: 'Update available', updText: (v, d) => `Version ${v} (${fmtDate(d, 'en')}) is ready. Refresh the page to use it.`, updGo: 'Refresh', updated: (v, d) => `App updated to version ${v} (${fmtDate(d, 'en')})`,
-    oddsFormat: 'Odds format', tenthsEx: 'Tenths (3.5)', hundredthsEx: 'Hundredths (3.45)', ex1: '3.5', ex2: '3.45', tenthTip: 'Odds in tenths (3.5)', hundredthTip: 'Odds in hundredths (3.45)', oddsUp: 'Raise the odds', oddsDown: 'Lower the odds', cutUp: 'Increase the profit cut', cutDown: 'Reduce the profit cut',
-    clearBtn: 'Clear', volTurf: 'Horse racing', volSport: 'Sports', volNav: 'Bet type', namePh: 'e.g. PSG, Draw, 2-1', outcome: 'Outcome', clearLbl: 'Clear all selections', cleared: 'Selections cleared', undo: 'Undo',
+    oddsFormat: 'Odds format', tenthsEx: 'Tenths (3.5)', hundredthsEx: 'Hundredths (3.45)', ex1: '3.5', ex2: '3.45', tenthTip: 'Odds in tenths (3.5)', hundredthTip: 'Odds in hundredths (3.45)', oddsUp: 'Raise the odds', oddsDown: 'Lower the odds', cutUp: 'Increase the profit cut', cutDown: 'Reduce the profit cut', cutShow: 'Add a profit cut', cutHide: 'Remove the profit cut',
+    clearBtn: 'Clear', volTurf: 'Horse racing', volSport: 'Sports', volNav: 'Bet type', namePh: 'e.g. PSG', outcome: 'Outcome', clearLbl: 'Clear all selections', cleared: 'Selections cleared', undo: 'Undo',
     instTitle: 'Install WanaTurf', instAndroid: 'Add it to your home screen. It also works offline.', instIOS: 'Tap Share', instIOS2: '(or “···” then Share), then “Add to Home Screen”.', instGo: 'Install', instClose: 'Not now', no: 'No.', odds: 'Odds', chance: 'Chance', cut: 'Cut', cutHead: 'Profit cut',
     stake: 'Stake', ret: 'Return', gross: 'Gross', refund: 'Refund', runner: 'Runner number', options: n => sp() ? `Options: ${n}` : `Options for No. ${n}`,
     manualOn: 'Set stake manually', manualOff: 'Back to automatic stake', clear: 'Clear', remove: 'Remove',
@@ -585,8 +595,8 @@ const TX = {
     add: 'Ajouter', copyStake: n => sp() ? `Copier la mise : ${n}` : `Copier la mise du n°${n}`, stakeCopied: (n, v) => sp() ? `Mise copiée (${n}) : ${v}` : `Mise du n°${n} copiée : ${v}`,
     version: (v, d) => d ? `Version ${v} du ${d.split('-').reverse().join('/')}` : `Version ${v}`,
     updTitle: 'Mise à jour disponible', updText: (v, d) => `La version ${v} du ${fmtDate(d, 'fr')} est prête. Actualise la page pour l’utiliser.`, updGo: 'Actualiser', updated: (v, d) => `Application mise à jour : version ${v} du ${fmtDate(d, 'fr')}`,
-    oddsFormat: 'Format des cotes', tenthsEx: 'Dixièmes (3,5)', hundredthsEx: 'Centièmes (3,45)', ex1: '3,5', ex2: '3,45', tenthTip: 'Cotes au dixième (3,5)', hundredthTip: 'Cotes au centième (3,45)', oddsUp: 'Monter la cote', oddsDown: 'Baisser la cote', cutUp: 'Augmenter la décote', cutDown: 'Diminuer la décote',
-    clearBtn: 'Vider', volTurf: 'Paris hippiques', volSport: 'Paris sportifs', volNav: 'Type de pari', namePh: 'Ex. : PSG, Nul, 2-1', outcome: 'Issue', clearLbl: 'Vider toutes les sélections', cleared: 'Sélections vidées', undo: 'Annuler',
+    oddsFormat: 'Format des cotes', tenthsEx: 'Dixièmes (3,5)', hundredthsEx: 'Centièmes (3,45)', ex1: '3,5', ex2: '3,45', tenthTip: 'Cotes au dixième (3,5)', hundredthTip: 'Cotes au centième (3,45)', oddsUp: 'Monter la cote', oddsDown: 'Baisser la cote', cutUp: 'Augmenter la décote', cutDown: 'Diminuer la décote', cutShow: 'Ajouter une décote', cutHide: 'Retirer la décote',
+    clearBtn: 'Vider', volTurf: 'Paris hippiques', volSport: 'Paris sportifs', volNav: 'Type de pari', namePh: 'Ex. : PSG', outcome: 'Issue', clearLbl: 'Vider toutes les sélections', cleared: 'Sélections vidées', undo: 'Annuler',
     instTitle: 'Installer WanaTurf', instAndroid: 'Ajoute-la à ton écran d’accueil. Elle marche aussi hors connexion.', instIOS: 'Touche Partager', instIOS2: '(ou « ··· » puis Partager), puis « Sur l’écran d’accueil ».', instGo: 'Installer', instClose: 'Plus tard', no: 'N°', odds: 'Cote', chance: 'Chance', cut: 'Décote', cutHead: 'Décote',
     stake: 'Mise', ret: 'Retour', gross: 'Brut', refund: 'Remboursé', runner: 'Numéro du partant', options: n => sp() ? `Options : ${n}` : `Options du n°${n}`,
     manualOn: 'Saisir la mise à la main', manualOff: 'Revenir au calcul automatique', clear: 'Vider', remove: 'Supprimer',
@@ -603,7 +613,7 @@ const TX = {
 };
 
 let uid = 0;
-const newRow = () => ({ id: ++uid, num: '', name: '', odds: '', cut: '', refund: false, manual: false, manualStake: '' });
+const newRow = () => ({ id: ++uid, num: '', name: '', odds: '', cut: '', refund: false, manual: false, manualStake: '', showCut: false });
 /* Lignes par défaut : Sport 3 (téléphone et PC) ; Turf 7 sur PC, 2 sur téléphone */
 const defRows = (v = S.vol) => v === 'sport' ? 3 : window.matchMedia('(min-width:1024px)').matches ? 7 : 2;
 const freshRows = v => Array.from({ length: defRows(v) }, newRow);
@@ -706,9 +716,10 @@ function rowHTML(r, i) {
   const stake = r.manual
     ? `<input class="man" value="${esc(r.manualStake)}" inputmode="decimal" autocomplete="off" aria-label="${esc(L.stake + ' ' + who)}">`
     : `<button type="button" class="cp" aria-label="${esc(L.copyStake(n))}"><span class="v" data-o="stake">–</span></button>`;
-  return `<article class="sel" data-id="${r.id}">
-${S.vol === 'sport' ? `<span class="c-no badge" aria-hidden="true">${i + 1}</span><label class="c-name"><input class="nm" value="${esc(r.name)}" placeholder="${esc(L.namePh)}" maxlength="30" autocomplete="off" enterkeyhint="next" aria-label="${esc(L.outcome + ' ' + (i + 1))}"></label>` : `<label class="cloth c-no" style="background:${bg};color:${fg}" title="${esc(L.runner)}"><input class="n" value="${esc(r.num)}" placeholder="${i + 1}" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="${esc(L.runner)}"></label>`}
-<div class="c-odds"><label class="lb" for="o${r.id}">${L.odds}</label><div class="ost"><button type="button" class="ob" data-k="odds" data-d="-1" aria-label="${esc(L.oddsDown)}"${dMinus ? ' disabled' : ''}>−</button><input id="o${r.id}" class="odds" value="${esc(r.odds)}"${S.vol === 'sport' ? ` placeholder="${esc(L.odds)}"` : ''} inputmode="decimal" enterkeyhint="${i === S.rows.length - 1 ? 'done' : 'next'}" autocomplete="off" aria-label="${esc(L.odds + ' ' + who)}"><button type="button" class="ob" data-k="odds" data-d="1" aria-label="${esc(L.oddsUp)}"${dPlus ? ' disabled' : ''}>+</button></div></div>
+  const chip = `<button type="button" class="cut rchip" data-cut="refund" aria-pressed="${r.refund}"${r.manual ? ' disabled' : ''}>${L.refund}</button>`;
+  return `<article class="sel${r.showCut || cv > 0 ? ' cut-on' : ''}" data-id="${r.id}">
+${S.vol === 'sport' ? `<span class="c-no badge" aria-hidden="true">${i + 1}</span><div class="c-nrow"><label class="c-name"><input class="nm" value="${esc(r.name)}" placeholder="${esc(L.namePh)}" maxlength="30" autocomplete="off" enterkeyhint="next" aria-label="${esc(L.outcome + ' ' + (i + 1))}"></label>${chip}</div>` : `<label class="cloth c-no" style="background:${bg};color:${fg}" title="${esc(L.runner)}"><input class="n" value="${esc(r.num)}" placeholder="${i + 1}" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="${esc(L.runner)}"></label>`}
+<div class="c-odds"><div class="c-oh"><label class="lb" for="o${r.id}">${L.odds}</label>${S.vol === 'sport' ? '' : chip}</div><div class="ost"><button type="button" class="ob" data-k="odds" data-d="-1" aria-label="${esc(L.oddsDown)}"${dMinus ? ' disabled' : ''}>−</button><input id="o${r.id}" class="odds" value="${esc(r.odds)}"${S.vol === 'sport' ? ` placeholder="${esc(L.odds)}"` : ''} inputmode="decimal" enterkeyhint="${i === S.rows.length - 1 ? 'done' : 'next'}" autocomplete="off" aria-label="${esc(L.odds + ' ' + who)}"><button type="button" class="ob" data-k="odds" data-d="1" aria-label="${esc(L.oddsUp)}"${dPlus ? ' disabled' : ''}>+</button></div></div>
 <div class="c-chance"><span class="v" data-o="chance">–</span></div>
 <div class="c-stake"><span class="lb">${L.stake}${r.manual ? '' : ' ' + ICON_CP}</span>${stake}</div>
 <div class="c-ret"><span class="v" data-o="ret">–</span></div>
@@ -825,6 +836,9 @@ function openRowMenu(btn, id) {
   closeMenus();
   const L = t(), r = S.rows.find(x => x.id === id), m = $('rowMenu');
   menuRow = id;
+  const ct = m.querySelector('[data-act=cut]'), cutOn = r.showCut || +r.cut > 0;
+  ct.textContent = cutOn ? L.cutHide : L.cutShow;
+  ct.disabled = !narrow.matches || (!cutOn && (r.manual || r.refund));
   m.querySelector('[data-act=manual]').textContent = r.manual ? L.manualOff : L.manualOn;
   m.querySelector('[data-act=clear]').textContent = L.clear;
   const rm = m.querySelector('[data-act=remove]');
@@ -900,9 +914,7 @@ function paintCut(art, r) {
   cv.textContent = cutTxt(v);
   cv.classList.toggle('on', v > 0 && !r.refund);
   art.querySelectorAll('.ob[data-k=cut]').forEach(b => { b.disabled = r.manual || r.refund || (+b.dataset.d < 0 ? v <= 0 : v >= 0.9); });
-  const rf = art.querySelector('.cut');
-  rf.setAttribute('aria-pressed', String(r.refund));
-  rf.disabled = r.manual;
+  art.querySelectorAll('.cut').forEach(rf => { rf.setAttribute('aria-pressed', String(r.refund)); rf.disabled = r.manual; });
 }
 /* odds in tenths (PMU) or hundredths (foreign bookmakers), handled in cents */
 const oddsStepC = () => S.oddsFmt === 'hundredth' ? 1 : 10;
@@ -940,6 +952,7 @@ function stepRow(btn) {
   if (btn.dataset.k === 'odds') return stepOdds(art, r, d);
   const c = Math.min(0.9, Math.max(0, Math.round(((+r.cut || 0) + 0.1 * d) * 10) / 10));
   r.cut = c ? c.toFixed(1) : '';
+  r.showCut = true;
   paintCut(art, r);
   update();
   return c > 0 && c < 0.9;
@@ -966,17 +979,20 @@ $('rowMenu').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || b.disabled || menuRow === null) return;
   const id = menuRow, i = S.rows.findIndex(r => r.id === id), r = S.rows[i];
   closeMenus();
-  if (b.dataset.act === 'manual') {
+  if (b.dataset.act === 'cut') {
+    if (r.showCut || +r.cut > 0) { r.cut = ''; r.showCut = false; } else r.showCut = true;
+    renderRows();
+  } else if (b.dataset.act === 'manual') {
     if (r.manual) { r.manual = false; renderRows(); }
     else {
       const o = last && last.ok && last.rows[i].active ? last.rows[i].stake : null;
       S.rows.forEach(x => { x.manual = false; });
-      r.manual = true; r.refund = false; r.cut = '';
+      r.manual = true; r.refund = false; r.cut = ''; r.showCut = false;
       r.manualStake = o !== null ? dec(o.toFixed(2)) : '';
       renderRows(id, '.man');
     }
   } else if (b.dataset.act === 'clear') {
-    Object.assign(r, { num: '', odds: '', cut: '', refund: false, manual: false, manualStake: '' });
+    Object.assign(r, { num: '', name: '', odds: '', cut: '', refund: false, manual: false, manualStake: '', showCut: false });
     renderRows();
   } else if (b.dataset.act === 'remove' && S.rows.length > 2) {
     S.rows.splice(i, 1);

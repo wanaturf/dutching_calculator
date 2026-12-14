@@ -1,4 +1,4 @@
-# Coupon du téléphone : gain visé depuis le ticket, barre cachée pendant la saisie, commission dans le ticket, retour sur PC.
+# Coupon du téléphone : gain visé depuis le ticket, barre visible pendant la saisie du montant, commission dans le ticket, retour sur PC.
 # Usage : python tests/interface/coupon.py site <dossier_sortie>  -> toutes les valeurs à True, erreurs vides
 import os
 import sys, threading, http.server, functools
@@ -17,7 +17,7 @@ with sync_playwright() as p:
     for i, o in enumerate(['3.5', '4.2']): pg.locator('.rows .sel .odds').nth(i).fill(o)
     # gain visé depuis le ticket
     pg.click('#tMode button[data-mode=target]'); pg.click('#amount'); pg.keyboard.type('50'); pg.wait_for_timeout(150)
-    tab_hidden = pg.evaluate("getComputedStyle(document.getElementById('tabbar')).display==='none'")
+    tab_hidden = pg.evaluate("getComputedStyle(document.getElementById('tabbar')).display!=='none'")
     pg.screenshot(path=f'{out}/c-saisie-montant.png')
     pg.keyboard.press('Enter'); pg.wait_for_timeout(200)
     tab_back = pg.evaluate("getComputedStyle(document.getElementById('tabbar')).display!=='none'")
@@ -34,5 +34,5 @@ with sync_playwright() as p:
     pg.screenshot(path=f'{out}/c-pc-1280.png')
     pg.set_viewport_size({'width': 390, 'height': 844}); pg.wait_for_timeout(300)
     back = pg.evaluate("[!!document.getElementById('modeSeg').closest('#tMode'), !!document.getElementById('rate').closest('#tComm')]")
-    print({'barre cachée pendant la saisie': tab_hidden, 'barre revenue': tab_back, 'stats gain visé': stats, 'commission coupée': comm is False, 'PC: dans la carte': home, 'retour téléphone': back, 'erreurs': errs})
+    print({'barre visible pendant la saisie': tab_hidden, 'barre revenue': tab_back, 'stats gain visé': stats, 'commission coupée': comm is False, 'PC: dans la carte': home, 'retour téléphone': back, 'erreurs': errs})
     b.close()

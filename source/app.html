@@ -170,6 +170,10 @@ html.nosplash #splash{display:none}
 .c-no{grid-area:no}.c-odds{grid-area:odds;display:grid;gap:2px}.c-chance{grid-area:chance;display:none}.c-stake{grid-area:stake;text-align:right}.c-ret{grid-area:ret;display:none;text-align:right}.c-gross{grid-area:gross;display:flex;justify-content:flex-end;align-items:baseline;gap:6px}.c-gross .v{font-size:16px}.c-menu{grid-area:menu}.c-cut{grid-area:cut}
 .c-loss,.c-err{grid-column:1/-1}
 .sel{scroll-margin-bottom:calc(var(--th,0px) + 14px)}
+/* Téléphone : glisser une carte vers la gauche la supprime (fond rouge « Supprimer » derrière la carte, 3 s pour annuler) */
+@media (max-width:1023px){.rows{position:relative}.rows .sel{position:relative;z-index:1;touch-action:pan-y}.rows.swiping{overflow-x:clip}.rows .sel.swiping{transition:none}.rows .sel.swipe-back{transition:transform .2s ease}.rows .sel.swipe-out{transition:transform .18s ease-in,opacity .18s ease-in}}
+.swipe-bg{position:absolute;left:0;right:0;z-index:0;display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:0 22px;border-radius:18px;background:#C62828;color:#fff;font-weight:700;font-size:15px;pointer-events:none}
+.swipe-bg.locked{padding:0 14px;background:var(--field);color:var(--muted);font-weight:500;font-size:13px}
 .cloth{position:relative;display:block;width:40px;height:52px;border-radius:8px;box-shadow:inset 0 0 0 1px var(--ring)}
 .cloth::after{content:"";position:absolute;inset:4px;border:1px dashed currentColor;opacity:.38;border-radius:5px;pointer-events:none}
 .cloth input{width:100%;height:100%;border:0;background:none;text-align:center;padding:0;border-radius:8px;font:700 24px/1 'Barlow Condensed',sans-serif;color:inherit}
@@ -463,7 +467,7 @@ const TX = {
     clearBtn: 'Clear', volTurf: 'Horse racing', volSport: 'Sports', volNav: 'Bet type', namePh: 'e.g. PSG', outcome: 'Outcome', clearLbl: 'Clear all selections', cleared: 'Selections cleared', undo: 'Undo',
     instTitle: 'Install WanaTurf', instAndroid: 'Add it to your home screen. It also works offline.', instIOS: 'Tap Share', instIOS2: '(or “···” then Share), then “Add to Home Screen”.', instGo: 'Install', instClose: 'Not now', no: 'No.', odds: 'Odds', chance: 'Chance', cut: 'Cut', cutHead: 'Profit cut',
     stake: 'Stake', ret: 'Return', gross: 'Gross', refund: 'Refund', runner: 'Runner number', options: n => sp() ? `Options: ${n}` : `Options for No. ${n}`,
-    manualOn: 'Set stake manually', manualOff: 'Back to automatic stake', clear: 'Clear', remove: 'Remove',
+    manualOn: 'Set stake manually', manualOff: 'Back to automatic stake', clear: 'Clear', remove: 'Remove', removed: 'Row removed', keepTwo: 'At least 2 rows',
     lossLine: (n, v) => sp() ? `If the result is ${n}: loss of ${v}` : `If No. ${n} wins: loss of ${v}`, net: 'Net profit', finalOdds: 'Final odds', commStat: 'Commission', totalStat: 'Total stake',
     copy: 'Copy stakes', copied: 'Stakes copied', copyBlocked: 'Copying is blocked here: select the text and copy it.', close: 'Close',
     ifWins: (v, ns) => sp() ? `${v} if the result is ${joinWith(ns, ' or ')}` : `${v} if No. ${joinWith(ns, ' or ')} wins`, lossIf: (v, ns) => sp() ? `Loss of ${v} if the result is ${joinWith(ns, ' or ')}` : `Loss of ${v} if No. ${joinWith(ns, ' or ')} wins`,
@@ -485,7 +489,7 @@ const TX = {
     clearBtn: 'Vider', volTurf: 'Paris hippiques', volSport: 'Paris sportifs', volNav: 'Type de pari', namePh: 'Ex. : PSG', outcome: 'Issue', clearLbl: 'Vider toutes les sélections', cleared: 'Sélections vidées', undo: 'Annuler',
     instTitle: 'Installer WanaTurf', instAndroid: 'Ajoute-la à ton écran d’accueil. Elle marche aussi hors connexion.', instIOS: 'Touche Partager', instIOS2: '(ou « ··· » puis Partager), puis « Sur l’écran d’accueil ».', instGo: 'Installer', instClose: 'Plus tard', no: 'N°', odds: 'Cote', chance: 'Chance', cut: 'Décote', cutHead: 'Décote',
     stake: 'Mise', ret: 'Retour', gross: 'Brut', refund: 'Remboursé', runner: 'Numéro du partant', options: n => sp() ? `Options : ${n}` : `Options du n°${n}`,
-    manualOn: 'Saisir la mise à la main', manualOff: 'Revenir au calcul automatique', clear: 'Vider', remove: 'Supprimer',
+    manualOn: 'Saisir la mise à la main', manualOff: 'Revenir au calcul automatique', clear: 'Vider', remove: 'Supprimer', removed: 'Ligne supprimée', keepTwo: 'Au moins 2 lignes',
     lossLine: (n, v) => sp() ? `Si le résultat est ${n} : perte de ${v}` : `Si le n°${n} gagne : perte de ${v}`, net: 'Gain net', finalOdds: 'Cote finale', commStat: 'Commission', totalStat: 'Mise totale',
     copy: 'Copier les mises', copied: 'Mises copiées', copyBlocked: 'La copie est bloquée ici : sélectionne le texte et copie-le.', close: 'Fermer',
     ifWins: (v, ns) => sp() ? `${v} si le résultat est ${joinWith(ns, ' ou ')}` : `${v} si le n°${joinWith(ns, ' ou ')} gagne`, lossIf: (v, ns) => sp() ? `Perte de ${v} si le résultat est ${joinWith(ns, ' ou ')}` : `Perte de ${v} si le n°${joinWith(ns, ' ou ')} gagne`,
@@ -887,6 +891,69 @@ $('rowMenu').addEventListener('click', e => {
   }
   update();
 });
+
+/* swipe to delete (phones): drag a card to the left; past 35 % of its width (or a quick flick) it is removed, with « Annuler » for 3 s.
+   As in the ⋮ menu, the list keeps at least 2 rows: the card then only moves a little and comes back. */
+const ICON_BIN = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>';
+let sw = null, swEat = false;
+function swipeReset(art, bg, back) {
+  setTimeout(() => rowsEl.classList.remove('swiping'), back ? 220 : 0);
+  if (back) { art.classList.add('swipe-back'); art.style.transform = ''; setTimeout(() => { art.classList.remove('swipe-back'); bg.remove(); }, 220); }
+  else { art.style.transform = ''; bg.remove(); }
+}
+rowsEl.addEventListener('pointerdown', e => {
+  if (e.pointerType === 'mouse' || !narrow.matches || sw) return;
+  const art = e.target.closest('.sel');
+  if (!art || e.target.closest('.ob,.kb,.man')) return;
+  sw = { art, id: +art.dataset.id, x: e.clientX, y: e.clientY, dx: 0, t: e.timeStamp, pid: e.pointerId, on: false, bg: null };
+});
+rowsEl.addEventListener('pointermove', e => {
+  if (!sw || e.pointerId !== sw.pid) return;
+  const dx = e.clientX - sw.x, dy = e.clientY - sw.y;
+  if (!sw.on) {
+    if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { sw = null; return; }
+    if (dx > -12 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    sw.on = true;
+    clearHold(); closeMenus();
+    if (document.activeElement && sw.art.contains(document.activeElement)) document.activeElement.blur();
+    try { sw.art.setPointerCapture(sw.pid); } catch (err) { /* ignore */ }
+    const L = t(), bg = sw.bg = document.createElement('div');
+    sw.lock = S.rows.length <= 2;
+    bg.className = 'swipe-bg' + (sw.lock ? ' locked' : '');
+    bg.innerHTML = sw.lock ? '<span>' + esc(L.keepTwo) + '</span>' : ICON_BIN + '<span>' + esc(L.remove) + '</span>';
+    bg.style.top = sw.art.offsetTop + 'px'; bg.style.height = sw.art.offsetHeight + 'px';
+    rowsEl.appendChild(bg);
+    sw.art.classList.add('swiping'); rowsEl.classList.add('swiping');
+  }
+  const w = sw.art.offsetWidth;
+  sw.dx = Math.min(0, sw.lock ? Math.max(-w * 0.42, dx * 0.6) : dx);
+  sw.art.style.transform = `translateX(${sw.dx}px)`;
+  if (sw.lock) return;
+  sw.bg.style.opacity = String(Math.min(1, 0.35 + -sw.dx / (w * 0.35) * 0.65));
+});
+function swipeEnd(e, cancel) {
+  if (!sw || e.pointerId !== sw.pid) return;
+  const s = sw; sw = null;
+  if (!s.on) return;
+  swEat = true; setTimeout(() => { swEat = false; }, 350);
+  s.art.classList.remove('swiping');
+  const w = s.art.offsetWidth, fast = -s.dx / Math.max(1, e.timeStamp - s.t) > 0.6 && -s.dx > 50;
+  if (cancel || s.lock || !(-s.dx > w * 0.35 || fast)) { swipeReset(s.art, s.bg, true); return; }
+  s.art.classList.add('swipe-out');
+  s.art.style.transform = `translateX(${-w - 30}px)`; s.art.style.opacity = '0';
+  setTimeout(() => {
+    s.bg.remove(); rowsEl.classList.remove('swiping');
+    const i = S.rows.findIndex(r => r.id === s.id);
+    if (i < 0 || S.rows.length <= 2) { renderRows(); update(); return; }
+    const gone = JSON.stringify(S.rows[i]), vol = S.vol;
+    S.rows.splice(i, 1);
+    renderRows(); update();
+    toast(t().removed, () => { if (S.vol !== vol) return; const r = Object.assign(JSON.parse(gone), { id: ++uid }); S.rows.splice(Math.min(i, S.rows.length), 0, r); renderRows(); update(); });
+  }, 190);
+}
+rowsEl.addEventListener('pointerup', e => swipeEnd(e, false));
+rowsEl.addEventListener('pointercancel', e => swipeEnd(e, true));
+rowsEl.addEventListener('click', e => { if (swEat) { e.stopPropagation(); e.preventDefault(); swEat = false; } }, true);
 
 function addRow(focus) {
   const r = newRow();

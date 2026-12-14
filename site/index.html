@@ -23,7 +23,7 @@
 @font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/barlow-condensed-latin-600-normal.woff2) format('woff2')}
 @font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/barlow-condensed-latin-700-normal.woff2) format('woff2')}</style>
 <script>try{var ua=navigator.userAgent;if(!(/iphone|ipad|ipod|android/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)))document.documentElement.classList.add('nosplash')}catch(e){}
-try{var s=JSON.parse(localStorage.getItem('wanaturf.v1')||'{}');document.documentElement.dataset.mode=s.theme==='light'?'light':'dark';document.documentElement.lang=s.lang==='en'?'en':'fr'}catch(e){}</script>
+try{var s=JSON.parse(localStorage.getItem('wanaturf.v1')||'{}');document.documentElement.dataset.mode=s.theme==='light'?'light':'dark';document.documentElement.lang=s.lang==='en'?'en':'fr';document.documentElement.dataset.vol=s.vol==='sport'?'sport':'turf'}catch(e){}</script>
 <style>
 :root{--bg:#08112C;--card:#0F1B3E;--field:#16264F;--line:#24345E;--ink:#EEF1F8;--muted:#9AA7C7;--gold:#D3B34C;--gink:#E3C66C;--pos:#5FD49B;--neg:#FF8A80;--negbg:rgba(255,138,128,.13);--sel:#2A3040;--ring:rgba(255,255,255,.16);--tbg:#0F1B3E;--tink:#EEF1F8;--tmuted:#9AA7C7;--tline:#24345E;--tpos:#5FD49B;--tneg:#FF8A80;--grad:linear-gradient(90deg,#D3B34C,#F2E3BB);--logo:#E2C46E;--word:#E2C46E;color-scheme:dark}
 :root[data-mode=light]{--bg:#F1F3F8;--card:#FFFFFF;--field:#F7F7F8;--line:#DDE2EC;--ink:#08112C;--muted:#55607E;--gold:#C9A640;--gink:#8A6A10;--pos:#157548;--neg:#C62828;--negbg:#FDECEC;--sel:#FAF3DE;--ring:rgba(8,17,44,.14);--tbg:#FFFFFF;--tink:#08112C;--tmuted:#55607E;--tline:#DDE2EC;--tpos:#157548;--tneg:#C62828;--logo:#B08A2A;--word:#08112C;color-scheme:light}
@@ -56,7 +56,7 @@ html.nosplash #splash{display:none}
 <div id="splash" aria-hidden="true"><div class="sp-in">
 <div class="sp-brand"><svg class="sp-emb"><use href="#emb"/></svg><div><svg class="sp-word"><use href="#wrd"/></svg><p class="sp-sub"><span lang="fr">Calculatrice de dutching</span><span lang="en">Dutching calculator</span></p></div></div>
 <p class="sp-hi"><span lang="fr">Bienvenue&nbsp;!</span><span lang="en">Welcome!</span></p>
-<p class="sp-msg"><span lang="fr">Prêt pour la prochaine course&nbsp;?</span><span lang="en">Ready for the next race?</span></p>
+<p class="sp-msg"><span lang="fr" class="v-turf">Prêt pour la prochaine course&nbsp;?</span><span lang="en" class="v-turf">Ready for the next race?</span><span lang="fr" class="v-sport">Prêt pour le prochain match&nbsp;?</span><span lang="en" class="v-sport">Ready for the next match?</span></p>
 </div></div>
 <style>
 .app{position:relative;max-width:640px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(var(--th,190px) + 24px) max(16px,env(safe-area-inset-left));display:grid;gap:18px;grid-template-areas:"head" "inst" "set" "sel"}
@@ -151,6 +151,7 @@ html.nosplash #splash{display:none}
 .sw[aria-pressed=true] i{left:17px;background:var(--bg)}
 </style>
 <section class="set" aria-labelledby="amountLabel">
+  <div class="seg vol" role="group" id="volSeg"><button type="button" data-vol="turf"><svg class="vi" aria-hidden="true"><use href="#emb"/></svg><span data-t="volTurf">Turf</span></button><button type="button" data-vol="sport"><svg class="vi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.6l4.2 3-1.6 4.9H9.4l-1.6-4.9z"/><path d="M12 3v4.6M16.2 10.6l4.4-1.4M14.6 15.5l2.7 3.8M9.4 15.5l-2.7 3.8M7.8 10.6L3.4 9.2"/></svg><span data-t="volSport">Sport</span></button></div>
   <div class="seg" role="group" id="modeSeg"><button type="button" data-mode="stake" data-t="fixed">Fixed stake</button><button type="button" data-mode="target" data-t="target">Target profit</button></div>
   <div class="fields">
     <div class="fld grow">
@@ -225,6 +226,19 @@ html.nosplash #splash{display:none}
 .c-loss svg{flex:none}
 .c-err{margin:0;color:var(--neg);font-size:13px;font-weight:500}
 .empty{margin:0;font-size:14px;color:var(--muted)}
+</style>
+<style>
+:root:not([data-vol=sport]) #splash .v-sport,:root[data-vol=sport] #splash .v-turf{display:none}
+.seg.vol{height:52px;border-radius:26px}.seg.vol button{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:16px;border-radius:23px}
+.vi{width:22px;height:22px;flex:none}
+.c-name{grid-area:name;min-width:0}
+.nm{display:block;width:100%;height:38px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--field);color:var(--ink);font:600 17px/1 'Barlow',sans-serif;outline:0}
+.nm:focus{border-color:var(--gold)}.nm::placeholder{color:var(--muted);font-weight:500;opacity:.8}
+.badge{grid-area:no;justify-self:center;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);color:var(--muted);font:600 15px/1 'Barlow Condensed',sans-serif}
+@media (max-width:1023px){:root[data-vol=sport] .rows .sel{grid-template-areas:"no name name menu" ". odds stake stake" ". odds gross gross" "cut cut cut cut";row-gap:6px}}
+@media (min-width:1280px){:root[data-vol=sport] .rows .sel{grid-template-areas:"no name name name . . . menu" "no odds chance cut stake ret gross menu";row-gap:6px}}
+@media (min-width:1024px) and (max-width:1279px){:root[data-vol=sport] .rows .sel{grid-template-areas:"no name name . . menu" "no odds cut stake gross menu";row-gap:6px}}
+@media (min-width:1024px){.nm{height:34px;font-size:16px}.badge{width:28px;height:28px}}
 </style>
 <section class="sels" aria-labelledby="selTitle">
   <div class="top">
@@ -507,53 +521,53 @@ const TX = {
     settings: 'Settings', language: 'Language', currency: 'Currency', theme: 'Appearance', light: 'Light', dark: 'Dark', euro: 'Euro', pound: 'Pound',
     subtitle: 'Dutching calculator', fixed: 'Fixed stake', target: 'Target profit', totalStake: 'Total stake', targetLbl: 'Target profit (gross)',
     commission: 'Commission', commOn: 'Apply commission', selections: 'Selections', cover: p => `Covers ${p} of the market`, noOdds: 'Enter the odds of each horse',
-    add: 'Add', copyStake: n => `Copy the stake for No. ${n}`, stakeCopied: (n, v) => `Stake for No. ${n} copied: ${v}`,
+    add: 'Add', copyStake: n => `Copy the stake for ${sp() ? '' : 'No. '}${n}`, stakeCopied: (n, v) => `Stake for ${sp() ? '' : 'No. '}${n} copied: ${v}`,
     version: (v, d) => d ? `Version ${v} (${new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })})` : `Version ${v}`,
     updTitle: 'Update available', updText: (v, d) => `Version ${v} (${fmtDate(d, 'en')}) is ready. Refresh the page to use it.`, updGo: 'Refresh', updated: (v, d) => `App updated to version ${v} (${fmtDate(d, 'en')})`,
     oddsFormat: 'Odds format', tenthsEx: 'Tenths (3.5)', hundredthsEx: 'Hundredths (3.45)', ex1: '3.5', ex2: '3.45', tenthTip: 'Odds in tenths (3.5)', hundredthTip: 'Odds in hundredths (3.45)', oddsUp: 'Raise the odds', oddsDown: 'Lower the odds', cutUp: 'Increase the profit cut', cutDown: 'Reduce the profit cut',
-    clearBtn: 'Clear', clearLbl: 'Clear all selections', cleared: 'Selections cleared', undo: 'Undo',
+    clearBtn: 'Clear', volTurf: 'Turf', volSport: 'Sport', namePh: 'e.g. PSG, Draw, 2-1', outcome: 'Outcome', clearLbl: 'Clear all selections', cleared: 'Selections cleared', undo: 'Undo',
     instTitle: 'Install WanaTurf', instAndroid: 'Add it to your home screen. It also works offline.', instIOS: 'Tap Share', instIOS2: '(or “···” then Share), then “Add to Home Screen”.', instGo: 'Install', instClose: 'Not now', no: 'No.', odds: 'Odds', chance: 'Chance', cut: 'Cut', cutHead: 'Profit cut',
-    stake: 'Stake', ret: 'Return', gross: 'Gross', refund: 'Refund', runner: 'Runner number', options: n => `Options for No. ${n}`,
+    stake: 'Stake', ret: 'Return', gross: 'Gross', refund: 'Refund', runner: 'Runner number', options: n => `Options for ${sp() ? '' : 'No. '}${n}`,
     manualOn: 'Set stake manually', manualOff: 'Back to automatic stake', clear: 'Clear', remove: 'Remove',
-    lossLine: (n, v) => `If No. ${n} wins: loss of ${v}`, net: 'Net profit', finalOdds: 'Final odds', commStat: 'Commission', totalStat: 'Total stake',
+    lossLine: (n, v) => `If ${sp() ? '' : 'No. '}${n} wins: loss of ${v}`, net: 'Net profit', finalOdds: 'Final odds', commStat: 'Commission', totalStat: 'Total stake',
     copy: 'Copy stakes', copied: 'Stakes copied', copyBlocked: 'Copying is blocked here: select the text and copy it.', close: 'Close',
-    same: 'Same profit whichever selection wins', ifWins: (v, ns) => `${v} if No. ${joinWith(ns, ' or ')} wins`, lossIf: (v, ns) => `Loss of ${v} if No. ${joinWith(ns, ' or ')} wins`,
+    same: 'Same profit whichever selection wins', ifWins: (v, ns) => `${v} if ${sp() ? '' : 'No. '}${joinWith(ns, ' or ')} wins`, lossIf: (v, ns) => `Loss of ${v} if ${sp() ? '' : 'No. '}${joinWith(ns, ' or ')} wins`,
     hintOdds: 'Enter the odds to see your stakes', hintStake: 'Enter a total stake', hintTarget: 'Enter a target profit', targetTotal: 'Total stake to bet',
     oddsRange: 'Odds must be between 1.01 and 1000.', manualTooHigh: 'The manual stake is higher than the total stake.',
     refundInvalid: "Too many refunded horses: there's nothing left to stake on the others.", targetUnreachable: "This target can't be reached with these odds.",
     negativeProfit: 'Warning: the net profit is negative.', credit: 'Crafted by WanaTurf • 2026 • All rights reserved',
     langBtn: 'Language: English. Switch to French', curBtn: c => `Currency: ${c === 'EUR' ? 'euro' : 'pound'}. Switch currency`, themeBtn: d => d ? 'Switch to light mode' : 'Switch to dark mode',
-    copyHead: 'WanaTurf dutching', copyLine: (n, o, s) => `No. ${n} @ ${o}: ${s}`, copyTotal: 'Total', pct: x => x + '%'
+    copyHead: 'WanaTurf dutching', copyLine: (n, o, s) => `${sp() ? '' : 'No. '}${n} @ ${o}: ${s}`, copyTotal: 'Total', pct: x => x + '%'
   },
   fr: {
     settings: 'Réglages', language: 'Langue', currency: 'Devise', theme: 'Apparence', light: 'Clair', dark: 'Sombre', euro: 'Euro', pound: 'Livre',
     subtitle: 'Calculatrice de dutching', fixed: 'Mise fixe', target: 'Gain visé', totalStake: 'Mise totale', targetLbl: 'Gain visé (brut)',
     commission: 'Commission', commOn: 'Appliquer la commission', selections: 'Sélections', cover: p => `${p} des chances couvertes`, noOdds: 'Saisis la cote de chaque cheval',
-    add: 'Ajouter', copyStake: n => `Copier la mise du n°${n}`, stakeCopied: (n, v) => `Mise du n°${n} copiée : ${v}`,
+    add: 'Ajouter', copyStake: n => `Copier la mise ${sp() ? 'de ' : 'du n°'}${n}`, stakeCopied: (n, v) => `Mise ${sp() ? 'de ' : 'du n°'}${n} copiée : ${v}`,
     version: (v, d) => d ? `Version ${v} du ${d.split('-').reverse().join('/')}` : `Version ${v}`,
     updTitle: 'Mise à jour disponible', updText: (v, d) => `La version ${v} du ${fmtDate(d, 'fr')} est prête. Actualise la page pour l’utiliser.`, updGo: 'Actualiser', updated: (v, d) => `Application mise à jour : version ${v} du ${fmtDate(d, 'fr')}`,
     oddsFormat: 'Format des cotes', tenthsEx: 'Dixièmes (3,5)', hundredthsEx: 'Centièmes (3,45)', ex1: '3,5', ex2: '3,45', tenthTip: 'Cotes au dixième (3,5)', hundredthTip: 'Cotes au centième (3,45)', oddsUp: 'Monter la cote', oddsDown: 'Baisser la cote', cutUp: 'Augmenter la décote', cutDown: 'Diminuer la décote',
-    clearBtn: 'Vider', clearLbl: 'Vider toutes les sélections', cleared: 'Sélections vidées', undo: 'Annuler',
+    clearBtn: 'Vider', volTurf: 'Turf', volSport: 'Sport', namePh: 'Ex. : PSG, Nul, 2-1', outcome: 'Issue', clearLbl: 'Vider toutes les sélections', cleared: 'Sélections vidées', undo: 'Annuler',
     instTitle: 'Installer WanaTurf', instAndroid: 'Ajoute-la à ton écran d’accueil. Elle marche aussi hors connexion.', instIOS: 'Touche Partager', instIOS2: '(ou « ··· » puis Partager), puis « Sur l’écran d’accueil ».', instGo: 'Installer', instClose: 'Plus tard', no: 'N°', odds: 'Cote', chance: 'Chance', cut: 'Décote', cutHead: 'Décote',
-    stake: 'Mise', ret: 'Retour', gross: 'Brut', refund: 'Remboursé', runner: 'Numéro du partant', options: n => `Options du n°${n}`,
+    stake: 'Mise', ret: 'Retour', gross: 'Brut', refund: 'Remboursé', runner: 'Numéro du partant', options: n => `Options ${sp() ? 'de ' : 'du n°'}${n}`,
     manualOn: 'Saisir la mise à la main', manualOff: 'Revenir au calcul automatique', clear: 'Vider', remove: 'Supprimer',
-    lossLine: (n, v) => `Si le n°${n} gagne : perte de ${v}`, net: 'Gain net', finalOdds: 'Cote finale', commStat: 'Commission', totalStat: 'Mise totale',
+    lossLine: (n, v) => `Si ${sp() ? '' : 'le n°'}${n} gagne : perte de ${v}`, net: 'Gain net', finalOdds: 'Cote finale', commStat: 'Commission', totalStat: 'Mise totale',
     copy: 'Copier les mises', copied: 'Mises copiées', copyBlocked: 'La copie est bloquée ici : sélectionne le texte et copie-le.', close: 'Fermer',
-    same: 'Même gain quel que soit le gagnant', ifWins: (v, ns) => `${v} si le n°${joinWith(ns, ' ou ')} gagne`, lossIf: (v, ns) => `Perte de ${v} si le n°${joinWith(ns, ' ou ')} gagne`,
+    same: 'Même gain quel que soit le gagnant', ifWins: (v, ns) => `${v} si ${sp() ? '' : 'le n°'}${joinWith(ns, ' ou ')} gagne`, lossIf: (v, ns) => `Perte de ${v} si ${sp() ? '' : 'le n°'}${joinWith(ns, ' ou ')} gagne`,
     hintOdds: 'Saisis les cotes pour voir tes mises', hintStake: 'Saisis une mise totale', hintTarget: 'Saisis un gain visé', targetTotal: 'Mise totale à jouer',
     oddsRange: 'La cote doit être comprise entre 1,01 et 1000.', manualTooHigh: 'La mise saisie à la main dépasse la mise totale.',
     refundInvalid: 'Trop de chevaux remboursés : il ne reste rien à miser sur les autres.', targetUnreachable: 'Ce gain visé est impossible avec ces cotes.',
     negativeProfit: 'Attention : le gain net est négatif.', credit: 'Créé par WanaTurf • 2026 • Tous droits réservés',
     langBtn: 'Langue : français. Passer en anglais', curBtn: c => `Devise : ${c === 'EUR' ? 'euro' : 'livre'}. Changer de devise`, themeBtn: d => d ? 'Passer en mode clair' : 'Passer en mode sombre',
-    copyHead: 'WanaTurf dutching', copyLine: (n, o, s) => `N°${n} à ${o} : ${s}`, copyTotal: 'Total', pct: x => x + ' %'
+    copyHead: 'WanaTurf dutching', copyLine: (n, o, s) => `${sp() ? '' : 'N°'}${n} à ${o} : ${s}`, copyTotal: 'Total', pct: x => x + ' %'
   }
 };
 
 let uid = 0;
-const newRow = () => ({ id: ++uid, num: '', odds: '', cut: '', refund: false, manual: false, manualStake: '' });
-const defRows = () => window.matchMedia('(min-width:1024px)').matches ? 7 : 2;
+const newRow = () => ({ id: ++uid, num: '', name: '', odds: '', cut: '', refund: false, manual: false, manualStake: '' });
+const defRows = () => document.documentElement.dataset.vol === 'sport' ? 3 : window.matchMedia('(min-width:1024px)').matches ? 7 : 2;
 const freshRows = () => Array.from({ length: defRows() }, newRow);
-const defaults = () => ({ v: 2, oddsFmt: 'tenth', lang: 'fr', cur: 'EUR', theme: 'dark', mode: 'stake', total: '100', target: '', commOn: true, rate: '5', rows: freshRows() });
+const defaults = () => ({ v: 2, vol: 'turf', oddsFmt: 'tenth', lang: 'fr', cur: 'EUR', theme: 'dark', mode: 'stake', total: '100', target: '', commOn: true, rate: '5', rows: freshRows() });
 
 function load() {
   try {
@@ -567,13 +581,14 @@ function load() {
   } catch (e) { return null; }
 }
 let S = load() || defaults();
+const sp = () => S.vol === 'sport';
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 
 const $ = id => document.getElementById(id);
 const t = () => TX[S.lang];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const dec = s => S.lang === 'fr' ? s.replace('.', ',') : s;
-const label = (r, i) => r.num || String(i + 1);
+const label = (r, i) => S.vol === 'sport' ? ((r.name || '').trim() || t().outcome + ' ' + (i + 1)) : (r.num || String(i + 1));
 
 function money(x, signed) {
   const s = Math.abs(x).toFixed(2);
@@ -607,6 +622,7 @@ function applyStatic() {
   updText();
   installText();
   document.querySelectorAll('#modeSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === S.mode));
+  document.querySelectorAll('#volSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.vol === S.vol));
   $('amountLabel').textContent = S.mode === 'target' ? L.targetLbl : L.totalStake;
   $('amount').value = S.mode === 'target' ? S.target : S.total;
   $('rate').value = S.rate;
@@ -627,7 +643,7 @@ function rowHTML(r, i) {
     ? `<input class="man" value="${esc(r.manualStake)}" inputmode="decimal" autocomplete="off" aria-label="${esc(L.stake + ' ' + L.no + ' ' + n)}">`
     : `<button type="button" class="cp" aria-label="${esc(L.copyStake(n))}"><span class="v" data-o="stake">–</span></button>`;
   return `<article class="sel" data-id="${r.id}">
-<label class="cloth c-no" style="background:${bg};color:${fg}" title="${esc(L.runner)}"><input class="n" value="${esc(r.num)}" placeholder="${i + 1}" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="${esc(L.runner)}"></label>
+${S.vol === 'sport' ? `<span class="c-no badge" aria-hidden="true">${i + 1}</span><div class="c-name"><input class="nm" value="${esc(r.name)}" placeholder="${esc(L.namePh)}" maxlength="30" autocomplete="off" enterkeyhint="next" aria-label="${esc(L.outcome + ' ' + (i + 1))}"></div>` : `<label class="cloth c-no" style="background:${bg};color:${fg}" title="${esc(L.runner)}"><input class="n" value="${esc(r.num)}" placeholder="${i + 1}" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="${esc(L.runner)}"></label>`}
 <div class="c-odds"><label class="lb" for="o${r.id}">${L.odds}</label><div class="ost"><button type="button" class="ob" data-k="odds" data-d="-1" aria-label="${esc(L.oddsDown)}"${dMinus ? ' disabled' : ''}>−</button><input id="o${r.id}" class="odds" value="${esc(r.odds)}" inputmode="decimal" enterkeyhint="${i === S.rows.length - 1 ? 'done' : 'next'}" autocomplete="off" aria-label="${esc(L.odds + ' ' + L.no + ' ' + n)}"><button type="button" class="ob" data-k="odds" data-d="1" aria-label="${esc(L.oddsUp)}"${dPlus ? ' disabled' : ''}>+</button></div></div>
 <div class="c-chance"><span class="v" data-o="chance">–</span></div>
 <div class="c-stake"><span class="lb">${L.stake}${r.manual ? '' : ' ' + ICON_CP}</span>${stake}</div>
@@ -706,7 +722,7 @@ function update() {
 
   // ticket
   const net = $('tNet'), note = $('tNote');
-  $('clearAll').disabled = S.rows.length === defRows() && S.rows.every(r => !r.num && !r.odds && !r.cut && !r.refund && !r.manual);
+  $('clearAll').disabled = S.rows.length === defRows() && S.rows.every(r => !r.num && !r.name && !r.odds && !r.cut && !r.refund && !r.manual);
   if (res.ok) {
     const ns = money(sm.net, true);
     net.textContent = ns;
@@ -772,6 +788,8 @@ rowsEl.addEventListener('input', e => {
     r.num = v;
     const [bg, fg] = clothOf(label(r, i));
     const c = e.target.parentElement; c.style.background = bg; c.style.color = fg;
+  } else if (e.target.classList.contains('nm')) {
+    r.name = e.target.value; update();
   } else if (e.target.classList.contains('odds')) {
     r.odds = e.target.value;
     paintOdds(art, r);
@@ -786,6 +804,7 @@ rowsEl.addEventListener('keydown', e => {
     stepOdds(art, r, e.key === 'ArrowUp' ? 1 : -1, e.shiftKey);
     return;
   }
+  if (e.key === 'Enter' && e.target.classList.contains('nm')) { e.preventDefault(); e.target.closest('.sel').querySelector('.odds').focus(); return; }
   if (e.key !== 'Enter' || !e.target.classList.contains('odds')) return;
   e.preventDefault();
   const list = [...rowsEl.querySelectorAll('.odds')], k = list.indexOf(e.target);
@@ -921,6 +940,17 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenus()
 window.addEventListener('resize', closeMenus);
 window.addEventListener('scroll', () => { if (!$('rowMenu').hidden) closeMenus(); }, { passive: true });
 
+function setVol(v) {
+  if (S.vol === v) return;
+  S.vols = S.vols || {};
+  S.vols[S.vol] = { rows: S.rows, oddsFmt: S.oddsFmt };
+  S.vol = v; document.documentElement.dataset.vol = v;
+  const o = S.vols[v];
+  S.rows = o ? o.rows.map(r => Object.assign(newRow(), r, { id: ++uid })) : freshRows();
+  S.oddsFmt = o ? o.oddsFmt : (v === 'sport' ? 'hundredth' : 'tenth');
+  closeMenus(); applyStatic(); renderRows(); update();
+}
+$('volSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setVol(b.dataset.vol); });
 $('modeSeg').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   S.mode = b.dataset.mode; applyStatic(); update();

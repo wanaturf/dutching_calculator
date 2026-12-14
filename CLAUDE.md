@@ -45,7 +45,7 @@ WanaTurf est une calculatrice de dutching en PWA (application web installable, u
 - **Thème** : attribut `data-mode` (`dark` ou `light`) sur `<html>`, posé avant l'affichage par un petit script en tête de page. Ne pas utiliser `data-theme`, déjà pris par l'aperçu des artefacts Claude.
 - **Textes** : objet `TX` avec `en` et `fr`. Les éléments portant `data-t="clé"` sont traduits automatiquement.
 - **Mise en page** : moins de 1024 px = téléphone (cartes empilées, ticket fixe en bas, réglages dans une feuille) ; 1024 px et plus = PC (deux colonnes, tableau, ticket collant à gauche) ; entre 1024 et 1279 px, les colonnes Chance et Retour sont masquées.
-- **Écran de lancement** : masqué sur PC grâce à la classe `nosplash` posée en tête de page ; supprimé par JavaScript au bout de 2,5 s, car le réglage « réduire les animations » coupe les animations CSS.
+- **Écran de lancement** : masqué sur PC grâce à la classe `nosplash` posée en tête de page ; supprimé par JavaScript au bout de 3,5 s, car le réglage « réduire les animations » coupe les animations CSS.
 - **PWA** : `site/sw.js` met tout en cache pour le hors connexion ; `version.json` n'est jamais mis en cache et sert à détecter les nouvelles versions. La page est mise en cache sous `./` uniquement, jamais sous `./index.html` : Cloudflare redirige `/index.html` vers `/`, et une réponse redirigée en cache empêche l'ouverture hors connexion.
 
 ## Organisation des dossiers
@@ -92,7 +92,7 @@ WanaTurf est une calculatrice de dutching en PWA (application web installable, u
 - Lignes par défaut : Turf 7 sur PC, 2 sur téléphone ; Sport 3 partout.
 - Volets : barre d'onglets en bas sur téléphone (pastille dorée pleine sur le volet choisi), onglets dans l'en-tête à côté du logo sur PC (2e ligne entre 1024 et 1279 px). Carte Sport sur téléphone de la même hauteur que la carte Turf (122 px). Chaque volet garde sa liste et ses réglages de calcul ; Sport : centièmes, sans commission par défaut. Pas de dessin du jockey (fond uni).
 - Pied de page (crédit et version) : en bas de l'écran sur PC, en bas des Réglages sur téléphone.
-- Écran de lancement : 2 s, téléphone et tablette seulement, logo horizontal et « Bienvenue ! Prêt pour la prochaine course ? » (« … le prochain match ? » en Sport), suit le thème, un toucher le passe.
+- Écran de lancement : 3 s, téléphone et tablette seulement, logo neutre animé (provisoire), nom WanaTurf et « Bienvenue ! Prêt pour ton prochain pari ? » (« … le prochain match ? » en Sport), suit le thème, un toucher le passe.
 - Installation proposée uniquement sur téléphone et tablette, jamais sur PC. Message iPhone : « Touche Partager (ou « ··· » puis Partager), puis « Sur l’écran d’accueil » ».
 - Mise à jour : comparaison avec `version.json` (à l'ouverture, au retour dans l'appli, toutes les 15 minutes), bandeau « Mise à jour disponible » avec bouton Actualiser.
 

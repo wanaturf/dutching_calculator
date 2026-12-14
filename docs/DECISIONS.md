@@ -33,7 +33,7 @@ Ce document garde la trace des décisions prises pendant la refonte, pour ne pas
 - **Vider** remet la liste à zéro, avec 3 secondes pour annuler (6 secondes jusqu'à la 1.6, jugé trop long).
 - Lignes par défaut : 7 sur PC, 2 sur téléphone.
 - **Pied de page** (crédit et version) : en bas de l'écran sur PC, en bas des Réglages sur téléphone.
-- **Écran de lancement** : 2 secondes, téléphone et tablette seulement, logo horizontal et « Bienvenue ! Prêt pour la prochaine course ? ». Suit le mode clair ou sombre. Un toucher le passe.
+- **Écran de lancement** : 3 secondes, téléphone et tablette seulement ; logo neutre animé (provisoire : cercle et trois traits qui convergent vers un point, ni cheval ni ballon) à la place de la tête de cheval, nom WanaTurf, et « Bienvenue ! Prêt pour ton prochain pari ? » (commun aux deux volets). Suit le mode clair ou sombre. Un toucher le passe.
 - **Installation** : proposée uniquement sur téléphone et tablette (bandeau Android, instructions iPhone), jamais sur PC. Sur iPhone, le message couvre les deux cas : bouton Partager visible, ou rangé sous « ··· » (Safari récent). La version d'iOS n'est pas détectée, car le Safari récent ne l'indique plus de façon fiable.
 - **Mise à jour** : l'appli compare sa version à `version.json` (à l'ouverture, au retour dans l'appli, toutes les 15 minutes) et affiche « Mise à jour disponible » avec un bouton Actualiser.
 
@@ -48,7 +48,7 @@ Ce document garde la trace des décisions prises pendant la refonte, pour ne pas
 - **Issues nommées en Sport** : champ libre (« PSG », « Nul », « 2-1 », 30 caractères), pastille numérotée à la place du tapis de selle. Les messages disent « si le résultat est PSG ou Nul » au lieu de « si le n°1 gagne ».
 - **Carte Sport sur téléphone de la même hauteur que la carte Turf** (122 px), pour ne pas défiler davantage. Sur PC, le nom reste au-dessus de la ligne, faute de largeur pour une colonne de plus.
 - **Remboursé, décote, mise à la main** : gardés tels quels en Sport.
-- **Écran de lancement en Sport** : « Prêt pour le prochain match ? ».
+- **Écran de lancement en Sport** : même message que les paris hippiques (« Prêt pour ton prochain pari ? »).
 
 ## Préférences par défaut
 

@@ -266,6 +266,27 @@ html.nosplash #splash{display:none}
 .btn-g:disabled{background:var(--tline);color:var(--tmuted);box-shadow:none;cursor:not-allowed}
 .t-net.none,.t-stats .v.none{color:var(--tmuted)}
 body.typing .t-stats,body.typing .t-note{display:none}
+/* Téléphone : « coupon » en bas. Mise fixe | Gain visé et le montant sont dans le ticket, au-dessus du gain net ;
+   la commission est dans les Réglages. Les éléments sont déplacés par placeCoupon() (retour à leur place sur PC). */
+.t-amt{display:none}
+@media (max-width:1023px){
+.app{row-gap:0;grid-template-areas:"head" "inst" "sel"}
+.head{margin-bottom:14px}.notices{margin-bottom:18px}
+.set{display:none}
+.ticket{grid-template-areas:"amt amt" "info btn" "note note" "stats stats"}
+.t-amt{grid-area:amt;display:flex;gap:8px;align-items:center;padding-bottom:10px;margin-bottom:2px;border-bottom:1px solid var(--tline)}
+.t-amt .seg{flex:none;height:42px}
+.t-amt .seg button{padding:0 13px;font-size:14.5px;white-space:nowrap}
+.t-amt .box{flex:1;min-width:0;height:42px;padding:0 14px;border-radius:21px}
+.t-amt .box input{font-size:23px;min-width:0}
+.t-amt .box input::placeholder{color:var(--muted);font:500 16px/1 'Barlow',sans-serif;opacity:.85}
+body.typing-t .tabbar{display:none}
+#shComm .fld{width:100%}
+#shComm .lbrow{height:auto}
+#shComm .lbrow label{font-size:13px}
+#shComm .box{height:46px;border-radius:23px}
+}
+@media (max-width:359px){.t-amt .seg button{padding:0 9px;font-size:13.5px}}
 .foot{grid-area:foot;margin:4px 0 0;text-align:center;font-size:13px;color:var(--muted)}
 .foot p{margin:0}
 @media (max-width:1023px){.foot{display:none}}
@@ -278,6 +299,7 @@ body.typing .t-stats,body.typing .t-note{display:none}
 .copybox textarea{width:100%;min-height:130px;border-radius:12px;border:1px solid var(--line);background:var(--field);color:var(--ink);padding:10px;font:16px/1.4 Barlow,sans-serif}
 </style>
 <section class="ticket" id="ticket" aria-labelledby="netLabel">
+  <div class="t-amt" id="tAmt"></div>
   <div class="t-info" aria-live="polite">
     <p class="t-lab" id="netLabel" data-t="net">Net profit</p>
     <p class="t-net" id="tNet">—</p>
@@ -340,6 +362,7 @@ body.typing .tabbar{display:none}
   <div class="sh-row"><p id="shLang" data-t="language">Language</p><div class="seg" role="group" aria-labelledby="shLang"><button type="button" data-set="lang" data-val="en" lang="en">English</button><button type="button" data-set="lang" data-val="fr" lang="fr">Français</button></div></div>
   <div class="sh-row"><p id="shCur" data-t="currency">Currency</p><div class="seg" role="group" aria-labelledby="shCur"><button type="button" data-set="cur" data-val="EUR">€ <span data-t="euro">Euro</span></button><button type="button" data-set="cur" data-val="GBP">£ <span data-t="pound">Pound</span></button></div></div>
   <div class="sh-row"><p id="shOdds" data-t="oddsFormat">Odds format</p><div class="seg" role="group" aria-labelledby="shOdds"><button type="button" data-set="oddsFmt" data-val="tenth" data-t="tenthsEx">Tenths (3.5)</button><button type="button" data-set="oddsFmt" data-val="hundredth" data-t="hundredthsEx">Hundredths (3.45)</button></div></div>
+  <div class="sh-row" id="shComm"></div>
   <div class="sh-row"><p id="shTheme" data-t="theme">Appearance</p><div class="seg" role="group" aria-labelledby="shTheme"><button type="button" data-set="theme" data-val="light"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span data-t="light">Light</span></button><button type="button" data-set="theme" data-val="dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span data-t="dark">Dark</span></button></div></div>
   <div class="sh-about"><p data-t="credit"></p><p id="ver2"></p></div>
 </section>
@@ -535,7 +558,7 @@ const joinWith = (list, word) => list.length < 2 ? list.join('') : list.slice(0,
 const TX = {
   en: {
     settings: 'Settings', language: 'Language', currency: 'Currency', theme: 'Appearance', light: 'Light', dark: 'Dark', euro: 'Euro', pound: 'Pound',
-    subtitle: 'Dutching calculator', fixed: 'Fixed stake', target: 'Target profit', totalStake: 'Total stake', targetLbl: 'Target profit (gross)',
+    subtitle: 'Dutching calculator', fixed: 'Fixed stake', target: 'Target profit', totalStake: 'Total stake', targetLbl: 'Target profit (gross)', amtPhS: 'Total stake', amtPhT: 'Gross profit',
     commission: 'Commission', commOn: 'Apply commission', selections: 'Selections', cover: p => `Covers ${p} of the market`, noOdds: 'Enter the odds of each horse', noOddsSp: 'Enter the odds of each outcome',
     add: 'Add', copyStake: n => sp() ? `Copy the stake: ${n}` : `Copy the stake for No. ${n}`, stakeCopied: (n, v) => sp() ? `Stake copied (${n}): ${v}` : `Stake for No. ${n} copied: ${v}`,
     version: (v, d) => d ? `Version ${v} (${new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })})` : `Version ${v}`,
@@ -557,7 +580,7 @@ const TX = {
   },
   fr: {
     settings: 'Réglages', language: 'Langue', currency: 'Devise', theme: 'Apparence', light: 'Clair', dark: 'Sombre', euro: 'Euro', pound: 'Livre',
-    subtitle: 'Calculatrice de dutching', fixed: 'Mise fixe', target: 'Gain visé', totalStake: 'Mise totale', targetLbl: 'Gain visé (brut)',
+    subtitle: 'Calculatrice de dutching', fixed: 'Mise fixe', target: 'Gain visé', totalStake: 'Mise totale', targetLbl: 'Gain visé (brut)', amtPhS: 'Mise totale', amtPhT: 'Gain brut',
     commission: 'Commission', commOn: 'Appliquer la commission', selections: 'Sélections', cover: p => `${p} des chances couvertes`, noOdds: 'Saisis la cote de chaque cheval', noOddsSp: 'Saisis la cote de chaque issue',
     add: 'Ajouter', copyStake: n => sp() ? `Copier la mise : ${n}` : `Copier la mise du n°${n}`, stakeCopied: (n, v) => sp() ? `Mise copiée (${n}) : ${v}` : `Mise du n°${n} copiée : ${v}`,
     version: (v, d) => d ? `Version ${v} du ${d.split('-').reverse().join('/')}` : `Version ${v}`,
@@ -665,6 +688,7 @@ function applyStatic() {
   $('tabbar').setAttribute('aria-label', L.volNav);
   $('amountLabel').textContent = S.mode === 'target' ? L.targetLbl : L.totalStake;
   $('amount').value = S.mode === 'target' ? S.target : S.total;
+  $('amount').placeholder = S.mode === 'target' ? L.amtPhT : L.amtPhS;
   $('rate').value = S.rate;
   $('rate').disabled = !S.commOn;
   $('commOn').setAttribute('aria-pressed', S.commOn);
@@ -1037,10 +1061,17 @@ $('copyClose').addEventListener('click', () => { $('copyBox').hidden = true; });
 
 /* keyboard-aware slip on phones */
 const narrow = window.matchMedia('(max-width:1023px)');
-document.addEventListener('focusin', e => { if (narrow.matches && e.target.matches('input') && !e.target.closest('.ticket')) document.body.classList.add('typing'); });
-document.addEventListener('focusout', () => { setTimeout(() => { if (!document.activeElement || !document.activeElement.matches('input')) document.body.classList.remove('typing'); }, 60); });
+document.addEventListener('focusin', e => { if (!narrow.matches || !e.target.matches('input')) return; const inT = !!e.target.closest('.ticket'); document.body.classList.toggle('typing', !inT); document.body.classList.toggle('typing-t', inT); });
+document.addEventListener('focusout', () => { setTimeout(() => { if (!document.activeElement || !document.activeElement.matches('input')) document.body.classList.remove('typing', 'typing-t'); }, 60); });
+['amount', 'rate'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } }));
 /* --nh : hauteur de la barre d'onglets ; --th : ce qui couvre le bas de l'écran (ticket du téléphone + barre) */
 const setTh = () => { const nh = narrow.matches ? $('tabbar').offsetHeight : 0, st = document.documentElement.style; st.setProperty('--nh', nh + 'px'); st.setProperty('--th', (narrow.matches ? $('ticket').offsetHeight : 0) + nh + 'px'); };
+/* Coupon (téléphone) : déplace Mise fixe | Gain visé et le montant dans le ticket, la commission dans les Réglages ; les remet en place sur PC */
+const couponParts = [[$('modeSeg'), $('tAmt')], [$('amount').closest('.box'), $('tAmt')], [$('rate').closest('.fld'), $('shComm')]]
+  .map(([el, dest]) => { const m = document.createComment(''); el.before(m); return { el, dest, m }; });
+const placeCoupon = () => couponParts.forEach(({ el, dest, m }) => { if (narrow.matches) dest.appendChild(el); else m.after(el); });
+placeCoupon();
+narrow.addEventListener('change', placeCoupon);
 const slipObs = new ResizeObserver(setTh);
 slipObs.observe($('ticket')); slipObs.observe($('tabbar'));
 narrow.addEventListener('change', setTh);

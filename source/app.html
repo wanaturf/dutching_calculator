@@ -302,7 +302,7 @@ body.typing .t-stats,body.typing .t-note{display:none}
 .t-amt .t-lab,.t-comm .lbrow label,.t-info .t-lab{font-size:12px;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .t-amt .box{height:38px;padding:0 10px;border-radius:19px;border-color:var(--tline);gap:3px}
 .t-amt .box input{font-size:21px;min-width:0;text-align:center}
-.t-amt .box input::placeholder{color:transparent} /* le libellé au-dessus du champ suffit */
+.t-amt .box input::placeholder{color:var(--muted);opacity:.6} /* filigrane « 100 » : le libellé au-dessus suffit */
 .t-comm{grid-area:comm}
 .t-comm .fld{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"lab lab" "sw box";gap:5px 2px;align-items:center}
 .t-comm .lbrow{display:contents}
@@ -596,7 +596,7 @@ function applyStatic() {
   $('tabbar').setAttribute('aria-label', L.volNav);
   $('amountLabel').textContent = S.mode === 'target' ? L.targetLbl : L.totalStake;
   $('amount').value = S.mode === 'target' ? S.target : S.total;
-  $('amount').placeholder = S.mode === 'target' ? L.amtPhT : L.amtPhS;
+  $('amount').placeholder = window.matchMedia('(max-width:1023px)').matches ? '100' : S.mode === 'target' ? L.amtPhT : L.amtPhS;
   $('tAmtLbl').textContent = S.mode === 'target' ? L.amtPhT : L.amtPhS;
   $('rate').value = S.rate;
   $('rate').disabled = !S.commOn;
@@ -987,7 +987,7 @@ const couponParts = [[$('modeSeg'), $('tMode')], [$('amount').closest('.box'), $
   .map(([el, dest, first]) => { const m = document.createComment(''); el.before(m); return { el, dest, first, m }; });
 const placeCoupon = () => couponParts.forEach(({ el, dest, first, m }) => { if (!narrow.matches) m.after(el); else if (first) dest.prepend(el); else dest.appendChild(el); });
 placeCoupon();
-narrow.addEventListener('change', placeCoupon);
+narrow.addEventListener('change', () => { placeCoupon(); applyStatic(); });
 const slipObs = new ResizeObserver(setTh);
 slipObs.observe($('ticket')); slipObs.observe($('tabbar'));
 narrow.addEventListener('change', setTh);

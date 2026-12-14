@@ -265,7 +265,21 @@ html.nosplash #splash{display:none}
 .rows .cloth{grid-area:top;justify-self:start;width:64px;height:26px;border-radius:13px}
 .rows .cloth::after{inset:3px;border-radius:10px}
 .rows .cloth input{border-radius:13px;font-size:19px}
+/* Turf (essai 1.8) : tapis de selle à gauche du « − », à la hauteur des boutons ; plus de ligne du haut ni de libellé « Mise ».
+   La mise se copie toujours en la touchant ; la petite icône ⧉ devant le montant le rappelle. Cartes de 82 px au lieu de 122. */
+:root[data-vol=turf] .rows .sel{grid-template-rows:44px 26px;grid-template-areas:"no odds stake menu" ". chip gross menu"}
+:root[data-vol=turf] .rows .cloth{grid-area:no;justify-self:stretch;width:auto;height:44px;border-radius:8px}
+:root[data-vol=turf] .rows .cloth::after{inset:3px;border-radius:5px}
+:root[data-vol=turf] .rows .cloth input{border-radius:8px;font-size:23px}
+:root[data-vol=turf] .rows .c-stake{display:block;align-self:center}
+:root[data-vol=turf] .rows .c-stake .lb{display:none}
+:root[data-vol=turf] .rows .cp{display:flex;align-items:center;justify-content:flex-end;gap:5px}
+:root[data-vol=turf] .rows .cpi{display:flex;flex:none;color:var(--muted)}
+:root[data-vol=turf] .rows .cpi .ci{width:13px;height:13px}
+:root[data-vol=turf] .c-stake .v{font-size:max(13px,min(26px,calc((100cqi - 18px) / (var(--n,8) * .44))))}
+:root[data-vol=turf] .c-stake .v.long{font-size:max(13px,min(21px,calc((100cqi - 18px) / (var(--n,8) * .44))))}
 }
+.cpi{display:none}
 @media (min-width:1024px){.c-oh,.c-chip,#rowMenu [data-act=cut]{display:none}.odds::placeholder{color:transparent}}
 .odds::placeholder{color:var(--muted);font:500 16px/1 'Barlow',sans-serif;opacity:.85}
 @media (min-width:1280px){:root[data-vol=sport] .rows .sel{grid-template-areas:"no name name name . . . menu" "no odds chance cut stake ret gross menu";row-gap:6px}}
@@ -660,7 +674,10 @@ const TX = {
 let uid = 0;
 const newRow = () => ({ id: ++uid, num: '', name: '', odds: '', cut: '', refund: false, manual: false, manualStake: '', showCut: false });
 /* Lignes par défaut : Sport 3 (téléphone et PC) ; Turf 7 sur PC, 2 sur téléphone */
-const defRows = (v = S.vol) => v === 'sport' ? 3 : window.matchMedia('(min-width:1024px)').matches ? 7 : 2;
+/* Turf sur téléphone : autant de lignes que l'écran en montre sans défiler (2 à 4), avec un espace avant le ticket.
+   Calculé une fois à l'ouverture (le clavier réduit la hauteur ensuite). 344 px (361 sous 375 px de large) = en-tête + ticket + barre des volets ; 102 px = carte + écart. */
+const PHONE_ROWS = Math.max(2, Math.min(4, Math.floor((window.innerHeight - (window.innerWidth < 375 ? 361 : 344) - 16 + 10) / 102)));
+const defRows = (v = S.vol) => v === 'sport' ? 3 : window.matchMedia('(min-width:1024px)').matches ? 7 : PHONE_ROWS;
 const freshRows = v => Array.from({ length: defRows(v) }, newRow);
 /* Chaque volet (turf, sport) garde ses réglages de calcul et sa liste ; langue, devise et thème sont communs.
    Enregistrement v3 : { v: 3, vol, lang, cur, theme, vols: { turf: {…}, sport: {…} } }.
@@ -761,7 +778,7 @@ function rowHTML(r, i) {
   const dMinus = !(oc > oddsMin()), dPlus = oc >= 100000;
   const stake = r.manual
     ? `<input class="man" value="${esc(r.manualStake)}" inputmode="decimal" autocomplete="off" aria-label="${esc(L.stake + ' ' + who)}">`
-    : `<button type="button" class="cp" aria-label="${esc(L.copyStake(n))}"><span class="v" data-o="stake">–</span></button>`;
+    : `<button type="button" class="cp" aria-label="${esc(L.copyStake(n))}"><span class="cpi">${ICON_CP}</span><span class="v" data-o="stake">–</span></button>`;
   const chip = `<button type="button" class="cut rchip" data-cut="refund" aria-pressed="${r.refund}"${r.manual ? ' disabled' : ''}>${L.refund}</button>`;
   return `<article class="sel${r.showCut || cv > 0 ? ' cut-on' : ''}" data-id="${r.id}">
 ${S.vol === 'sport' ? `<span class="c-no badge" aria-hidden="true">${i + 1}</span><div class="c-nrow"><label class="c-name"><input class="nm" value="${esc(r.name)}" placeholder="${esc(L.namePh)}" maxlength="30" autocomplete="off" enterkeyhint="next" aria-label="${esc(L.outcome + ' ' + (i + 1))}"></label></div>` : `<label class="cloth c-no" style="background:${bg};color:${fg}" title="${esc(L.runner)}"><input class="n" value="${esc(r.num)}" placeholder="${i + 1}" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="${esc(L.runner)}"></label>`}

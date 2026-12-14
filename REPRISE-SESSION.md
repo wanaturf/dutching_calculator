@@ -1,6 +1,6 @@
 # Fichier de reprise : WanaTurf
 
-Rédigé le 14/12/2026, à environ 60 % de contexte, pour repartir sur une nouvelle conversation sans compactage.
+Rédigé le 14/12/2026, vers 270 000 jetons de contexte, pour repartir sur une nouvelle conversation sans compactage.
 Les informations ci-dessous ont été vérifiées par commande au moment de l'écriture.
 
 ## 1. En-tête
@@ -42,11 +42,11 @@ Test d'équivalence après chaque build : `{"cases": 200, "rows": 2433, "diff": 
 
 **Règle « fichier de reprise à 40 % » (tous projets)**, mise en place le 14/12/2026 :
 - `~/.claude/CLAUDE.md` : la règle et la liste de ce que doit contenir `REPRISE-SESSION.md` ;
-- `~/.claude/hooks/reprise.py` : rappel automatique « contexte ≈ X % » à partir de 40 %, puis à 50 %, 60 %… ; après un compactage, rappel immédiat ;
-- `~/.claude/settings.json` : branche ce rappel sur l'envoi d'un message, après chaque outil, et au redémarrage après compactage ;
+- `~/.claude/hooks/reprise.py` : rappel automatique à **400 000 jetons, soit 40 % d'une base de 1 million** (précision de l'utilisateur : « 40% = 400k tokens par rapport à une base de 1 million »), puis à 500 000, 600 000… ; après un compactage, rappel immédiat ;
+- `~/.claude/settings.json` : branche ce rappel sur l'envoi d'un message, après chaque outil, et au redémarrage après compactage ; règle aussi le compactage automatique à 1 million (`autoCompactWindow`), sinon il passerait avant le rappel (il était sur « Auto (400 k) ») ;
 - le script d'installation de l'environnement « dutching_calculator » recrée ces trois fichiers à chaque nouvelle session.
-- Vérifié dans cette session : le rappel s'est déclenché tout seul (« contexte ≈ 58 % », puis 60 %). Le script d'installation a été testé dans un dossier vide (fichiers identiques, relançable sans doublon). **Pas encore prouvé dans une session neuve** : à contrôler au début de la prochaine (section 8).
-- Calcul : jetons du dernier message ÷ 400 000. Ce chiffre a été déduit du compactage observé (déclenché à 369 023 jetons). Si le pourcentage ne correspond pas à celui affiché dans l'appli, changer `REPRISE_FENETRE` (et `REPRISE_SEUIL` pour le seuil).
+- Vérifié dans cette session : le rappel s'est déclenché tout seul (avec l'ancienne base de 400 000, corrigée ensuite). Le script d'installation a été testé dans un dossier vide (fichiers identiques, relançable sans doublon). **Pas encore prouvé dans une session neuve** : à contrôler au début de la prochaine (section 8).
+- Calcul : jetons du dernier message ÷ 1 000 000 (même nombre de jetons que la jauge « Contexte » de l'appli). Variables `REPRISE_FENETRE` et `REPRISE_SEUIL` pour changer.
 
 ## 4. Où on en est
 
@@ -88,7 +88,7 @@ Test d'équivalence après chaque build : `{"cases": 200, "rows": 2433, "diff": 
 - Build : `python outils/build.py` (le nom du cache dans `site/sw.js` change à chaque build).
 - Test : `python tests/test_equivalence.py 200` → doit afficher `"diff": 0` (cas sans décote : 200 cas, 2433 lignes la dernière fois).
 - Résultat de publication d'un commit : `gh api repos/wanaturf/dutching_calculator/commits/<sha>/check-runs` → « Workers Builds: dutching-calculator » `success`.
-- Vérifier que la règle de reprise est installée dans une session neuve : `ls ~/.claude/CLAUDE.md ~/.claude/hooks/reprise.py` et `jq .hooks ~/.claude/settings.json` (3 entrées : UserPromptSubmit, PostToolUse, SessionStart « compact »).
+- Vérifier que la règle de reprise est installée dans une session neuve : `ls ~/.claude/CLAUDE.md ~/.claude/hooks/reprise.py` et `jq '{autoCompactWindow, hooks}' ~/.claude/settings.json` (1000000, et 3 entrées : UserPromptSubmit, PostToolUse, SessionStart « compact »). Demander à l'utilisateur si sa jauge « Contexte » affiche bien un compactage automatique à 1 M.
 
 ## 9. Accès et sécurité
 

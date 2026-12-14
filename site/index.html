@@ -233,7 +233,18 @@ html.nosplash #splash{display:none}
 .nm{display:block;width:100%;height:38px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--field);color:var(--ink);font:600 17px/1 'Barlow',sans-serif;outline:0}
 .nm:focus{border-color:var(--gold)}.nm::placeholder{color:var(--muted);font-weight:500;opacity:.8}
 .badge{grid-area:no;justify-self:center;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);color:var(--muted);font:600 15px/1 'Barlow Condensed',sans-serif}
-@media (max-width:1023px){:root[data-vol=sport] .rows .sel{grid-template-areas:"no name name menu" ". odds stake stake" ". odds gross gross" "cut cut cut cut";row-gap:6px}}
+/* Téléphone : la carte Sport garde la hauteur exacte de la carte Turf. Le nom prend la place du mot « Cote » (et de la colonne N°),
+   la pastille numérotée se cale à gauche du stepper, comme « Décote » sous elle ; 2 px de marge haute en moins compensent le champ du nom. */
+@media (max-width:1023px){
+:root[data-vol=sport] .rows .sel{grid-template-areas:"name name stake menu" "no odds stake menu" "no odds gross menu" "cut cut cut cut";grid-template-rows:auto 1fr auto auto;padding-top:8px}
+:root[data-vol=sport] .rows .c-odds .lb{display:none}
+:root[data-vol=sport] .rows .c-odds{margin-top:5px;align-self:end}
+:root[data-vol=sport] .rows .nm{height:28px;padding:0 10px;border-radius:10px;font-size:15px}
+:root[data-vol=sport] .rows .badge{align-self:end;margin-bottom:7px}
+}
+.odds::placeholder{color:var(--muted);font:500 16px/1 'Barlow',sans-serif;opacity:.85}
+/* Sport : fond uni, sans le dessin du jockey (filigrane sur téléphone, illustration de l'en-tête sur PC) */
+:root[data-vol=sport] .wm{display:none}:root[data-vol=sport] .art{visibility:hidden}
 @media (min-width:1280px){:root[data-vol=sport] .rows .sel{grid-template-areas:"no name name name . . . menu" "no odds chance cut stake ret gross menu";row-gap:6px}}
 @media (min-width:1024px) and (max-width:1279px){:root[data-vol=sport] .rows .sel{grid-template-areas:"no name name . . menu" "no odds cut stake gross menu";row-gap:6px}}
 @media (min-width:1024px){.nm{height:34px;font-size:16px}.badge{width:28px;height:28px}}
@@ -663,8 +674,8 @@ function rowHTML(r, i) {
     ? `<input class="man" value="${esc(r.manualStake)}" inputmode="decimal" autocomplete="off" aria-label="${esc(L.stake + ' ' + L.no + ' ' + n)}">`
     : `<button type="button" class="cp" aria-label="${esc(L.copyStake(n))}"><span class="v" data-o="stake">–</span></button>`;
   return `<article class="sel" data-id="${r.id}">
-${S.vol === 'sport' ? `<span class="c-no badge" aria-hidden="true">${i + 1}</span><div class="c-name"><input class="nm" value="${esc(r.name)}" placeholder="${esc(L.namePh)}" maxlength="30" autocomplete="off" enterkeyhint="next" aria-label="${esc(L.outcome + ' ' + (i + 1))}"></div>` : `<label class="cloth c-no" style="background:${bg};color:${fg}" title="${esc(L.runner)}"><input class="n" value="${esc(r.num)}" placeholder="${i + 1}" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="${esc(L.runner)}"></label>`}
-<div class="c-odds"><label class="lb" for="o${r.id}">${L.odds}</label><div class="ost"><button type="button" class="ob" data-k="odds" data-d="-1" aria-label="${esc(L.oddsDown)}"${dMinus ? ' disabled' : ''}>−</button><input id="o${r.id}" class="odds" value="${esc(r.odds)}" inputmode="decimal" enterkeyhint="${i === S.rows.length - 1 ? 'done' : 'next'}" autocomplete="off" aria-label="${esc(L.odds + ' ' + L.no + ' ' + n)}"><button type="button" class="ob" data-k="odds" data-d="1" aria-label="${esc(L.oddsUp)}"${dPlus ? ' disabled' : ''}>+</button></div></div>
+${S.vol === 'sport' ? `<span class="c-no badge" aria-hidden="true">${i + 1}</span><label class="c-name"><input class="nm" value="${esc(r.name)}" placeholder="${esc(L.namePh)}" maxlength="30" autocomplete="off" enterkeyhint="next" aria-label="${esc(L.outcome + ' ' + (i + 1))}"></label>` : `<label class="cloth c-no" style="background:${bg};color:${fg}" title="${esc(L.runner)}"><input class="n" value="${esc(r.num)}" placeholder="${i + 1}" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="${esc(L.runner)}"></label>`}
+<div class="c-odds"><label class="lb" for="o${r.id}">${L.odds}</label><div class="ost"><button type="button" class="ob" data-k="odds" data-d="-1" aria-label="${esc(L.oddsDown)}"${dMinus ? ' disabled' : ''}>−</button><input id="o${r.id}" class="odds" value="${esc(r.odds)}"${S.vol === 'sport' ? ` placeholder="${esc(L.odds)}"` : ''} inputmode="decimal" enterkeyhint="${i === S.rows.length - 1 ? 'done' : 'next'}" autocomplete="off" aria-label="${esc(L.odds + ' ' + L.no + ' ' + n)}"><button type="button" class="ob" data-k="odds" data-d="1" aria-label="${esc(L.oddsUp)}"${dPlus ? ' disabled' : ''}>+</button></div></div>
 <div class="c-chance"><span class="v" data-o="chance">–</span></div>
 <div class="c-stake"><span class="lb">${L.stake}${r.manual ? '' : ' ' + ICON_CP}</span>${stake}</div>
 <div class="c-ret"><span class="v" data-o="ret">–</span></div>

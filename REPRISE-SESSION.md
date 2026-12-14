@@ -52,6 +52,7 @@ Test d'équivalence après chaque build : `{"cases": 200, "rows": 2433, "diff": 
 
 - Aucune modification de WanaTurf en cours : tout est publié (1.6.2), la branche et `main` sont identiques (avant ce fichier).
 - **Règle étendue aux autres projets** : le même script (sans la ligne Playwright) est enregistré dans l'environnement **Default** (fait le 14/12/2026, validé par l'utilisateur). Pas encore prouvé dans une session neuve sur Default.
+- **Nouveau chantier (14/12/2026) : volet Paris sportifs.** Plan proposé dans `docs/PLAN-PARIS-SPORTIFS.md`, **en attente des réponses de l'utilisateur** aux 7 décisions de la fin du plan. Aucun code écrit.
 - Prochaines étapes possibles du projet (dans `docs/BILAN.md`), **non demandées pour l'instant** : QR code sur la version PC, choix du nom et du domaine, mode Paris sportifs.
 
 ## 5. Décisions prises (et ce qu'il ne faut pas reproposer)

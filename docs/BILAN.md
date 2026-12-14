@@ -18,7 +18,7 @@ Un outil gratuit, d'abord pour soi, ses amis et sa famille, qui se fasse connaî
 
 ## Une appli ou deux
 
-Une seule appli et un seul site, avec deux entrées : Turf et Paris sportifs. Le calcul est le même ; deux applis doubleraient la maintenance et couperaient l'audience en deux. En mode sport, un nom libre (« PSG », « 2-1 ») remplace le numéro et la casaque, et « Remboursé » (non-partant) devient « Annulé » (match reporté).
+Une seule appli et un seul site, avec deux entrées : Turf et Paris sportifs. Le calcul est le même ; deux applis doubleraient la maintenance et couperaient l'audience en deux. En mode sport, un nom libre (« PSG », « 2-1 ») remplace le numéro et la casaque, et l'option « Remboursé » garde son nom et son calcul (si l'issue gagne, on récupère sa mise totale).
 
 Le dutching marche même mieux en paris sportifs : la cote est figée au moment du pari, alors qu'au PMU le rapport bouge jusqu'au départ. Limite : en France, les opérateurs en ligne ne peuvent reverser en moyenne plus de 85 % des mises sur l'année, donc les cotes sont serrées ; le dutching y sert surtout à répartir le risque sur 2 à 4 issues.
 

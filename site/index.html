@@ -24,7 +24,7 @@
 @font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/barlow-condensed-latin-700-normal.woff2) format('woff2')}</style>
 <script>try{var ua=navigator.userAgent;if(!(/iphone|ipad|ipod|android/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)))document.documentElement.classList.add('nosplash')}catch(e){}
 try{(function(){var d=document.documentElement,sc=window.screen,mq=window.matchMedia;function f(){var tch=(navigator.maxTouchPoints||0)>0||(mq&&mq('(pointer:coarse)').matches),phone=tch&&Math.min(sc.width,sc.height)<600,t=sc.orientation&&sc.orientation.type,land=t?t.indexOf('landscape')===0:(typeof window.orientation==='number'?Math.abs(window.orientation)===90:sc.width>sc.height);d.classList.toggle('turn',!!(phone&&land))}f();window.addEventListener('resize',f);window.addEventListener('orientationchange',f);if(sc.orientation&&sc.orientation.addEventListener)sc.orientation.addEventListener('change',f)})()}catch(e){}
-try{var s=JSON.parse(localStorage.getItem('wanaturf.v1')||'{}');document.documentElement.dataset.mode=s.theme==='light'?'light':'dark';document.documentElement.lang=s.lang?(s.lang==='en'?'en':'fr'):(/^fr/i.test((navigator.languages&&navigator.languages[0])||navigator.language||'fr')?'fr':'en');document.documentElement.dataset.vol=s.vol==='sport'?'sport':'turf'}catch(e){}</script>
+try{var s=JSON.parse(localStorage.getItem('wanaturf.v1')||'{}');document.documentElement.dataset.mode=s.theme==='light'||s.theme==='dark'?s.theme:(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=document.documentElement.dataset.mode==='light'?'#E6EAF2':'#08112C';document.documentElement.lang=s.lang?(s.lang==='en'?'en':'fr'):(/^fr/i.test((navigator.languages&&navigator.languages[0])||navigator.language||'fr')?'fr':'en');document.documentElement.dataset.vol=s.vol==='sport'?'sport':'turf'}catch(e){}</script>
 <style>
 :root{--bg:#08112C;--card:#0F1B3E;--field:#16264F;--line:#24345E;--ink:#EEF1F8;--muted:#9AA7C7;--gold:#D3B34C;--gink:#E3C66C;--pos:#5FD49B;--neg:#FF8A80;--negbg:rgba(255,138,128,.13);--sel:#2A3040;--ring:rgba(255,255,255,.16);--tbg:#0F1B3E;--tink:#EEF1F8;--tmuted:#9AA7C7;--tline:#24345E;--tpos:#5FD49B;--tneg:#FF8A80;--grad:linear-gradient(90deg,#D3B34C,#F2E3BB);--logo:#E2C46E;--word:#E2C46E;--warn:#F0A030;color-scheme:dark}
 :root[data-mode=light]{--bg:#F1F3F8;--card:#FFFFFF;--field:#F7F7F8;--line:#DDE2EC;--ink:#08112C;--muted:#55607E;--gold:#C9A640;--gink:#8A6A10;--pos:#157548;--neg:#C62828;--negbg:#FDECEC;--sel:#FAF3DE;--ring:rgba(8,17,44,.14);--tbg:#FFFFFF;--tink:#08112C;--tmuted:#55607E;--tline:#DDE2EC;--tpos:#157548;--tneg:#C62828;--logo:#B08A2A;--word:#08112C;--warn:#B86A00;color-scheme:light}
@@ -508,8 +508,12 @@ body.navhide .toast,body.navhide .copybox{bottom:calc(var(--th,190px) - var(--nh
 .acc-b .sh-row{gap:6px}
 .acc-b[hidden]{display:none}
 .acc-b .seg{height:42px}
-.sh-theme .seg{flex:none;width:196px;height:42px}
-.sh-theme .seg button{font-size:14px}
+.sh-theme{flex-wrap:wrap;row-gap:4px;padding-top:10px;padding-bottom:10px}
+.sh-theme .li-t{flex:none}
+.sh-theme .seg{flex:1;min-width:0;max-width:276px;margin-left:auto;height:42px}
+.sh-theme .seg button{flex:1 1 auto;font-size:14px;gap:5px;padding:0 4px;min-width:0;display:inline-flex;align-items:center;justify-content:center}
+.th-hint{flex-basis:100%;font-size:12.5px;color:var(--muted);text-align:right}
+@media(max-width:389px){.sh-theme .seg button{font-size:13px;gap:3px;padding:0 2px}.sh-theme .seg svg{width:15px;height:15px}.sh-theme{gap:8px}}
 #shMin{margin:0;font-size:13px;color:var(--muted)}
 .minrow{display:flex;gap:12px;align-items:center}
 .minbox{flex:none;width:128px;height:46px;padding:0 14px}
@@ -591,7 +595,7 @@ body.navhide .toast,body.navhide .copybox{bottom:calc(var(--th,190px) - var(--nh
   <div class="sh-row"><label id="shMin" for="minStake">Minimum stake</label><div class="minrow"><div class="box minbox"><span class="sym pre" hidden></span><input id="minStake" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="–"><span class="sym post"></span></div><p class="sh-hint" data-t="minHint"></p></div></div>
   <div class="sh-row"><p id="shRnd">Stake rounding</p><div class="seg" role="group" aria-labelledby="shRnd" id="rndSeg"><button type="button" data-set="rnd" data-val="cent"></button><button type="button" data-set="rnd" data-val="mid"></button><button type="button" data-set="rnd" data-val="big"></button></div><p class="sh-hint" data-t="rndHint"></p></div>
   </div>
-  <div class="sh-li sh-theme"><span class="li-t"><b id="shTheme" data-t="theme">Appearance</b></span><div class="seg" role="group" aria-labelledby="shTheme"><button type="button" data-set="theme" data-val="light"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span data-t="light">Light</span></button><button type="button" data-set="theme" data-val="dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span data-t="dark">Dark</span></button></div></div>
+  <div class="sh-li sh-theme"><span class="li-t"><b id="shTheme" data-t="theme">Appearance</b></span><div class="seg" role="group" aria-labelledby="shTheme"><button type="button" data-set="theme" data-val="system"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 6.5a5.5 5.5 0 0 1 0 11z" fill="currentColor"/></svg><span data-t="system">System</span></button><button type="button" data-set="theme" data-val="light"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span data-t="light">Light</span></button><button type="button" data-set="theme" data-val="dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span data-t="dark">Dark</span></button></div><small class="th-hint" id="thHint"></small></div>
   </div>
   <button type="button" class="sh-how" id="howBtn"><span class="q" aria-hidden="true">?</span><span><b data-t="how">How does it work?</b><small data-t="howSub">See the dutching guide again</small></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
   <div class="sh-about"><p data-t="credit"></p><p id="ver2"></p></div>
@@ -902,7 +906,7 @@ if (typeof module !== 'undefined') module.exports = WTEngine;
 <script>
 {
 const KEY = 'wanaturf.v1';
-const APPVER = { v: '1.16', d: '2026-12-15' };
+const APPVER = { v: '1.17', d: '2026-12-15' };
 const dchipTxt = (c, on) => on ? t().cut + ' ' + cutTxt(c) : t().cut;
 const cutTxt = c => (c > 0 ? '−' : '') + Math.round(c * 100) + (S.lang === 'fr' ? '\u00a0%' : '%');
 const CLOTH = [['#D7263D','#fff'],['#F2F2EE','#111'],['#1F5FBF','#fff'],['#F6D02F','#111'],['#1E8A4C','#fff'],['#141414','#F6D02F'],['#F28C28','#111'],['#F4A6C1','#111'],['#2BB3B1','#111'],['#6B3FA0','#fff'],['#A3A8AE','#6E0B1C'],['#B5D334','#111'],['#7A4A2A','#fff'],['#7B1E3A','#F6D02F'],['#C8B88A','#111'],['#8EC5F0','#7A0F22'],['#22337A','#fff'],['#1F4D2B','#F6D02F'],['#3B5BDB','#fff'],['#D4A017','#111']];
@@ -921,7 +925,7 @@ const TX = {
     minHint: 'Your bookmaker refuses smaller stakes. Leave empty if there is none.', rndHint: 'To the cent, nothing changes. Larger, the profit varies a little with the winner.',
     minShort: v => `min ${v}`, underOne: (n, v) => sp() ? `Stake on ${n} below your minimum of ${v}` : `Stake on No. ${n} below your minimum of ${v}`, underMany: (k, v) => `${k} stakes below your minimum of ${v}`,
     zeroOne: n => sp() ? `Stake on ${n} rounded to 0` : `Stake on No. ${n} rounded to 0`, zeroMany: k => `${k} stakes rounded to 0`,
-    goTo: v => `Switch to ${v}`, goTarget: v => `Aim for ${v}`, rndLine: v => `Stakes rounded to ${v}`, rndRange: (a, b) => ` · profit from ${a} to ${b}`, curEUR: 'Euro', curGBP: 'Pound sterling', curUSD: 'Dollar', curKR: 'Krone (kr)', curCHF: 'Swiss franc', curHKD: 'Hong Kong dollar', theme: 'Appearance', light: 'Light', dark: 'Dark', euro: 'Euro', pound: 'Pound',
+    goTo: v => `Switch to ${v}`, goTarget: v => `Aim for ${v}`, rndLine: v => `Stakes rounded to ${v}`, rndRange: (a, b) => ` · profit from ${a} to ${b}`, curEUR: 'Euro', curGBP: 'Pound sterling', curUSD: 'Dollar', curKR: 'Krone (kr)', curCHF: 'Swiss franc', curHKD: 'Hong Kong dollar', theme: 'Appearance', system: 'System', thSys: m => `Follows your phone · ${m ? 'dark' : 'light'} right now`, thFix: m => `Always ${m ? 'dark' : 'light'}, whatever your phone says`, light: 'Light', dark: 'Dark', euro: 'Euro', pound: 'Pound',
     subtitle: 'Dutching calculator', fixed: 'Fixed stake', target: 'Target profit', totalStake: 'Total stake', targetLbl: 'Target profit (gross)', amtPhS: 'Total stake', amtPhT: 'Gross profit',
     commission: 'Commission', commOn: 'Apply commission', selections: 'Selections', cover: p => `Covers ${p} of the market`, noOdds: 'Enter the odds of each horse', noOddsSp: 'Enter the odds of each outcome',
     add: 'Add', copyStake: n => sp() ? `Copy the stake: ${n}` : `Copy the stake for No. ${n}`, stakeCopied: (n, v) => sp() ? `Stake copied (${n}): ${v}` : `Stake for No. ${n} copied: ${v}`,
@@ -950,7 +954,7 @@ const TX = {
     minHint: 'Ton opérateur refuse les mises plus petites. Laisse vide si tu n’en as pas.', rndHint: 'Au centime, rien ne change. Plus gros, le gain varie un peu selon le gagnant.',
     minShort: v => `min ${v}`, underOne: (n, v) => sp() ? `Mise sur ${n} sous ton minimum de ${v}` : `Mise du n°${n} sous ton minimum de ${v}`, underMany: (k, v) => `${k} mises sous ton minimum de ${v}`,
     zeroOne: n => sp() ? `Mise sur ${n} arrondie à 0` : `Mise du n°${n} arrondie à 0`, zeroMany: k => `${k} mises arrondies à 0`,
-    goTo: v => `Passer à ${v}`, goTarget: v => `Viser ${v}`, rndLine: v => `Mises arrondies à ${v}`, rndRange: (a, b) => ` · gain de ${a} à ${b}`, curEUR: 'Euro', curGBP: 'Livre sterling', curUSD: 'Dollar', curKR: 'Couronne (kr)', curCHF: 'Franc suisse', curHKD: 'Dollar de Hong Kong', theme: 'Apparence', light: 'Clair', dark: 'Sombre', euro: 'Euro', pound: 'Livre',
+    goTo: v => `Passer à ${v}`, goTarget: v => `Viser ${v}`, rndLine: v => `Mises arrondies à ${v}`, rndRange: (a, b) => ` · gain de ${a} à ${b}`, curEUR: 'Euro', curGBP: 'Livre sterling', curUSD: 'Dollar', curKR: 'Couronne (kr)', curCHF: 'Franc suisse', curHKD: 'Dollar de Hong Kong', theme: 'Apparence', system: 'Système', thSys: m => `Suit ton téléphone · ${m ? 'sombre' : 'clair'} en ce moment`, thFix: m => `Toujours ${m ? 'sombre' : 'clair'}, quel que soit ton téléphone`, light: 'Clair', dark: 'Sombre', euro: 'Euro', pound: 'Livre',
     subtitle: 'Calculatrice de dutching', fixed: 'Mise fixe', target: 'Gain visé', totalStake: 'Mise totale', targetLbl: 'Gain visé (brut)', amtPhS: 'Mise totale', amtPhT: 'Gain brut',
     commission: 'Commission', commOn: 'Appliquer la commission', selections: 'Sélections', cover: p => `${p} des chances couvertes`, noOdds: 'Saisis la cote de chaque cheval', noOddsSp: 'Saisis la cote de chaque issue',
     add: 'Ajouter', copyStake: n => sp() ? `Copier la mise : ${n}` : `Copier la mise du n°${n}`, stakeCopied: (n, v) => sp() ? `Mise copiée (${n}) : ${v}` : `Mise du n°${n} copiée : ${v}`,
@@ -1036,7 +1040,7 @@ function volState(o, v) {
 const defaults = () => {
   const d = detectRegion(), g = regOf(d.code);
   REG = g.code;
-  return Object.assign({ v: 3, vol: g.vol, reg: g.code, regAuto: true, lang: d.lang, cur: g.cur, theme: 'dark', vols: {} }, volState(null, g.vol));
+  return Object.assign({ v: 3, vol: g.vol, reg: g.code, regAuto: true, lang: d.lang, cur: g.cur, theme: 'system', vols: {} }, volState(null, g.vol));
 };
 
 function load() {
@@ -1059,7 +1063,7 @@ function load() {
     const reg = REGIONS.some(x => x.code === s.reg) ? s.reg : 'FR';
     REG = reg;
     ['turf', 'sport'].forEach(v => { if (vols[v] && !ODDS_FMTS.includes(vols[v].oddsFmt)) delete vols[v].oddsFmt; });
-    return Object.assign({ v: 3, vol, reg, regAuto: !!s.regAuto && REGIONS.some(x => x.code === s.reg), lang: s.lang === 'en' ? 'en' : 'fr', cur: CURS[s.cur] ? s.cur : 'EUR', theme: s.theme === 'light' ? 'light' : 'dark', vols }, volState(vols[vol], vol));
+    return Object.assign({ v: 3, vol, reg, regAuto: !!s.regAuto && REGIONS.some(x => x.code === s.reg), lang: s.lang === 'en' ? 'en' : 'fr', cur: CURS[s.cur] ? s.cur : 'EUR', theme: s.theme === 'light' || s.theme === 'dark' ? s.theme : 'system', vols }, volState(vols[vol], vol));
   } catch (e) { return null; }
 }
 /* premier lancement : rien d'enregistré et présentation jamais vue */
@@ -1097,13 +1101,25 @@ const odd3 = x => dec(x.toFixed(3));
 const pct = x => t().pct(dec((x * 100).toFixed(1)));
 const clothOf = n => CLOTH[((parseInt(n, 10) || 1) - 1) % CLOTH.length];
 
+/* ---------- thème : Système (suit le téléphone, même quand il bascule tout seul le soir), Clair ou Sombre ---------- */
+const darkMq = window.matchMedia('(prefers-color-scheme: dark)'), lightMq = window.matchMedia('(prefers-color-scheme: light)');
+const modeOf = th => th === 'light' || th === 'dark' ? th : lightMq.matches ? 'light' : 'dark';
+function paintTheme() {
+  const m = modeOf(S.theme);
+  document.documentElement.dataset.mode = m;
+  document.querySelector('meta[name=theme-color]').content = m === 'light' ? '#E6EAF2' : '#08112C';
+  const h = document.getElementById('thHint'), L = t();
+  if (h) h.textContent = S.theme === 'system' ? L.thSys(m === 'dark') : L.thFix(m === 'dark');
+}
+const onScheme = () => { if (S.theme === 'system') paintTheme(); };
+[darkMq, lightMq].forEach(q => { if (q.addEventListener) q.addEventListener('change', onScheme); else if (q.addListener) q.addListener(onScheme); });
+
 /* ---------- rendering ---------- */
 function applyStatic() {
   const L = t(), root = document.documentElement;
   root.lang = S.lang;
   root.dataset.vol = S.vol;
-  root.dataset.mode = S.theme;
-  document.querySelector('meta[name=theme-color]').content = S.theme === 'light' ? '#F1F3F8' : '#08112C';
+  paintTheme();
   document.querySelectorAll('[data-t]').forEach(el => { const v = L[el.dataset.t]; if (typeof v === 'string') el.textContent = v; });
   document.querySelectorAll('[data-set]').forEach(b => b.setAttribute('aria-pressed', String(S[b.dataset.set] === b.dataset.val)));
   document.querySelectorAll('[data-g]').forEach(g => g.setAttribute('aria-label', L[g.dataset.g]));

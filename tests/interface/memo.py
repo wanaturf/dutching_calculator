@@ -79,7 +79,7 @@ with sync_playwright() as p:
     check('C4 aucune erreur', not errs, errs); ctx.close()
     # E. premier lancement
     ctx, pg, errs = page(init={}); st = state(pg)
-    check('E1 neuf (France, 1.9) : Sport, 3 lignes, français, sombre, centièmes, sans commission', st['vol'] == 'sport' and len(st['rows']) == 3 and st['lang'] == 'fr' and st['mode'] == 'dark' and st['comm'] == 'false' and st['fmt'] == 'hundredth', st)
+    check('E1 neuf (France, 1.9) : Sport, 3 lignes, français, thème Système (navigateur en clair), centièmes, sans commission', st['vol'] == 'sport' and len(st['rows']) == 3 and st['lang'] == 'fr' and st['mode'] == 'light' and st['stored']['theme'] == 'system' and st['comm'] == 'false' and st['fmt'] == 'hundredth', st)
     check('E2 Sport vide : message « chaque issue »', st['cover'] == 'Saisis la cote de chaque issue', st['cover'])
     pg.click('#tabbar button[data-vol=turf]'); pg.wait_for_timeout(150); st = state(pg)
     check('E2b Turf : 4 lignes (écran de 844 px de haut), dixièmes, commission', st['vol'] == 'turf' and len(st['rows']) == 4 and st['comm'] == 'true' and st['fmt'] == 'tenth', st)

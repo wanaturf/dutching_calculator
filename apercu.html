@@ -329,7 +329,7 @@ body.typing .t-stats,body.typing .t-note{display:none}
 .t-amt,.t-mode,.t-comm{display:none}
 @media (max-width:1023px){
 .app{row-gap:0;grid-template-areas:"head" "inst" "sel"}
-.head{margin-bottom:14px}.notices{margin-bottom:18px}
+.head{margin-bottom:8px}.notices{margin-bottom:18px}
 .set{display:none}
 /* Ligne du haut : Mise fixe / Gain visé empilés (même hauteur que les champs et leurs libellés) | montant | commission | gain net ;
    en dessous, Retour, Cote finale et Commission sur toute la largeur, chiffres centrés sous leur libellé. */
@@ -365,6 +365,11 @@ body.typing .t-stats,body.typing .t-note{display:none}
 .acts{gap:8px;align-items:center}
 .acts .btn-c{width:44px;height:44px;padding:0;border-radius:22px;border-color:var(--line);color:var(--ink)}
 .acts .btn-c span{display:none}
+/* Haut resserré (1.8.12) pour qu'une 4e ligne tienne sur les petits Android : « + Ajouter » devient un bouton rond « + »
+   (le mot reste lu par les lecteurs d'écran), phrase d'aide sur une ligne, moins d'espace sous le logo. */
+.acts .btn-o{width:44px;padding:0;justify-content:center}
+.acts .btn-o span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.top p{font-size:12px;white-space:nowrap}
 }
 @media (max-width:389px){.ticket{grid-template-columns:auto 72px 76px minmax(0,1fr);column-gap:8px;padding:12px 12px}.t-mode .seg button{padding:0 8px;font-size:12px}.t-amt .box{padding:0 8px}.t-comm .box{padding:0 7px}}
 .foot{grid-area:foot;margin:4px 0 0;text-align:center;font-size:13px;color:var(--muted)}
@@ -716,11 +721,12 @@ let uid = 0;
 const newRow = () => ({ id: ++uid, num: '', name: '', odds: '', cut: '', refund: false, manual: false, manualStake: '', showCut: false });
 /* Lignes par défaut : Sport 3 (téléphone et PC) ; Turf 7 sur PC, 2 sur téléphone */
 /* Turf sur téléphone : autant de lignes que l'écran en montre sans défiler (2 à 4), avec un espace avant le ticket.
-   344 px (361 sous 375 px de large) = en-tête + ticket + barre des volets ; 102 px = carte + écart.
+   325 px = en-tête (121) + ticket et barre des volets (214) − écart de la dernière carte (10) ; + 6 px au moins avant le ticket ;
+   102 px = carte + écart. 4 lignes dès 739 px de haut.
    Hauteur retenue : la plus grande vue pour la largeur actuelle. Le clavier réduit la hauteur (ignoré) ; la barre d'adresse
    du navigateur qui se cache, ou l'appli installée qui s'ouvre en plein écran, l'augmentent (pris en compte, voir fitBlankRows). */
 let refW = window.innerWidth, refH = window.innerHeight;
-const phoneRows = () => Math.max(2, Math.min(4, Math.floor((refH - (refW < 375 ? 361 : 344) - 16 + 10) / 102)));
+const phoneRows = () => Math.max(2, Math.min(4, Math.floor((refH - 331) / 102)));
 const defRows = (v = S.vol) => v === 'sport' ? 3 : window.matchMedia('(min-width:1024px)').matches ? 7 : phoneRows();
 const freshRows = v => Array.from({ length: defRows(v) }, newRow);
 /* Chaque volet (turf, sport) garde ses réglages de calcul et sa liste ; langue, devise et thème sont communs.

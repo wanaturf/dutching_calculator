@@ -1686,7 +1686,7 @@ function shareData() {
   };
 }
 function shareText(d) {
-  // Lisible dans WhatsApp, SMS ou mail (1.23) : mise totale en tête, puis les mises, puis les gains, séparés par des lignes vides.
+  // Lisible dans WhatsApp, SMS ou mail (1.24) : mise totale en tête, puis les mises, puis les gains, séparés par des lignes vides.
   const L = t(), fr = S.lang === 'fr', sep = fr ? '\u00a0: ' : ': ';
   const lines = [(sp() ? '⚽ ' : '🏇 ') + 'WanaTurf · ' + d.head, '', '💰 ' + L.totalStake + sep + d.total, '', '🎯 ' + L.txtStakes];
   d.rows.forEach(r => {

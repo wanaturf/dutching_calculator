@@ -18,7 +18,7 @@ Ce document garde la trace des décisions prises pendant la refonte, pour ne pas
 - Une cote saisie hors du format n'est jamais modifiée d'elle-même ; elle se cale sur le format au prochain appui sur − ou +.
 - **+ sur une cote vide** met 2. Garder le doigt appuyé fait défiler, de plus en plus vite.
 - Sur PC : flèches haut et bas = un pas ; avec Maj = dix pas.
-- **Touche Entrée** : passe à la cote suivante ; sur la dernière ligne, ferme le clavier. Une nouvelle ligne ne s'ajoute que par le bouton Ajouter, qui n'ouvre pas le clavier.
+- **Touche Entrée** : passe à la cote suivante (depuis un numéro de tapis : au numéro de tapis suivant) ; sur la dernière ligne, ferme le clavier. Une nouvelle ligne ne s'ajoute que par le bouton Ajouter, qui n'ouvre pas le clavier.
 - Toucher une mise la copie (pour la coller sur le site de paris).
 - Champs de nombres (cotes, mise à la main, numéro du cheval, montant, commission) : au toucher ou au clic, tout le nombre est sélectionné pour être remplacé directement ; un second toucher place le curseur. Règle commune posée une seule fois dans `source/app.html` (`NUM_FIELD`, `selectAll`) pour tout champ `inputmode="decimal"` ou `"numeric"`.
 - Téléphone : glisser une carte vers la gauche la supprime (fond rouge « Supprimer », « Annuler » pendant 3 s). Comme dans le menu ⋮, la liste garde au moins 2 lignes : la carte revient alors en place (« Au moins 2 lignes »). Rien sur PC. En Turf, supprimer une ligne (glissement ou menu ⋮) ne renumérote pas les autres chevaux.

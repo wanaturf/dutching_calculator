@@ -81,7 +81,7 @@ WanaTurf est une calculatrice de dutching en PWA (application web installable, u
 - Cotes au dixième (PMU, par défaut) ou au centième, dans les Réglages. − et + avancent de 0,1 ou 0,01 ; cote minimale 1,1 ou 1,01.
 - Une cote hors format n'est jamais modifiée d'elle-même ; elle se cale au prochain appui sur − ou +.
 - + sur une cote vide met 2 ; appui long = défilement de plus en plus rapide. Sur PC : flèches haut et bas = un pas, avec Maj = dix pas.
-- Entrée passe à la cote suivante ; sur la dernière ligne, ferme le clavier. Une ligne ne s'ajoute que par le bouton Ajouter, qui n'ouvre pas le clavier.
+- Entrée passe à la cote suivante (au numéro de tapis suivant depuis un numéro de tapis) ; sur la dernière ligne, ferme le clavier. Une ligne ne s'ajoute que par le bouton Ajouter, qui n'ouvre pas le clavier.
 - Toucher une mise la copie. Pas de case « Placé ».
 - Champs de nombres : au toucher, tout le nombre est sélectionné pour être remplacé (règle commune `NUM_FIELD` / `selectAll`, pour tout champ `inputmode="decimal"` ou `"numeric"`).
 - Téléphone : glisser une carte vers la gauche la supprime (fond rouge « Supprimer », « Annuler » pendant 3 s). Comme dans le menu ⋮, la liste garde au moins 2 lignes : la carte revient alors en place (« Au moins 2 lignes »). Rien sur PC. En Turf, supprimer une ligne (glissement ou menu ⋮) ne renumérote pas les autres chevaux.

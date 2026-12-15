@@ -14,11 +14,11 @@ def check(n, c, info=''):
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=os.environ.get('CHROME_PATH', '/opt/pw-browsers/chromium'))
     for vol in ('turf', 'sport'):
-        pg = b.new_page(viewport={'width': 360, 'height': 763}, device_scale_factor=2); errs = []
+        pg = b.new_page(locale='fr-FR', viewport={'width': 360, 'height': 763}, device_scale_factor=2); errs = []
         pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('console', lambda m: m.type == 'error' and errs.append(m.text))
         pg.goto(f'http://127.0.0.1:{port}/index.html'); pg.evaluate("localStorage.clear();localStorage.setItem('wanaturf.install',String(Date.now()))"); pg.reload(); pg.wait_for_timeout(300)
         pg.evaluate("document.getElementById('splash')&&document.getElementById('splash').remove()")
-        if vol == 'sport': pg.click('#tabbar button[data-vol=sport]'); pg.wait_for_timeout(150)
+        pg.click(f'#tabbar button[data-vol={vol}]'); pg.wait_for_timeout(150)  # 1.9 : en France, l'appli s'ouvre sur Sport
         while pg.locator('.rows .sel').count() < 3: pg.click('#add')
         for i, o in enumerate(['2.5', '3.6', '4.8']):
             pg.locator('.rows .sel .odds').nth(i).fill(o)

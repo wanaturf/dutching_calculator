@@ -54,9 +54,22 @@ Ce document garde la trace des décisions prises pendant la refonte, pour ne pas
 - **Remboursé, décote, mise à la main** : gardés tels quels en Sport.
 - **Écran de lancement en Sport** : même message que les paris hippiques (« Prêt pour ton prochain pari ? »).
 
+## Région, monnaies et formats de cote (version 1.9, 15/12/2026)
+
+- **Un seul réglage « Région »** (choix d'Arnaud) en tête des Réglages : détecté au premier lancement d'après la langue du téléphone, il règle la langue, la monnaie, le format des cotes de chaque volet et le volet ouvert au premier lancement. Langue, monnaie et format restent modifiables juste en dessous (cadre pointillé). Un utilisateur déjà installé (1.8 ou avant) garde tous ses réglages (région France).
+- **16 régions**, sans drapeaux : France, Belgique, Suisse (Paris sportifs à l'ouverture, cotes 3,5 / 3,45) ; Royaume-Uni, Irlande (Paris hippiques, 5/2) ; États-Unis (Paris hippiques, 5/2 en hippique et +150 en sport) ; Canada (Sport, 3,45) ; Australie, Hong Kong, Suède, Norvège, Danemark (Paris hippiques) ; Allemagne, Italie, Espagne, Autre pays (Sport). Cibles d'Arnaud : le sport en France, le turf pour les anglo-saxons, les pays nordiques, l'Amérique, l'Australie et Hong Kong, le sport à l'international.
+- **Thème** : jamais réglé par la région ni par le téléphone, sombre par défaut partout.
+- **Langues** : français et anglais en 1.9 ; suédois, norvégien, allemand, italien et espagnol en 1.9.x (choix d'Arnaud), avec relecture par quelqu'un qui parle la langue. En attendant, ces régions sont en anglais. Chinois (Hong Kong) : pas prévu pour l'instant.
+- **Monnaies** : €, £, $, kr, CHF, HK$. Affichage seul, sans conversion ni changement d'arrondi. En français : « 24,86 CHF » ; en anglais : symbole devant (« £24.86 », « CHF 24.86 », « HK$24.86 »), sauf « 24.86 kr ». Yen écarté (pas de centimes, les arrondis changeraient). Un symbole de plus d'un caractère est masqué dans la petite case « Mise totale » du ticket (téléphone) ; sur PC, les montants de plus de 11 caractères passent un cran plus petit.
+- **Formats de cote** : 3,5 | 3,45 | 5/2 | +150, réglés par volet. Le texte saisi est gardé tel quel ; le calcul utilise la cote décimale exacte (5/2 = 3,5 ; 1/3 = 1,333… ; +150 = 2,5 ; −200 = 1,5). Le moteur de calcul n'a pas changé (test d'équivalence à `"diff": 0`). La cote finale du ticket reste en décimal.
+- **Saisie** : clavier de chiffres habituel ; en anglais, la virgule (ou le point) écrit « / » (5,2 → 5/2 ; un nombre seul vaut n/1 ; « evs » = 1/1) ; en américain, elle écrit « − » devant le nombre (une deuxième fois, elle revient au +). Une cote américaine entre −100 et +100 est refusée.
+- **− et +** : en anglais, l'échelle habituelle des bookmakers (… 2/1, 9/4, 5/2, 11/4, 3/1, 10/3, 7/2 …, de 1/100 à 999/1) ; en américain, pas de 5 sous 200, 10 sous 500, 25 sous 1000, puis plus larges (de −10000 à +99900). + sur une cote vide met 1/1 ou +100 (= 2). Maj + flèche = dix crans.
+- **Changer de format** convertit les cotes déjà saisies (3,5 → 5/2 → +250 → 3,50) ; une cote sans fraction simple devient une fraction sur 100 (2,37 → 137/100). Dixièmes ↔ centièmes : rien ne change, comme avant. Changer de région convertit les cotes des deux volets.
+- **PC** : les 4 groupes de boutons de l'en-tête sont remplacés par un bouton « France · € · 3,5 » qui ouvre le même panneau de Réglages, au centre de l'écran.
+
 ## Préférences par défaut
 
-Français, euro, mode sombre, volet Paris hippiques, cotes au dixième (au centième en Sport). Tout est mémorisé sur l'appareil (stockage du navigateur, clé `wanaturf.v1`, format v3 : un jeu de réglages par volet).
+Mode sombre partout. Langue, monnaie, cotes et volet d'ouverture selon la région détectée (voir plus haut) ; en France : français, euro, Paris sportifs, cotes au dixième en hippique et au centième en sport. Tout est mémorisé sur l'appareil (stockage du navigateur, clé `wanaturf.v1`, format v3 : un jeu de réglages par volet).
 
 ## Identité visuelle
 
@@ -64,4 +77,4 @@ Français, euro, mode sombre, volet Paris hippiques, cotes au dixième (au centi
 - Couleurs mode clair : fond `#F1F3F8`, cartes `#FFFFFF`, texte `#08112C`, texte secondaire `#55607E`, or `#C9A640`, logo `#B08A2A`, mot WanaTurf `#08112C`, gain `#157548`, perte `#C62828`.
 - Polices : Barlow (texte) et Barlow Condensed (chiffres), hébergées avec le site.
 - Logos : vectorisés à partir des deux images d'origine (`marque/originaux`). Le logo horizontal (tête de cheval + WanaTurf) sert dans l'en-tête et l'écran de lancement ; le dessin du jockey au poteau (sans texte) n'est plus utilisé dans l'appli : retiré le 14/12/2026 à ta demande (fond uni, dans les deux volets ; il servait de filigrane sur téléphone et d'illustration dans l'en-tête sur PC). Le logo vertical complet (avec WANA TURF) n'est pas utilisé dans l'appli pour l'instant.
-- Réglages en boutons segmentés (EN | FR, € | £, 3,5 | 3,45, clair | sombre), pas de drapeaux : un drapeau désigne un pays, pas une langue.
+- Réglages : « Région » en liste, puis boutons segmentés (EN | FR, € | £ | $ | kr | CHF | HK$, 3,5 | 3,45 | 5/2 | +150, clair | sombre), pas de drapeaux : un drapeau désigne un pays, pas une langue.

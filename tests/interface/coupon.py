@@ -10,10 +10,11 @@ srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, dir
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=os.environ.get('CHROME_PATH', '/opt/pw-browsers/chromium'))
-    pg = b.new_page(viewport={'width': 390, 'height': 844}, device_scale_factor=2); errs = []
+    pg = b.new_page(locale='fr-FR', viewport={'width': 390, 'height': 844}, device_scale_factor=2); errs = []
     pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('console', lambda m: m.type == 'error' and errs.append(m.text))
     pg.goto(f'http://127.0.0.1:{port}/index.html'); pg.evaluate("localStorage.clear();localStorage.setItem('wanaturf.install',String(Date.now()))"); pg.reload(); pg.wait_for_timeout(300)
     pg.evaluate("document.getElementById('splash')&&document.getElementById('splash').remove()")
+    pg.click('#tabbar button[data-vol=turf]'); pg.wait_for_timeout(150)  # 1.9 : en France, l'appli s'ouvre sur Sport
     for i, o in enumerate(['3.5', '4.2']): pg.locator('.rows .sel .odds').nth(i).fill(o)
     # gain visé depuis le ticket
     pg.click('#tMode button[data-mode=target]'); pg.click('#amount'); pg.keyboard.type('50'); pg.wait_for_timeout(150)

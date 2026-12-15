@@ -17,7 +17,7 @@ with sync_playwright() as p:
     b = p.chromium.launch(executable_path=os.environ.get('CHROME_PATH', '/opt/pw-browsers/chromium'))
     for (w, h, mob, label) in ((360, 740, True, 'tel'), (390, 844, True, 'tel'), (820, 1180, True, 'tablette'), (1440, 900, False, 'pc')):
         for mode in ('dark', 'light'):
-            ctx = b.new_context(viewport={'width': w, 'height': h}, screen={'width': w, 'height': h}, is_mobile=mob, has_touch=mob, device_scale_factor=2 if w < 1024 else 1)
+            ctx = b.new_context(locale='fr-FR', viewport={'width': w, 'height': h}, screen={'width': w, 'height': h}, is_mobile=mob, has_touch=mob, device_scale_factor=2 if w < 1024 else 1)
             pg = ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
             pg.add_init_script("localStorage.setItem('wanaturf.install', String(Date.now()));localStorage.setItem('wanaturf.v1', JSON.stringify({v:3,vol:'turf',lang:'fr',cur:'eur',theme:'%s'}))" % mode)
             pg.goto(f'http://127.0.0.1:{port}/index.html'); pg.wait_for_timeout(400)
@@ -27,7 +27,7 @@ with sync_playwright() as p:
                     pg.click('.gear'); pg.wait_for_timeout(200)
                     pg.locator('#sheet button[data-set=theme][data-val=light]').click(); pg.click('#sheetClose'); pg.wait_for_timeout(300)
                 else:
-                    pg.locator('.prefs button[data-set=theme][data-val=light]').click(); pg.wait_for_timeout(200)
+                    pg.click('#prefBtn'); pg.wait_for_timeout(200); pg.locator('#sheet button[data-set=theme][data-val=light]').click(); pg.click('#sheetClose'); pg.wait_for_timeout(200)
             for _ in range(5): pg.click('#add'); pg.wait_for_timeout(80)
             for i, o in enumerate(pg.query_selector_all('.rows .sel .odds')): o.fill(str(8 + 2 * i)); o.dispatch_event('input')
             pg.evaluate("document.activeElement&&document.activeElement.blur();scrollTo(0,0)"); pg.wait_for_timeout(400)

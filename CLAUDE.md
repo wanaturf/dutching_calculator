@@ -40,7 +40,7 @@ WanaTurf est une calculatrice de dutching en PWA (application web installable, u
 - **Moteur de calcul** : `WTEngine.compute(input)` dans `source/engine.js`, fonction pure.
   - Entrée : `mode` (`'stake'` ou `'target'`), `total`, `target`, `commissionOn`, `commissionRate`, `rows` (chaque ligne : `odds`, `cut` de `''` à `'0.9'`, `refund`, `manual`, `manualStake`). Les nombres peuvent être saisis avec une virgule.
   - Sortie : `ok`, `mode`, `total`, `target`, `coverage`, `rate`, `errors` (`oddsRange`, `manualTooHigh`, `refundInvalid`, `targetUnreachable`, `negativeProfit`), `rows` (`stake`, `ret`, `gross`, `net`, `chance`, `invalid`, `active`) et `summary` (`finalReturn`, `gross`, `commission`, `net`, `netReturn`, `finalOdds`, `worstGross`, `worstNet`, `uniform`, `bestRows`, `worstRows`, `lossRows`, `sumStakes`).
-- **État de l'appli** : objet `S` enregistré dans le stockage du navigateur sous la clé `wanaturf.v1`, format v3 : `{ v: 3, vol, lang, cur, theme, vols: { turf: {…}, sport: {…} } }`, chaque volet ayant `oddsFmt`, `mode`, `total`, `target`, `commOn`, `rate`, `rows` (liste `VOL_KEYS`). En mémoire, les réglages du volet affiché sont à plat dans `S` (`S.rows`, `S.mode`…), ceux de l'autre volet dans `S.vols` ; `setVol` passe de l'un à l'autre, `load` reprend aussi les formats v1 et v2 (jusqu'à la 1.6.2 : tout va dans le volet Turf). Autres clés : `wanaturf.install` (bandeau d'installation repoussé de 3 jours) et `wanaturf.seen` (dernière version vue).
+- **État de l'appli** : objet `S` enregistré dans le stockage du navigateur sous la clé `wanaturf.v1`, format v3 : `{ v: 3, vol, reg, regAuto, lang, cur, theme, vols: { turf: {…}, sport: {…} } }`, chaque volet ayant `oddsFmt`, `mode`, `total`, `target`, `commOn`, `rate`, `rows` (liste `VOL_KEYS`). En mémoire, les réglages du volet affiché sont à plat dans `S` (`S.rows`, `S.mode`…), ceux de l'autre volet dans `S.vols` ; `setVol` passe de l'un à l'autre, `load` reprend aussi les formats v1 et v2 (jusqu'à la 1.6.2 : tout va dans le volet Turf). Autres clés : `wanaturf.install` (bandeau d'installation repoussé de 3 jours) et `wanaturf.seen` (dernière version vue).
 - **Volets** : attribut `data-vol` (`turf` ou `sport`) sur `<html>`, posé avant l'affichage comme le thème. Lignes Sport : champ `.nm` (nom de l'issue, `r.name`) et pastille `.badge` au lieu du tapis de selle ; `sp()` vrai en Sport (textes « si le résultat est … »). Barre `#tabbar` : fixe en bas sur téléphone (variables CSS `--nh` hauteur de la barre, `--th` ticket + barre, calculées par `setTh()`), dans l'en-tête sur PC.
 - **Thème** : attribut `data-mode` (`dark` ou `light`) sur `<html>`, posé avant l'affichage par un petit script en tête de page. Ne pas utiliser `data-theme`, déjà pris par l'aperçu des artefacts Claude.
 - **Textes** : objet `TX` avec `en` et `fr`. Les éléments portant `data-t="clé"` sont traduits automatiquement.
@@ -78,7 +78,7 @@ WanaTurf est une calculatrice de dutching en PWA (application web installable, u
 
 ### Saisie
 
-- Cotes au dixième (PMU, par défaut) ou au centième, dans les Réglages. − et + avancent de 0,1 ou 0,01 ; cote minimale 1,1 ou 1,01.
+- Cotes au dixième (PMU), au centième, anglaises (5/2) ou américaines (+150), réglées par volet. − et + avancent de 0,1 ou 0,01 (cote minimale 1,1 ou 1,01), ou suivent l'échelle anglaise ou américaine (`FRAC_LADDER`, `US_LADDER`). Le texte saisi reste dans `r.odds` ; `oddsVal()` le lit selon le format, `oddsEng()` envoie au moteur la cote décimale exacte (rien ne change en dixièmes et centièmes). Saisie : la virgule écrit « / » en anglais, « − » en américain (`cleanOdds`). Changer de format convertit les cotes (`convertRows`).
 - Une cote hors format n'est jamais modifiée d'elle-même ; elle se cale au prochain appui sur − ou +.
 - + sur une cote vide met 2 ; appui long = défilement de plus en plus rapide. Sur PC : flèches haut et bas = un pas, avec Maj = dix pas.
 - Entrée passe à la cote suivante (au numéro de tapis suivant depuis un numéro de tapis) ; sur la dernière ligne, ferme le clavier. Une ligne ne s'ajoute que par le bouton Ajouter, qui n'ouvre pas le clavier.
@@ -102,9 +102,10 @@ WanaTurf est une calculatrice de dutching en PWA (application web installable, u
 
 ### Préférences et identité visuelle
 
-- Par défaut : français, euro, mode sombre, volet Paris hippiques, cotes au dixième (au centième en Sport). Mémorisés sur l'appareil.
+- Région (1.9) : réglage `S.reg` (16 régions, tableau `REGIONS`), détecté au premier lancement par `detectRegion()` (langue du téléphone) ; il règle langue, monnaie (`CURS` : €, £, $, kr, CHF, HK$, affichage seul), format des cotes de chaque volet et volet d'ouverture (`setRegion`). `S.regAuto` vrai tant que la région détectée n'a pas été changée. Ancien enregistrement sans région : réglages gardés, région France. Thème sombre par défaut partout, jamais réglé par la région. Langues : FR et EN (SV, NO, DE, IT, ES prévues en 1.9.x). Détails dans `docs/DECISIONS.md`.
+- Par défaut en France : français, euro, mode sombre, volet Paris sportifs, cotes au dixième en hippique (au centième en Sport). Mémorisés sur l'appareil.
 - Couleurs, polices (Barlow, Barlow Condensed, hébergées avec le site) et usage des logos : voir `docs/DECISIONS.md`, section « Identité visuelle ».
-- Réglages en boutons segmentés (EN | FR, € | £, 3,5 | 3,45, clair | sombre), pas de drapeaux.
+- Réglages : « Région » (liste), puis boutons segmentés (EN | FR, € | £ | $ | kr | CHF | HK$, 3,5 | 3,45 | 5/2 | +150, clair | sombre), pas de drapeaux. Sur PC, un seul bouton dans l'en-tête (« France · € · 3,5 ») ouvre le même panneau.
 
 ## Points ouverts
 

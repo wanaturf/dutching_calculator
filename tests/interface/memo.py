@@ -22,7 +22,7 @@ def state(pg):
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=os.environ.get('CHROME_PATH', '/opt/pw-browsers/chromium'))
     def page(w=390, init=None):
-        ctx = b.new_context(viewport={'width': w, 'height': 844})
+        ctx = b.new_context(locale='fr-FR', viewport={'width': w, 'height': 844})
         pg = ctx.new_page(); errs = []
         pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('console', lambda m: m.type == 'error' and errs.append(m.text))
         pg.goto(URL)
@@ -79,9 +79,10 @@ with sync_playwright() as p:
     check('C4 aucune erreur', not errs, errs); ctx.close()
     # E. premier lancement
     ctx, pg, errs = page(init={}); st = state(pg)
-    check('E1 neuf : Turf, 4 lignes (écran de 844 px de haut), français, sombre, commission', st['vol'] == 'turf' and len(st['rows']) == 4 and st['lang'] == 'fr' and st['mode'] == 'dark' and st['comm'] == 'true' and st['fmt'] == 'tenth', st)
-    pg.click('#tabbar button[data-vol=sport]'); pg.wait_for_timeout(150); st = state(pg)
+    check('E1 neuf (France, 1.9) : Sport, 3 lignes, français, sombre, centièmes, sans commission', st['vol'] == 'sport' and len(st['rows']) == 3 and st['lang'] == 'fr' and st['mode'] == 'dark' and st['comm'] == 'false' and st['fmt'] == 'hundredth', st)
     check('E2 Sport vide : message « chaque issue »', st['cover'] == 'Saisis la cote de chaque issue', st['cover'])
+    pg.click('#tabbar button[data-vol=turf]'); pg.wait_for_timeout(150); st = state(pg)
+    check('E2b Turf : 4 lignes (écran de 844 px de haut), dixièmes, commission', st['vol'] == 'turf' and len(st['rows']) == 4 and st['comm'] == 'true' and st['fmt'] == 'tenth', st)
     check('E3 aucune erreur', not errs, errs); ctx.close()
     b.close()
 print('TOUT VA BIEN' if ok else 'IL Y A DES ÉCHECS')

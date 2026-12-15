@@ -15,7 +15,7 @@ with sync_playwright() as p:
     for w in (360, 390, 1024, 1440):
         for mode in ('dark', 'light'):
             h = 844 if w < 1024 else 900
-            pg = b.new_page(viewport={'width': w, 'height': h}, device_scale_factor=1)
+            pg = b.new_page(locale='fr-FR', viewport={'width': w, 'height': h}, device_scale_factor=1)
             errs = []; pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('console', lambda m: m.type == 'error' and errs.append(m.text))
             pg.add_init_script("localStorage.setItem('wanaturf.install', String(Date.now()));")
             pg.goto(f'http://127.0.0.1:{port}/index.html'); pg.wait_for_timeout(300)
@@ -25,7 +25,7 @@ with sync_playwright() as p:
                     pg.click('.gear'); pg.wait_for_timeout(200)
                     pg.locator('#sheet button[data-set=theme][data-val=light]').click(); pg.click('#sheetClose'); pg.wait_for_timeout(300)
                 else:
-                    pg.locator('.prefs button[data-set=theme][data-val=light]').click(); pg.wait_for_timeout(200)
+                    pg.click('#prefBtn'); pg.wait_for_timeout(200); pg.locator('#sheet button[data-set=theme][data-val=light]').click(); pg.click('#sheetClose'); pg.wait_for_timeout(200)
             for vol in ('turf', 'sport'):
                 pg.click(f'#tabbar button[data-vol={vol}]'); pg.wait_for_timeout(200)
                 # remplit quelques cotes

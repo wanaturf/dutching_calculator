@@ -73,7 +73,7 @@ WanaTurf est une calculatrice de dutching en PWA (application web installable, u
 - Commission sur la somme finale seulement ; le « Brut » de chaque ligne est avant commission.
 - Remboursé (non-partant) : mise = mise totale / cote, donc s'il gagne on récupère la mise totale (gain nul). Fonctionne aussi en gain visé : les autres chevaux restent calés sur le gain visé.
 - Décote de 0 à 90 %, par pas de 10 (remplace l'ancien mode « Manual ») : le cheval décoté rapporte (1 − décote) fois le retour des autres. Le gain peut devenir négatif, jamais au point de perdre la mise totale. La perte est surlignée sur la ligne et rappelée en rouge dans le ticket.
-- Décote sans effet (1.8.9) : avec moins de 2 sélections « normales » (cote saisie, ni remboursée ni à la main), la décote s'annule (elle n'a personne à qui se comparer) ; ses boutons sont grisés et le champ affiche « Sans effet » (`noEff`, affichage seul).
+- Décote sans effet (1.8.9) : avec moins de 2 sélections « normales » (cote saisie, ni remboursée ni à la main), la décote s'annule (elle n'a personne à qui se comparer) ; « Décote » est alors grisée dans le menu ⋮ et la ligne Décote masquée sur la carte (téléphone), boutons grisés sur PC ; la valeur reste en mémoire (`noEff`, affichage seul, choix d'Arnaud).
 - Mise à la main (menu ⋮) : une seule ligne à la fois ; à l'ouverture, le montant est entièrement sélectionné.
 
 ### Saisie

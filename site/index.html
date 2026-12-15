@@ -226,7 +226,6 @@ html.turn body{overflow:hidden}
 .ost .odds{flex:1;width:44px;height:44px;border-radius:22px;font-size:20px}
 .cv{flex:none;width:62px;height:44px;border-radius:22px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font:600 18px/1 'Barlow Condensed',sans-serif;color:var(--muted);white-space:nowrap}
 .cv.on{border-color:var(--gold);background:var(--sel);color:var(--ink);font-weight:700}
-.cv.noeff{font-size:13px;font-weight:600;letter-spacing:-.2px;opacity:.75}
 .c-cut .lb{flex:none;margin-right:2px}
 @media (max-width:1023px){
 .c-cut{gap:8px}.c-cut .lb{width:40px;margin-right:0;white-space:nowrap}
@@ -684,7 +683,7 @@ const TX = {
     oddsFormat: 'Odds format', tenthsEx: 'Tenths (3.5)', hundredthsEx: 'Hundredths (3.45)', ex1: '3.5', ex2: '3.45', tenthTip: 'Odds in tenths (3.5)', hundredthTip: 'Odds in hundredths (3.45)', oddsUp: 'Raise the odds', oddsDown: 'Lower the odds', cutUp: 'Increase the profit cut', cutDown: 'Reduce the profit cut', cutShow: 'Add a profit cut', cutHide: 'Remove the profit cut',
     clearBtn: 'Clear', volTurf: 'Horse racing', volSport: 'Sports', volNav: 'Bet type', namePh: 'e.g. PSG', outcome: 'Outcome', clearLbl: 'Clear all selections', cleared: 'Selections cleared', undo: 'Undo',
     instTitle: 'Install WanaTurf', instAndroid: 'Add it to your home screen. It also works offline.', instIOS: 'Tap Share', instIOS2: '(or “···” then Share), then “Add to Home Screen”.', instGo: 'Install', instClose: 'Not now', no: 'No.', odds: 'Odds', chance: 'Chance', cut: 'Cut', cutHead: 'Profit cut',
-    winTitle: 'Your profit depends on the winner', lossTitle: 'Watch out: you could lose', noEffect: 'No effect', winCol: 'If this wins', winColSp: 'Result', winNet: 'Net profit', gotIt: 'Got it', infoBtn: 'Profit for each winner',
+    winTitle: 'Your profit depends on the winner', lossTitle: 'Watch out: you could lose', winCol: 'If this wins', winColSp: 'Result', winNet: 'Net profit', gotIt: 'Got it', infoBtn: 'Profit for each winner',
     stake: 'Stake', ret: 'Return', gross: 'Gross', refund: 'Refund', runner: 'Runner number', options: n => sp() ? `Options: ${n}` : `Options for No. ${n}`,
     manualOn: 'Set stake manually', manualOff: 'Back to automatic stake', clear: 'Clear', remove: 'Remove', removed: 'Row removed', keepTwo: 'At least 2 rows',
     lossLine: (n, v) => sp() ? `If the result is ${n}: loss of ${v}` : `If No. ${n} wins: loss of ${v}`, net: 'Net profit', finalOdds: 'Final odds', commStat: 'Commission', totalStat: 'Total stake',
@@ -707,7 +706,7 @@ const TX = {
     oddsFormat: 'Format des cotes', tenthsEx: 'Dixièmes (3,5)', hundredthsEx: 'Centièmes (3,45)', ex1: '3,5', ex2: '3,45', tenthTip: 'Cotes au dixième (3,5)', hundredthTip: 'Cotes au centième (3,45)', oddsUp: 'Monter la cote', oddsDown: 'Baisser la cote', cutUp: 'Augmenter la décote', cutDown: 'Diminuer la décote', cutShow: 'Ajouter une décote', cutHide: 'Retirer la décote',
     clearBtn: 'Vider', volTurf: 'Paris hippiques', volSport: 'Paris sportifs', volNav: 'Type de pari', namePh: 'Ex. : PSG', outcome: 'Issue', clearLbl: 'Vider toutes les sélections', cleared: 'Sélections vidées', undo: 'Annuler',
     instTitle: 'Installer WanaTurf', instAndroid: 'Ajoute-la à ton écran d’accueil. Elle marche aussi hors connexion.', instIOS: 'Touche Partager', instIOS2: '(ou « ··· » puis Partager), puis « Sur l’écran d’accueil ».', instGo: 'Installer', instClose: 'Plus tard', no: 'N°', odds: 'Cote', chance: 'Chance', cut: 'Décote', cutHead: 'Décote',
-    winTitle: 'Ton gain dépend du gagnant', lossTitle: 'Attention : perte possible', noEffect: 'Sans effet', winCol: 'S’il gagne', winColSp: 'Résultat', winNet: 'Gain net', gotIt: 'Compris', infoBtn: 'Gain selon le gagnant',
+    winTitle: 'Ton gain dépend du gagnant', lossTitle: 'Attention : perte possible', winCol: 'S’il gagne', winColSp: 'Résultat', winNet: 'Gain net', gotIt: 'Compris', infoBtn: 'Gain selon le gagnant',
     stake: 'Mise', ret: 'Retour', gross: 'Brut', refund: 'Remboursé', runner: 'Numéro du partant', options: n => sp() ? `Options : ${n}` : `Options du n°${n}`,
     manualOn: 'Saisir la mise à la main', manualOff: 'Revenir au calcul automatique', clear: 'Vider', remove: 'Supprimer', removed: 'Ligne supprimée', keepTwo: 'Au moins 2 lignes',
     lossLine: (n, v) => sp() ? `Si le résultat est ${n} : perte de ${v}` : `Si le n°${n} gagne : perte de ${v}`, net: 'Gain net', finalOdds: 'Cote finale', commStat: 'Commission', totalStat: 'Mise totale',
@@ -868,7 +867,8 @@ function update() {
   });
   last = res;
   // Décote sans effet : avec moins de 2 sélections « normales » (cote saisie, ni remboursée ni mise à la main),
-  // la décote n'a personne à qui se comparer et s'annule. Affichage seul : grisée, « Sans effet ».
+  // la décote n'a personne à qui se comparer et s'annule. Affichage seul : « Décote » grisée dans le menu ⋮, ligne Décote masquée
+  // sur la carte (téléphone), boutons grisés sur PC ; la valeur reste en mémoire et revient avec un 3e cheval.
   const plain = S.rows.filter(r => WTEngine.parseNum(r.odds) > 0 && !r.refund && !r.manual);
   noEff = new Set(plain.length < 2 ? plain.map(r => r.id) : []);
   rowsEl.querySelectorAll('.sel[data-id]').forEach(art => { const r = S.rows.find(x => x.id === +art.dataset.id); if (r) paintCut(art, r); });
@@ -955,9 +955,9 @@ function openRowMenu(btn, id) {
   closeMenus();
   const L = t(), r = S.rows.find(x => x.id === id), m = $('rowMenu');
   menuRow = id;
-  const ct = m.querySelector('[data-act=cut]'), cutOn = r.showCut || +r.cut > 0;
+  const ne = noEff.has(r.id), ct = m.querySelector('[data-act=cut]'), cutOn = (r.showCut || +r.cut > 0) && !ne;
   ct.textContent = cutOn ? L.cutHide : L.cutShow;
-  ct.disabled = !narrow.matches || (!cutOn && (r.manual || r.refund));
+  ct.disabled = !narrow.matches || ne || (!cutOn && (r.manual || r.refund));
   m.querySelector('[data-act=manual]').textContent = r.manual ? L.manualOff : L.manualOn;
   m.querySelector('[data-act=clear]').textContent = L.clear;
   const rm = m.querySelector('[data-act=remove]');
@@ -1031,9 +1031,9 @@ rowsEl.addEventListener('click', e => {
 function paintCut(art, r) {
   const v = +r.cut || 0, cv = art.querySelector('.cv'), ne = noEff.has(r.id);
   if (!cv) return;
-  cv.textContent = ne ? t().noEffect : cutTxt(v);
+  cv.textContent = cutTxt(v);
   cv.classList.toggle('on', v > 0 && !r.refund && !ne);
-  cv.classList.toggle('noeff', ne);
+  art.classList.toggle('cut-on', (r.showCut || v > 0) && !ne);
   art.querySelectorAll('.ob[data-k=cut]').forEach(b => { b.disabled = ne || r.manual || r.refund || (+b.dataset.d < 0 ? v <= 0 : v >= 0.9); });
   art.querySelectorAll('.cut').forEach(rf => { rf.setAttribute('aria-pressed', String(r.refund)); rf.disabled = r.manual; });
 }
@@ -1116,8 +1116,8 @@ $('rowMenu').addEventListener('click', e => {
     Object.assign(r, { num: '', name: '', odds: '', cut: '', refund: false, manual: false, manualStake: '', showCut: false });
     renderRows();
   } else if (b.dataset.act === 'remove' && S.rows.length > 2) {
-    S.rows.splice(i, 1);
-    renderRows();
+    removeRow(i);
+    return;
   }
   update();
 });
@@ -1175,11 +1175,18 @@ function swipeEnd(e, cancel) {
     s.bg.remove(); rowsEl.classList.remove('swiping');
     const i = S.rows.findIndex(r => r.id === s.id);
     if (i < 0 || S.rows.length <= 2) { renderRows(); update(); return; }
-    const gone = JSON.stringify(S.rows[i]), vol = S.vol;
-    S.rows.splice(i, 1);
-    renderRows(); update();
-    toast(t().removed, () => { if (S.vol !== vol) return; const r = Object.assign(JSON.parse(gone), { id: ++uid }); S.rows.splice(Math.min(i, S.rows.length), 0, r); renderRows(); update(); });
+    removeRow(i);
   }, 190);
+}
+/* Remove row i (menu ⋮ or swipe), with « Annuler » for 3 s.
+   Turf: the other horses keep their number. A horse with no number typed shows its position (placeholder),
+   so before removing we write that number in, otherwise the horses below would be renumbered. */
+function removeRow(i) {
+  const before = JSON.stringify(S.rows), vol = S.vol;
+  if (S.vol !== 'sport') S.rows.forEach((r, k) => { if (!r.num) r.num = String(k + 1); });
+  S.rows.splice(i, 1);
+  renderRows(); update();
+  toast(t().removed, () => { if (S.vol !== vol) return; S.rows = JSON.parse(before).map(r => Object.assign(r, { id: ++uid })); renderRows(); update(); });
 }
 rowsEl.addEventListener('pointerup', e => swipeEnd(e, false));
 rowsEl.addEventListener('pointercancel', e => swipeEnd(e, true));

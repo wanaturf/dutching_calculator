@@ -1,8 +1,8 @@
-# WanaTurf : calculatrice de dutching
+# Equilibet : répartis tes mises
 
-WanaTurf répartit une mise sur plusieurs chevaux (ou plusieurs issues) pour obtenir le même gain quel que soit le gagnant. C'est une application web installable sur téléphone (PWA), qui fonctionne aussi hors connexion.
+Equilibet (anciennement WanaTurf) répartit une mise sur plusieurs chevaux (ou plusieurs issues) pour obtenir le même gain quel que soit le gagnant. C'est une application web installable sur téléphone (PWA), qui fonctionne aussi hors connexion.
 
-Version actuelle : **1.7 du 14/12/2026**. © WanaTurf, tous droits réservés.
+Version actuelle : **1.7 du 14/12/2026**. © WanaCreations, tous droits réservés.
 
 ## Ce que fait l'appli
 
@@ -75,5 +75,5 @@ Le résultat doit indiquer `"diff": 0` : les calculs sont identiques à l'ancien
 
 ## Licences
 
-- Code et logos : © WanaTurf, tous droits réservés.
+- Code et logos : © WanaCreations, tous droits réservés.
 - Polices Barlow et Barlow Condensed : SIL Open Font License (`source/fonts/LICENSE-OFL.txt`).

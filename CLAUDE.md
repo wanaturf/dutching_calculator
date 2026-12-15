@@ -1,6 +1,6 @@
-# WanaTurf : consignes pour Claude
+# Equilibet (ex-WanaTurf) : consignes pour Claude
 
-WanaTurf est une calculatrice de dutching en PWA (application web installable, utilisable hors connexion). Ce fichier reprend `docs/REPRISE-AVEC-CLAUDE.md` et `docs/DECISIONS.md`. Ces deux documents, avec `docs/BILAN.md` et `README.md`, restent la référence détaillée.
+Equilibet (anciennement WanaTurf, renommée en 1.41 ; créateur : WanaCreations) est une calculatrice de dutching en PWA (application web installable, utilisable hors connexion). Ce fichier reprend `docs/REPRISE-AVEC-CLAUDE.md` et `docs/DECISIONS.md`. Ces deux documents, avec `docs/BILAN.md` et `README.md`, restent la référence détaillée.
 
 ## Règles absolues
 

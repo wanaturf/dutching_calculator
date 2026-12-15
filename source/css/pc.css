@@ -1,6 +1,6 @@
 @media (min-width:1024px){
 .app{max-width:1240px;padding:28px 24px 40px;grid-template-columns:320px minmax(0,1fr);grid-template-rows:auto auto auto 1fr auto;grid-template-areas:"head head" "inst inst" "set sel" "tick sel" "foot foot";column-gap:24px;row-gap:16px;align-items:start}
-.emblem{width:58px;height:58px}.word{width:158px;height:26px}.brand p{font-size:14px}
+.emblem{width:58px;height:58px}.word{width:137px;height:33px}.brand p{font-size:14px}
 .prefs{display:flex}.gear{display:none}
 .set,.sels{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px}
 .fields{flex-direction:column}.fld.grow,.fld.comm{flex:none}.tgt-total{order:0;flex:none}

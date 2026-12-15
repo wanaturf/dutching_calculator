@@ -82,6 +82,14 @@ Validé par Arnaud sur maquettes (« Oui, comme proposé »). On ne se base pas 
 - Exemple validé : 20 £ sur 5/2, 4/1, 8/1, 16/1 → 8,72 · 6,10 · 3,39 · 1,79 au centime ; 8,70 · 6,10 · 3,40 · 1,80 à 0,10 (gains 10,45 à 10,60) ; 9 · 6 · 3 · 2 à 1 £ (gains 7 à 14).
 - Test : `tests/interface/mise-min.py site <dossier>` (26 contrôles et captures).
 
+## Nom : Equilibet, par WanaCreations (version 1.41, 15/12/2026)
+
+- L'appli s'appelle **Equilibet** (équilibre + bet), choisi par Arnaud le 15/12/2026 parmi 10 pistes : « dutching » et « calculator » ne parlent pas à tout le monde, et « Turf » écartait les paris sportifs. Domaine `equilibet.com` acheté chez Cloudflare (pas encore branché : il le sera quand cette version passera en production).
+- Mot-logo « Equili » + « bet » en deux tons (choix B) : sombre = « Equili » doré `#E2C46E`, « bet » blanc ; clair = « Equili » bleu nuit `#08112C`, « bet » doré foncé `#8A6A10`. Barlow 700, droit (pas d'italique : le nom doit se lire d'un coup d'œil). Sous-titre « Répartis tes mises », traduit dans les 8 langues.
+- Créateur : **WanaCreations** (avec S, sans accent ; `wanacreations.com` acheté). « Wana » droit, « Creations » en italique doré, penché de 10° de plus et à 0,8 de la taille de « Wana ». Crédit « Créé par WanaCreations » en bas des Réglages et de l'écran PC.
+- Les deux mots-logos sont des tracés SVG (symboles `#wrd` et `#wcr` dans `source/html/lancement.html`), produits par `outils/mot-logo.py` à partir de Barlow 700 (`marque/polices/`) : aucune police en plus à charger. Fichiers pour fond sombre et clair dans `marque/` (`equilibet-*.svg`, `wanacreations-*.svg`).
+- Inchangé : clés du stockage `wanaturf.*` (réglages gardés), nom du dépôt et du projet Cloudflare (`dutching-calculator`), icône (camembert et signe =).
+
 ## Préférences par défaut
 
 Thème Système (suit le téléphone). Langue, monnaie, cotes et volet d'ouverture selon la région détectée (voir plus haut) ; en France : français, euro, Paris sportifs, cotes au dixième en hippique et au centième en sport. Tout est mémorisé sur l'appareil (stockage du navigateur, clé `wanaturf.v1`, format v3 : un jeu de réglages par volet).

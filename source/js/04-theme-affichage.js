@@ -18,7 +18,7 @@ function applyStatic() {
   root.dataset.vol = S.vol;
   paintTheme();
   { const vb = $('voiceBtn'), vl = { fr: 'Dicter la liste', en: 'Dictate the list', de: 'Liste diktieren', it: 'Detta la lista', es: 'Dictar la lista', sv: 'Diktera listan', nb: 'Dikter listen', zh: '口述清單' }[S.lang] || 'Dictate the list'; vb.setAttribute('aria-label', vl); vb.title = vl; }
-  document.querySelectorAll('[data-t]').forEach(el => { const v = L[el.dataset.t]; if (typeof v === 'string') el.textContent = v; });
+  document.querySelectorAll('[data-t]').forEach(el => { const v = L[el.dataset.t]; if (typeof v !== 'string') return; if (el.dataset.t === 'credit') el.innerHTML = v.replace('WanaCreations', '<svg class="wcw" role="img" aria-label="WanaCreations"><use href="#wcr"/></svg>'); else el.textContent = v; });
   document.querySelectorAll('[data-set]').forEach(b => b.setAttribute('aria-pressed', String(S[b.dataset.set] === b.dataset.val)));
   document.querySelectorAll('[data-g]').forEach(g => g.setAttribute('aria-label', L[g.dataset.g]));
   document.querySelectorAll('[data-a]').forEach(b => b.setAttribute('aria-label', L[b.dataset.a]));

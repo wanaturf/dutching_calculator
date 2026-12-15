@@ -53,6 +53,8 @@ Ce document garde la trace des décisions prises pendant la refonte, pour ne pas
 - **Issues nommées en Sport** : champ libre (« PSG », « Nul », « 2-1 », 30 caractères), pastille numérotée à la place du tapis de selle. Les messages disent « si le résultat est PSG ou Nul » au lieu de « si le n°1 gagne ».
 - **Carte Sport sur téléphone de la même hauteur que la carte Turf** (122 px), pour ne pas défiler davantage. Sur PC, le nom reste au-dessus de la ligne, faute de largeur pour une colonne de plus.
 - **Remboursé, décote, mise à la main** : gardés tels quels en Sport.
+- **Pas de mode simple / avancé** (15/12/2026) : tout reste au même endroit, les options avancées restent discrètes (révélation progressive).
+- **Présentation du dutching** (15/12/2026, version 1.11, maquettes validées) : 4 écrans au premier lancement, après l'écran d'accueil : le principe, un exemple chiffré à toucher (100 répartis, chacun rapporte 200), le risque (si un autre gagne, on perd la mise), puis « À toi de jouer » en 3 gestes avec « C'est parti ! » et « Essayer avec l'exemple ». Passable, relançable dans les Réglages (« Comment ça marche ? »). Pas montrée aux utilisateurs existants. Sur PC, même contenu dans une fenêtre au centre. L'exemple suit le volet (chevaux ou scores), la monnaie et le format de cote.
 - **Écran de lancement en Sport** : même message que les paris hippiques (« Prêt pour ton prochain pari ? »).
 
 ## Région, monnaies et formats de cote (version 1.9, 15/12/2026)
@@ -68,7 +70,7 @@ Ce document garde la trace des décisions prises pendant la refonte, pour ne pas
 - **Changer de format** convertit les cotes déjà saisies (3,5 → 5/2 → +250 → 3,50) ; une cote sans fraction simple devient une fraction sur 100 (2,37 → 137/100). Dixièmes ↔ centièmes : rien ne change, comme avant. Changer de région convertit les cotes des deux volets.
 - **PC** : les 4 groupes de boutons de l'en-tête sont remplacés par un bouton « France · € · 3,5 » qui ouvre le même panneau de Réglages, au centre de l'écran.
 
-## Mise minimale et arrondi des mises (version 1.10, 15/12/2026)
+## Mise minimale et arrondi des mises (version 1.10, envoyée sur l'aperçu en 1.12 avec la présentation de la 1.11, 15/12/2026)
 
 Validé par Arnaud sur maquettes (« Oui, comme proposé »). On ne se base pas sur le PMU : le turf vise le Royaume-Uni, l'Irlande, etc.
 

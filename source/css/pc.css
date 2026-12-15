@@ -52,3 +52,6 @@
 :root[data-mode=light] .tabbar button[aria-pressed=true]{color:var(--gink)}
 :root[data-mode=light] .tabbar button[aria-pressed=true] .ic{background:var(--sel);color:var(--gink);box-shadow:inset 0 0 0 1.5px var(--gold)}
 @media(min-width:1024px){:root[data-mode=light] .tabbar button[aria-pressed=true]{background:var(--sel);color:#08112C;box-shadow:inset 0 0 0 1.5px var(--gold)}}
+
+/* 1.42 : la petite pastille « 🔒 N°1 » du ticket est réservée au téléphone (PC : encadré « Mise verrouillée ») */
+@media (min-width:1024px){.lockMini:not([hidden]){display:none}}

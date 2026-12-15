@@ -7,6 +7,8 @@
      staked with an exact amount; its return sets the common return R, the others are staked to match it ((1 - cut) x R / odds),
      refunded ones on the total, and the total stake becomes a result: (locked + R x sum((1 - cut) / odds)) / (1 - sum(1 / refunded odds)).
      The mode, total and target are then ignored;
+   - minimum stake with a locked stake (1.42): input.minStake and row.floor; a flagged row below the minimum is raised to it,
+     nothing else moves (the total grows by the difference, refunded rows follow the total);
    - optional rounding of the stakes (input.step: 0.1, 1, 10…; absent or 0.01 = no change). Returns and profits are then
      worked out from the rounded stakes. Fixed stake: the total is kept (largest remainders); target: each stake to the nearest step. */
 const WTEngine = (() => {
@@ -37,7 +39,8 @@ const WTEngine = (() => {
         refund: !!r.refund && !r.manual,
         cut: (!r.refund && !r.manual) ? (+r.cut || 0) : 0,
         manual: !!r.manual,
-        manualStake: parseNum(r.manualStake) || 0
+        manualStake: parseNum(r.manualStake) || 0,
+        floor: !!r.floor && !r.refund && !r.manual
       };
     });
 
@@ -48,6 +51,8 @@ const WTEngine = (() => {
     const refunds = valid.filter(r => r.refund && r !== manual);
     const others = valid.filter(r => !r.refund && r !== manual);
     const weight = r => 1 - r.cut;
+    const minStake = parseNum(input.minStake) || 0;
+    const floored = r => manual && minStake > 0 && r.floor && !r.refund && r !== manual;
 
     let pRefund = 0; refunds.forEach(r => { pRefund += 1 / r.odds; });
     let W = 0; others.forEach(r => { W += weight(r) / r.odds; });
@@ -60,8 +65,13 @@ const WTEngine = (() => {
       /* mise verrouillée : le retour commun vient de la mise saisie, la mise totale devient un résultat */
       total = 0;
       if (manual.manualStake > 0 && !hasInvalid) {
-        if (pRefund < 1 - 1e-9) total = (manual.manualStake + manual.manualStake * manual.odds * W) / (1 - pRefund);
-        else errors.push('refundInvalid');
+        if (pRefund < 1 - 1e-9) {
+          /* mise au minimum (1.42) : une ligne marquée « floor » sous le minimum est montée au minimum, les autres ne bougent pas ;
+             le surplus s'ajoute à la mise totale (et aux remboursées, calées sur elle) */
+          let extra = 0;
+          if (minStake > 0) others.forEach(r => { if (r.floor) { const s = weight(r) * manual.manualStake * manual.odds / r.odds; if (s < minStake) extra += minStake - s; } });
+          total = (manual.manualStake + manual.manualStake * manual.odds * W + extra) / (1 - pRefund);
+        } else errors.push('refundInvalid');
       }
     } else if (mode === 'target') {
       target = parseNum(input.target) || 0;
@@ -94,6 +104,7 @@ const WTEngine = (() => {
             else if (r.refund) { o.stake = total / r.odds; o.ret = total; }
             else if (r.cut) { o.ret = weight(r) * R; o.stake = o.ret / r.odds; }
             else { o.stake = R / r.odds; o.ret = R; }
+            if (floored(r) && o.stake < minStake) { o.stake = minStake; o.ret = o.stake * r.odds; o.floored = true; }
             o.gross = o.ret - total;
           });
         }
@@ -115,6 +126,8 @@ const WTEngine = (() => {
         const order = cents.map((c, k) => [c / u - units[k], k]).sort((a, b) => b[0] - a[0] || a[1] - b[1]);
         for (let k = 0; left > 0 && order.length; k = (k + 1) % order.length, left--) units[order[k][1]]++;
       } else units = cents.map(c => Math.round(c / u));
+      /* une mise montée au minimum ne redescend pas sous le minimum en l'arrondissant */
+      act.forEach((r, k) => { if (out[r.i].floored) units[k] = Math.max(units[k], Math.ceil(minStake * 100 / u - 1e-9)); });
       let sum = manual ? manual.manualStake : 0;
       act.forEach((r, k) => { const o = out[r.i]; o.stake = units[k] * u / 100; o.ret = o.stake * r.odds; sum += o.stake; });
       if (manual) { const o = out[manual.i]; o.ret = o.stake * manual.odds; }

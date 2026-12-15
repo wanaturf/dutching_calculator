@@ -1,5 +1,25 @@
 # Fichier de reprise : WanaTurf
 
+## 0. Dernière mise à jour : découpage de `source/app.html` (nuit du 15 au 16/12/2026)
+
+Section la plus récente ; les sections 1 à 10 plus bas datent du 14/12 (version 1.7) et restent valables pour les consignes, mais leurs numéros de version et de commit sont anciens.
+
+- **Demande d'Arnaud** (15/12, 23 h 59, heure de Paris) : « tu peux démarrer la réorganisation du code ». Consigne du projet : ne rien envoyer (push), ne rien fusionner, n'ouvrir aucune PR sans son accord.
+- **Base** : branche d'aperçu `claude/project-thread-33683s`, commit `4f6b979` (version **1.40** du 2026-12-15, dictée vocale intégrée).
+- **Branche de travail locale** : `claude/project-thread-t3k6lm` (partie de `4f6b979`). **Rien n'est envoyé sur GitHub.** Une sauvegarde des commits est dans les fichiers du projet : `/mnt/project-files/decoupage/travail.bundle` (pour la récupérer dans une nouvelle session : `git fetch /mnt/project-files/decoupage/travail.bundle HEAD:refs/heads/decoupage`, à partir d'un dépôt qui contient `4f6b979`).
+- **Commits locaux** :
+  - `a780492` : `source/app.html` (3 317 lignes) découpé en 15 fichiers `source/css/`, 9 `source/html/`, 15 `source/js/` ; `app.html` = squelette de 113 lignes avec des lignes `/*@@INCLUDE …@@*/` ou `<!--@@INCLUDE …@@-->`. `outils/build.py` remplace chaque ligne par le fichier (sans sa dernière fin de ligne) et refuse un morceau oublié ou inclus deux fois. Découpage fait par un script à usage unique, aux limites de blocs `<style>`, de sections HTML et d'instructions du script.
+  - `672f67b` : documentation (CLAUDE.md « Architecture technique » avec la carte des morceaux, README, `docs/REPRISE-AVEC-CLAUDE.md`, `docs/DECISIONS.md`).
+  - le commit qui suit : ce fichier.
+- **Vérifications faites** :
+  - `site/index.html` et `apercu.html` produits après découpage **identiques octet pour octet** à ceux de la 1.40 (`cmp` avec une copie prise avant) ; seul `site/sw.js` diffère par l'heure du cache, remis comme avant (`git checkout site/sw.js`), car rien ne change pour les téléphones ;
+  - `python tests/test_equivalence.py 200` → `"diff": 0` ; `python tests/test_mise_verrouillee.py` → `{"cas":8,"echecs":0}` ;
+  - les 14 scripts `tests/interface/*.py` (`python tests/interface/<nom>.py site <dossier>`) : tous « TOUT VA BIEN » ou sans erreur.
+- **Pas de nouveau numéro de version** : le site publié serait identique à la 1.40 (la version affichée en bas reste 1.40). Le prochain changement visible prendra le numéro suivant (1.41).
+- **Où on en est** : découpage terminé et vérifié. **En attente de l'accord d'Arnaud** pour envoyer `claude/project-thread-t3k6lm` sur la branche d'aperçu `claude/project-thread-33683s` (avance rapide : `git push origin HEAD:claude/project-thread-33683s`), puis vérifier « Workers Builds » sur le commit.
+- **Ensuite** : prévenir le fil « Trouver un nom clair pour l'appli » qu'il peut coder le renommage Equilibet / WanaCreations à partir de la branche découpée.
+- **Pièges** : les morceaux `js/` ne sont pas des scripts autonomes (ils vivent ensemble dans un bloc `{ }` ; `node --check` sur un seul morceau n'a pas de sens) ; garder leur ordre ; une ligne `@@INCLUDE` doit occuper toute sa ligne, sans espace avant.
+
 Rédigé le 14/12/2026, au rappel automatique des 40 % de contexte (≈ 400 000 jetons sur une base de 1 million), pour repartir sur une nouvelle conversation sans compactage.
 Chaque information ci-dessous a été vérifiée par commande au moment de l'écriture.
 

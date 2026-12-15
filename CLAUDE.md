@@ -61,7 +61,7 @@ WanaTurf est une calculatrice de dutching en PWA (application web installable, u
 ## Tests
 
 - Prérequis : `pip install playwright` puis `playwright install chromium`. La variable d'environnement `CHROME_PATH` permet d'utiliser un Chrome déjà installé.
-- `python outils/build.py` puis `python tests/test_equivalence.py 200` : le résultat doit afficher `"diff": 0` (comparaison avec `reference/ancienne-version-gemini.html` sur 200 cas tirés au hasard). Les cas avec décote ne sont pas comparés, l'ancienne version ne la connaissait pas.
+- `python outils/build.py` puis `python tests/test_equivalence.py 200` : le résultat doit afficher `"diff": 0` ; `python tests/test_mise_verrouillee.py` doit afficher `"echecs": 0` (comparaison avec `reference/ancienne-version-gemini.html` sur 200 cas tirés au hasard). Les cas avec décote ne sont pas comparés, l'ancienne version ne la connaissait pas.
 
 ## Choix de conception à respecter (résumé de `docs/DECISIONS.md`)
 
@@ -75,7 +75,7 @@ WanaTurf est une calculatrice de dutching en PWA (application web installable, u
 - Remboursé (non-partant) : mise = mise totale / cote, donc s'il gagne on récupère la mise totale (gain nul). Fonctionne aussi en gain visé : les autres chevaux restent calés sur le gain visé.
 - Décote de 0 à 90 %, par pas de 10 (remplace l'ancien mode « Manual ») : le cheval décoté rapporte (1 − décote) fois le retour des autres. Le gain peut devenir négatif, jamais au point de perdre la mise totale. La perte est surlignée sur la ligne et rappelée en rouge dans le ticket.
 - Décote sans effet (1.8.9) : avec moins de 2 sélections « normales » (cote saisie, ni remboursée ni à la main), la décote s'annule (elle n'a personne à qui se comparer) ; la pastille « Décote » est alors grisée (téléphone), boutons grisés sur PC ; la valeur reste en mémoire (`noEff`, affichage seul, choix d'Arnaud).
-- Mise à la main (menu ⋮) : une seule ligne à la fois ; à l'ouverture, le montant est entièrement sélectionné.
+- **Mise verrouillée** (1.35, remplace la mise à la main ; maquette validée par Arnaud le 15/12/2026) : menu ⋮ « Verrouiller la mise », une seule ligne à la fois, champ avec cadenas (reprend la mise affichée, entièrement sélectionnée). La mise saisie fixe le retour commun R = mise × cote ; les autres lignes sont calées dessus ((1 − décote) × R / cote), les remboursées sur la mise totale, et la mise totale devient un résultat : (mise + R × Σ(1 − décote)/cote) / (1 − Σ 1/cote des remboursés). Mise fixe / gain visé sont mis de côté (montants gardés, retrouvés en déverrouillant) : ticket du téléphone avec la pastille dorée « Verrouillée N°1 » et la mise totale en doré ; PC avec l'encadré « Mise verrouillée · N°1 : 20 € » et « Mise totale à jouer ». Arrondi : les autres mises au plus proche, jamais la mise verrouillée. Mise minimale : alerte sans bouton « Passer à ». Les anciennes listes avec mise à la main deviennent verrouillées (mêmes champs `manual`, `manualStake`). Test `tests/test_mise_verrouillee.py` ; les cas de mise à la main sont sortis du test d'équivalence.
 
 ### Saisie
 

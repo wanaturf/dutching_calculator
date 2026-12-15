@@ -10,7 +10,7 @@ Version actuelle : **1.7 du 14/12/2026**. © WanaTurf, tous droits réservés.
 - **Mise fixe ou gain visé** : on répartit une mise totale, ou on calcule la mise nécessaire pour gagner un montant précis (gain brut, la commission est déduite à la fin).
 - **Remboursé** : un cheval non-partant est neutralisé, on récupère sa mise s'il gagne.
 - **Décote de 0 à 90 %** : on mise moins sur un cheval auquel on croit moins. Une perte est alors possible s'il gagne, jamais la mise totale ; elle est signalée en rouge.
-- **Mise à la main** sur une ligne (menu ⋮), le reste se répartit autour.
+- **Mise verrouillée** sur une ligne (menu ⋮) : tu fixes sa mise, les autres sont calculées pour le même retour, et la mise totale en découle.
 - **Commission** (bourses de paris), **cotes au dixième ou au centième**, boutons − et + pour ajuster les cotes.
 - Français ou anglais, euro ou livre, mode clair ou sombre. Les réglages sont mémorisés sur l'appareil.
 

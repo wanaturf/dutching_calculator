@@ -16,13 +16,13 @@ def start(b, w, h, mode='dark'):
     pg.evaluate("document.getElementById('splash')&&document.getElementById('splash').remove()")
     pg.click('.gear' if w < 1024 else '#prefBtn'); pg.wait_for_timeout(150)
     pg.click('#regBtn'); pg.wait_for_timeout(100); pg.click('#regList [data-reg=GB]'); pg.wait_for_timeout(100)
-    pg.locator('#sheet button[data-set=lang][data-val=fr]').click()
+    pg.click('#sheet [data-acc=loc]'); pg.locator('#sheet button[data-set=lang][data-val=fr]').click()
     pg.locator(f'#sheet button[data-set=theme][data-val={mode}]').click()
     pg.click('#sheetClose'); pg.wait_for_timeout(200)
     pg.click('#tabbar button[data-vol=turf]'); pg.wait_for_timeout(150)
     return pg
 def sheet(pg, w):
-    pg.click('.gear' if w < 1024 else '#prefBtn'); pg.wait_for_timeout(150)
+    pg.click('.gear' if w < 1024 else '#prefBtn'); pg.wait_for_timeout(150); pg.click('#sheet [data-acc=stk]')
 def fill(pg, odds, total):
     o = pg.query_selector_all('.rows .sel .odds')
     for i, v in enumerate(odds): o[i].fill(v); o[i].dispatch_event('input')
@@ -38,7 +38,7 @@ with sync_playwright() as p:
     chk('centime inchangé', stakes(pg)[:4] == ['8,72 £', '6,10 £', '3,39 £', '1,79 £'])
     chk('pas d\'alerte sans minimum', pg.locator('#tMin').is_hidden())
     sheet(pg, 360)
-    chk('libellé volet', pg.text_content('#shMin') == 'Mise minimale (Paris hippiques)')
+    chk('libellé volet', pg.text_content('#shStk') == 'Mises (Paris hippiques)' and pg.text_content('#shMin') == 'Mise minimale' and 'Minimum' not in pg.text_content('#sumStk'))
     chk('boutons arrondi £', pg.evaluate("[...document.querySelectorAll('#rndSeg button')].map(b=>b.textContent.replace(/\\s/g,' '))") == ['0,01 £', '0,10 £', '1 £'])
     pg.fill('#minStake', '2'); pg.dispatch_event('#minStake', 'input')
     pg.screenshot(path=f'{out}/reglages-360-dark.png', full_page=False)
@@ -86,8 +86,8 @@ with sync_playwright() as p:
     chk('mémorisé turf', sv['vols']['turf']['rnd'] == 'big' and sv['vols']['turf']['minStake'] == '3')
     pg.click('#tabbar button[data-vol=sport]'); pg.wait_for_timeout(150)
     sheet(pg, 360)
-    chk('sport : centime, pas de minimum', pg.get_attribute('#rndSeg [data-val=cent]', 'aria-pressed') == 'true' and pg.input_value('#minStake') == '' and pg.text_content('#shRnd') == 'Arrondi des mises (Paris sportifs)')
-    pg.locator('#sheet button[data-set=cur][data-val=KR]').click(); pg.wait_for_timeout(100)
+    chk('sport : centime, pas de minimum', pg.get_attribute('#rndSeg [data-val=cent]', 'aria-pressed') == 'true' and pg.input_value('#minStake') == '' and pg.text_content('#shStk') == 'Mises (Paris sportifs)' and ' '.join(pg.text_content('#sumStk').split()) == 'Sans minimum · arrondi 0,01 £')
+    pg.click('#sheet [data-acc=loc]'); pg.locator('#sheet button[data-set=cur][data-val=KR]').click(); pg.wait_for_timeout(100)
     chk('boutons kr', pg.evaluate("[...document.querySelectorAll('#rndSeg button')].map(b=>b.textContent.replace(/\\s/g,' '))") == ['0,01 kr', '1 kr', '10 kr'])
     pg.close()
     # captures : 360/390/1024/1440, clair et sombre, alerte et arrondi

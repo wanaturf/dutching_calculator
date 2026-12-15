@@ -1300,8 +1300,12 @@ function initials(name) {
   const pm = s.match(/^(plus|over|moins|under)\b\D*(\d+(?:[.,]\d+)?)/i); if (pm) return ((/^(plus|over)$/i.test(pm[1]) ? '+' : '−') + pm[2]).slice(0, 4).replace(/[.,]$/, '');
   const w = s.split(/[\s'’\-]+/).filter(Boolean), k = w.filter(x => !STOP.has(x.toLowerCase()));
   const ws = k.length ? k : w;
-  if (ws.length === 1) { const x = ws[0]; return (/^[+\-]?\d/.test(x) ? x : x.slice(0, 3)).slice(0, 4).toUpperCase(); }
-  return ws.map(x => /^[+\-]?\d/.test(x) ? x : x[0]).join('').slice(0, 4).toUpperCase();
+  // 3 caractères (choix d'Arnaud, 1.31) : 1 mot → 3 premières lettres ; 2 mots → initiale + 2 lettres du 2e (« Real Madrid » → RMA, « Paris SG » → PSG) ;
+  // 3 mots ou plus → 3 initiales. Le score (« 2-1 ») et « +2,5 » restent tels quels.
+  const num = x => /^[+\-]?\d/.test(x);
+  if (ws.length === 1) { const x = ws[0]; return (num(x) ? x.slice(0, 4) : x.slice(0, 3)).toUpperCase(); }
+  if (ws.length === 2 && !num(ws[0]) && !num(ws[1])) return (ws[0][0] + ws[1].slice(0, 2)).toUpperCase();
+  return ws.map(x => num(x) ? x : x[0]).join('').slice(0, 3).toUpperCase();
 }
 const sBadgeCls = name => { const n = initials(name).length; return n === 1 ? ' l1' : n >= 4 ? ' l4' : ''; };
 function rowHTML(r, i) {

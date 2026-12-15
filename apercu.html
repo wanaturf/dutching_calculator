@@ -956,7 +956,7 @@ if (typeof module !== 'undefined') module.exports = WTEngine;
 <script>
 {
 const KEY = 'wanaturf.v1';
-const APPVER = { v: '1.31', d: '2026-12-15' };
+const APPVER = { v: '1.33', d: '2026-12-15' };
 const dchipTxt = (c, on) => on ? t().cut + ' ' + cutTxt(c) : t().cut;
 const cutTxt = c => (c > 0 ? '−' : '') + Math.round(c * 100) + lc().pct;
 const CLOTH = [['#D7263D','#fff'],['#F2F2EE','#111'],['#1F5FBF','#fff'],['#F6D02F','#111'],['#1E8A4C','#fff'],['#141414','#F6D02F'],['#F28C28','#111'],['#F4A6C1','#111'],['#2BB3B1','#111'],['#6B3FA0','#fff'],['#A3A8AE','#6E0B1C'],['#B5D334','#111'],['#7A4A2A','#fff'],['#7B1E3A','#F6D02F'],['#C8B88A','#111'],['#8EC5F0','#7A0F22'],['#22337A','#fff'],['#1F4D2B','#F6D02F'],['#3B5BDB','#fff'],['#D4A017','#111']];
@@ -1454,8 +1454,12 @@ function initials(name) {
   const pm = s.match(/^(plus|over|moins|under)\b\D*(\d+(?:[.,]\d+)?)/i); if (pm) return ((/^(plus|over)$/i.test(pm[1]) ? '+' : '−') + pm[2]).slice(0, 4).replace(/[.,]$/, '');
   const w = s.split(/[\s'’\-]+/).filter(Boolean), k = w.filter(x => !STOP.has(x.toLowerCase()));
   const ws = k.length ? k : w;
-  if (ws.length === 1) { const x = ws[0]; return (/^[+\-]?\d/.test(x) ? x : x.slice(0, 3)).slice(0, 4).toUpperCase(); }
-  return ws.map(x => /^[+\-]?\d/.test(x) ? x : x[0]).join('').slice(0, 4).toUpperCase();
+  // 3 caractères (choix d'Arnaud, 1.31) : 1 mot → 3 premières lettres ; 2 mots → initiale + 2 lettres du 2e (« Real Madrid » → RMA, « Paris SG » → PSG) ;
+  // 3 mots ou plus → 3 initiales. Le score (« 2-1 ») et « +2,5 » restent tels quels.
+  const num = x => /^[+\-]?\d/.test(x);
+  if (ws.length === 1) { const x = ws[0]; return (num(x) ? x.slice(0, 4) : x.slice(0, 3)).toUpperCase(); }
+  if (ws.length === 2 && !num(ws[0]) && !num(ws[1])) return (ws[0][0] + ws[1].slice(0, 2)).toUpperCase();
+  return ws.map(x => num(x) ? x : x[0]).join('').slice(0, 3).toUpperCase();
 }
 const sBadgeCls = name => { const n = initials(name).length; return n === 1 ? ' l1' : n >= 4 ? ' l4' : ''; };
 function rowHTML(r, i) {

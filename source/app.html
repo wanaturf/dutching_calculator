@@ -529,12 +529,98 @@ body.navhide .toast,body.navhide .copybox{bottom:calc(var(--th,190px) - var(--nh
   <div class="sh-row"><p id="shOdds">Odds format</p><div class="seg" role="group" aria-labelledby="shOdds"><button type="button" data-set="oddsFmt" data-val="tenth" data-t="ex1" data-a="tenthTip">3.5</button><button type="button" data-set="oddsFmt" data-val="hundredth" data-t="ex2" data-a="hundredthTip">3.45</button><button type="button" data-set="oddsFmt" data-val="frac" data-t="ex3" data-a="fracTip">5/2</button><button type="button" data-set="oddsFmt" data-val="us" data-t="ex4" data-a="usTip">+150</button></div></div>
   </div>
   <div class="sh-row"><p id="shTheme" data-t="theme">Appearance</p><div class="seg" role="group" aria-labelledby="shTheme"><button type="button" data-set="theme" data-val="light"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span data-t="light">Light</span></button><button type="button" data-set="theme" data-val="dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span data-t="dark">Dark</span></button></div></div>
+  <button type="button" class="sh-how" id="howBtn"><span class="q" aria-hidden="true">?</span><span><b data-t="how">How does it work?</b><small data-t="howSub">See the dutching guide again</small></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
   <div class="sh-about"><p data-t="credit"></p><p id="ver2"></p></div>
 </section>
 <section class="sheet regsheet" id="regSheet" role="dialog" aria-modal="true" aria-labelledby="regTitle" hidden>
   <div class="sh-top"><h2 id="regTitle" data-t="region">Region</h2><button type="button" class="x" id="regClose"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="reglist" id="regList" role="list"></div>
 </section>
+<!-- Présentation du dutching (1.11) : 4 écrans au premier lancement, relançable dans les Réglages (« Comment ça marche ? »).
+     Plein écran sur téléphone et tablette, fenêtre centrée sur PC. Exemple chiffré : 100 sur les cotes 4, 5 et 20 (Turf) ou 5, 5 et 10 (Sport),
+     dans la monnaie et le format de cote du volet affiché. Affichage seul : aucun calcul de l'appli n'est utilisé ni modifié. -->
+<style>
+#tour{position:fixed;inset:0;z-index:150;background:var(--bg);color:var(--ink);display:flex;justify-content:center}
+#tour[hidden]{display:none}
+html.touring,html.touring body{overflow:hidden}
+.tr-card{position:relative;width:100%;max-width:520px;height:100%;display:flex;flex-direction:column;padding:calc(10px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));outline:none}
+.tr-top{display:flex;align-items:center;justify-content:space-between;height:44px;flex:none}
+.tr-dots{display:flex;gap:6px}
+.tr-dots i{width:8px;height:8px;border-radius:4px;background:var(--line);transition:width .25s,background .25s}
+.tr-dots i.on{width:22px;background:var(--gold)}
+.tr-skip{height:40px;padding:0 4px;border:0;background:none;color:var(--muted);font-size:15px;font-weight:500}
+.tr-skip[hidden]{display:block!important;visibility:hidden}
+.tr-body{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;padding:8px 8px 4px;margin:0 -6px;animation:trIn .3s ease-out both}
+@keyframes trIn{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+.tr-body.back{animation-name:trBack}
+@keyframes trBack{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}
+.tr-body h2{margin:6px 0 14px;font-size:26px;line-height:1.15;font-weight:600}
+.tr-emb{display:block;width:84px;height:84px;margin:clamp(4px,3vh,22px) auto clamp(10px,3vh,22px);color:var(--logo)}
+.tr-lead{margin:18px 0 0;font-size:17px;line-height:1.45}
+.tr-lead b{color:var(--gink);font-weight:600}
+.tr-kick{margin:12px 0 0;font-size:15px;color:var(--muted)}
+.tr-chips{display:flex;gap:10px;margin-top:4px}
+.tr-chip{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px 10px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.tr-chip b{font:700 22px/1 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums}
+.tr-ck{position:absolute;top:-8px;right:-6px;width:22px;height:22px;border-radius:11px;background:var(--gold);color:#08112C;display:flex;align-items:center;justify-content:center}
+.tr-pill{display:inline-flex;align-items:center;justify-content:center;width:46px;height:26px;border-radius:13px;font:700 19px/1 'Barlow Condensed',sans-serif;box-shadow:inset 0 0 0 1px var(--ring)}
+.tr-score{display:inline-flex;align-items:center;justify-content:center;min-width:46px;height:26px;padding:0 8px;border-radius:13px;font:700 17px/1 'Barlow Condensed',sans-serif;background:var(--field);border:1px solid var(--line);color:var(--ink)}
+.tr-hint{margin:-6px 0 14px;font-size:15px;color:var(--muted)}
+.tr-list{display:grid;gap:10px}
+.tr-row{position:relative;display:grid;grid-template-columns:58px .8fr 1fr 1.3fr;align-items:center;gap:6px;padding:10px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line);color:var(--ink);text-align:left;transition:border-color .2s,background .2s}
+.tr-row[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold);background:var(--sel)}
+.tr-row span{display:flex;flex-direction:column;min-width:0}
+.tr-row small{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tr-row b{font:700 21px/1.1 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tr-row .g{color:var(--gink)}
+.tr-row .e{align-items:flex-end;text-align:right}
+.tr-cup{position:absolute;top:-12px;left:-8px;width:26px;height:26px;border-radius:13px;background:var(--gold);color:#08112C;display:none;align-items:center;justify-content:center}
+.tr-row .tr-cup{display:none}
+.tr-row[aria-pressed=true] .tr-cup{display:flex}
+.tr-calc{margin:12px 0 0;text-align:center;font:600 19px/1.2 'Barlow Condensed',sans-serif;color:var(--gink)}
+.tr-res{margin-top:auto;display:grid;grid-template-columns:1fr auto;align-items:baseline;row-gap:2px;padding:12px 16px;border-radius:16px;background:var(--card);border:1px solid var(--line);font-size:15px;color:var(--muted)}
+.tr-res>small{grid-column:1/-1;font-size:14px}
+.tr-res b{font:700 28px/1.1 'Barlow Condensed',sans-serif;color:var(--ink)}
+.tr-res .pos b{color:var(--pos)}
+.tr-out{display:flex;align-items:center;gap:14px;margin-bottom:12px;padding:14px 16px;border-radius:16px}
+.tr-out p{margin:0;font-size:16px}
+.tr-out b{font:700 30px/1.1 'Barlow Condensed',sans-serif}
+.tr-out.ok{background:color-mix(in srgb,var(--pos) 13%,transparent)}.tr-out.ok b,.tr-out.ok .tr-ic{color:var(--pos)}
+.tr-out.ko{background:var(--negbg)}.tr-out.ko b,.tr-out.ko .tr-ic{color:var(--neg)}
+.tr-ic{flex:none;width:40px;height:40px;border-radius:20px;border:2px solid currentColor;display:flex;align-items:center;justify-content:center}
+.tr-bar{height:10px;margin-top:18px;border-radius:5px;background:var(--line);overflow:hidden}
+.tr-bar i{display:block;height:100%;border-radius:5px;background:var(--gold)}
+.tr-cov{margin:8px 0 0;font-size:15px;color:var(--muted)}
+.tr-st{display:flex;gap:14px;margin-bottom:16px}
+.tr-n{flex:none;width:32px;height:32px;border-radius:16px;background:var(--gold);color:#08112C;display:flex;align-items:center;justify-content:center;font:700 18px/1 'Barlow Condensed',sans-serif}
+.tr-st p{margin:3px 0 0;font-size:17px;font-weight:600}
+.tr-st small{display:block;font-size:14px;color:var(--muted)}
+.tr-mini{display:flex;align-items:center;gap:6px;margin-top:8px}
+.tr-mb{width:38px;height:38px;border-radius:19px;background:var(--field);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:20px}
+.tr-mo{min-width:62px;height:38px;padding:0 10px;border-radius:19px;background:var(--field);display:flex;align-items:center;justify-content:center;font:700 21px/1 'Barlow Condensed',sans-serif}
+.tr-tot{display:flex;align-items:center;gap:10px;height:38px;padding:0 14px;border-radius:19px;background:var(--field);font-size:13px;color:var(--muted)}
+.tr-tot b,.tr-cp{font:700 21px/1 'Barlow Condensed',sans-serif;color:var(--ink)}
+.tr-cp{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 14px;border-radius:19px;background:var(--sel);color:var(--gink)}
+.tr-foot{flex:none;display:grid;gap:10px;padding-top:12px}
+.tr-foot button{height:50px;border-radius:25px;font-size:17px;font-weight:600}
+.tr-go{border:0;background:var(--gold);color:#08112C}
+.tr-alt{border:1.5px solid var(--line);background:none;color:var(--ink)}
+@media (min-width:1024px){
+#tour{background:rgba(4,8,20,.6);align-items:center}
+.tr-card{width:420px;height:min(720px,calc(100dvh - 48px));padding:14px 24px 22px;border-radius:24px;background:var(--bg);border:1px solid var(--line);box-shadow:0 24px 60px rgba(0,0,0,.45)}
+}
+.sh-how{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border-radius:18px;border:1px solid var(--line);background:none;color:var(--ink);text-align:left}
+.sh-how .q{flex:none;width:36px;height:36px;border-radius:18px;border:1.5px solid var(--gold);color:var(--gink);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px}
+.sh-how span{flex:1;display:flex;flex-direction:column}
+.sh-how b{font-size:16px;font-weight:600}
+.sh-how small{font-size:13px;color:var(--muted)}
+.sh-how svg{flex:none;color:var(--muted)}
+</style>
+<div id="tour" hidden><section class="tr-card" id="tourCard" role="dialog" aria-modal="true" aria-labelledby="tourTitle" tabindex="-1">
+  <div class="tr-top"><div class="tr-dots" id="tourDots" aria-hidden="true"><i></i><i></i><i></i><i></i></div><button type="button" class="tr-skip" id="tourSkip"></button></div>
+  <div class="tr-body" id="tourBody"></div>
+  <div class="tr-foot" id="tourFoot"></div>
+</section></div>
 <div class="toast" id="toast" role="status" hidden><span id="toastMsg"></span><button type="button" id="toastUndo" hidden></button></div>
 <div class="copybox" id="copyBox" hidden><p class="hint" id="copyHint"></p><textarea id="copyText" readonly></textarea><button type="button" class="btn-o" id="copyClose" data-t="close">Close</button></div>
 
@@ -603,6 +689,7 @@ const fmtDate = (d, lang) => !d ? '' : lang === 'fr' ? d.split('-').reverse().jo
 const joinWith = (list, word) => list.length < 2 ? list.join('') : list.slice(0, -1).join(', ') + word + list[list.length - 1];
 const TX = {
   en: {
+    how: 'How does it work?', howSub: 'See the dutching guide again',
     settings: 'Settings', language: 'Language', currency: 'Currency', region: 'Region', regionAuto: 'Detected from your phone.', regionHint: 'It sets the language, currency and odds format.', langName: { en: 'English', fr: 'Français' }, oddsFmtVol: s => s ? 'Odds format (sports)' : 'Odds format (horse racing)', curEUR: 'Euro', curGBP: 'Pound sterling', curUSD: 'Dollar', curKR: 'Krone (kr)', curCHF: 'Swiss franc', curHKD: 'Hong Kong dollar', theme: 'Appearance', light: 'Light', dark: 'Dark', euro: 'Euro', pound: 'Pound',
     subtitle: 'Dutching calculator', fixed: 'Fixed stake', target: 'Target profit', totalStake: 'Total stake', targetLbl: 'Target profit (gross)', amtPhS: 'Total stake', amtPhT: 'Gross profit',
     commission: 'Commission', commOn: 'Apply commission', selections: 'Selections', cover: p => `Covers ${p} of the market`, noOdds: 'Enter the odds of each horse', noOddsSp: 'Enter the odds of each outcome',
@@ -626,6 +713,7 @@ const TX = {
     copyHead: 'WanaTurf dutching', copyLine: (n, o, s) => sp() ? `${n} @ ${o}: ${s}` : `No. ${n} @ ${o}: ${s}`, copyTotal: 'Total', pct: x => x + '%'
   },
   fr: {
+    how: 'Comment ça marche ?', howSub: 'Revoir la présentation du dutching',
     settings: 'Réglages', language: 'Langue', currency: 'Monnaie', region: 'Région', regionAuto: 'Détectée d’après ton téléphone.', regionHint: 'Elle règle la langue, la monnaie et les cotes.', langName: { en: 'English', fr: 'Français' }, oddsFmtVol: s => s ? 'Format des cotes (Paris sportifs)' : 'Format des cotes (Paris hippiques)', curEUR: 'Euro', curGBP: 'Livre sterling', curUSD: 'Dollar', curKR: 'Couronne (kr)', curCHF: 'Franc suisse', curHKD: 'Dollar de Hong Kong', theme: 'Apparence', light: 'Clair', dark: 'Sombre', euro: 'Euro', pound: 'Livre',
     subtitle: 'Calculatrice de dutching', fixed: 'Mise fixe', target: 'Gain visé', totalStake: 'Mise totale', targetLbl: 'Gain visé (brut)', amtPhS: 'Mise totale', amtPhT: 'Gain brut',
     commission: 'Commission', commOn: 'Appliquer la commission', selections: 'Sélections', cover: p => `${p} des chances couvertes`, noOdds: 'Saisis la cote de chaque cheval', noOddsSp: 'Saisis la cote de chaque issue',
@@ -735,6 +823,8 @@ function load() {
     return Object.assign({ v: 3, vol, reg, regAuto: !!s.regAuto && REGIONS.some(x => x.code === s.reg), lang: s.lang === 'en' ? 'en' : 'fr', cur: CURS[s.cur] ? s.cur : 'EUR', theme: s.theme === 'light' ? 'light' : 'dark', vols }, volState(vols[vol], vol));
   } catch (e) { return null; }
 }
+/* premier lancement : rien d'enregistré et présentation jamais vue */
+const TOUR_NEW = (() => { try { return !localStorage.getItem(KEY) && !localStorage.getItem('wanaturf.tour'); } catch (e) { return false; } })();
 let S = load() || defaults();
 const sp = () => S.vol === 'sport';
 const save = () => {
@@ -1623,6 +1713,138 @@ window.addEventListener('pageshow', fitBlankRows);
 
 renderAll();
 fitBlankRows();
+/* ---------- présentation du dutching (1.11) ----------
+   Ouverte d'elle-même au tout premier lancement (aucun réglage enregistré), une seule fois ; relançable par « Comment ça marche ? ».
+   Exemple : 100 répartis sur 3 sélections, chacune rapporte 200. Affichage seul (montants écrits ici, pas de calcul). */
+const TOUR_TX = {
+  en: { skip: 'Skip', next: 'Next', go: 'Let’s go!', tryEx: 'Try the example', dlg: 'How dutching works',
+    t1: s => s ? 'Can’t pick just one result?' : 'Can’t pick just one horse?',
+    p1: s => `<b>Dutching</b> means backing <b>several at once</b>, splitting your stake so you win <b>the same amount</b> ${s ? 'whatever the result' : 'whichever one wins'}.`,
+    k1: 'WanaTurf does the maths for you.',
+    t2: m => `An example with ${m}`, h2: s => s ? 'Tap a score to make it happen' : 'Tap a horse to make it win',
+    odds: 'Odds', stake: 'Stake', ifWin: s => s ? 'If it’s the score' : 'If it wins', calcAt: (st, o, r) => `${st} at ${o} returns ${r}`,
+    r2: s => s ? 'Whatever the score' : 'Whichever horse wins', back: 'back', gain: 'profit',
+    t3: 'One of them has to win', ok3: (s, l) => s ? `The match ends ${l}` : `No. ${l} wins`, ko3: s => s ? 'Another score' : 'Another horse wins',
+    p3: s => `The more ${s ? 'scores' : 'horses'} you back, the better your chances, but the smaller your profit.`,
+    cov: c => `Here, ${c} of the chances are covered. The app shows it above your selections.`,
+    t4: 'Your turn', s1: s => s ? 'Enter the odds of each score' : 'Enter each horse’s odds', s2: 'Choose your total stake', s2b: 'or the profit you want',
+    s3: 'Place the stakes shown', s3b: 'Tap a stake to copy it', tot: 'Total stake', or: ' or ',
+    loaded: 'Example loaded' },
+  fr: { skip: 'Passer', next: 'Suivant', go: 'C’est parti !', tryEx: 'Essayer avec l’exemple', dlg: 'Le dutching, comment ça marche',
+    t1: s => s ? 'Tu hésites entre plusieurs résultats ?' : 'Tu hésites entre plusieurs chevaux ?',
+    p1: s => `Le <b>dutching</b>, c’est les jouer <b>tous ensemble</b>, en répartissant ta mise pour gagner <b>la même somme</b>, quel que soit ${s ? 'le résultat' : 'celui qui gagne'}.`,
+    k1: 'WanaTurf fait le calcul à ta place.',
+    t2: m => `Un exemple avec ${m}`, h2: s => s ? 'Touche un score pour le faire gagner' : 'Touche un cheval pour le faire gagner',
+    odds: 'Cote', stake: 'Mise', ifWin: s => s ? 'Si c’est le score' : 'S’il gagne', calcAt: (st, o, r) => `${st} à ${o} rapportent ${r}`,
+    r2: s => s ? 'Quel que soit le score' : 'Quel que soit le gagnant', back: 'de retour', gain: 'de gain',
+    t3: 'Il faut que l’un d’eux gagne', ok3: (s, l) => s ? `Le match finit ${l}` : `${l} gagne`, ko3: s => s ? 'Un autre score' : 'Un autre cheval gagne',
+    p3: s => `Plus tu joues de ${s ? 'scores' : 'chevaux'}, plus tu as de chances de gagner, mais plus ton gain est petit.`,
+    cov: c => `Ici, ${c} des chances sont couvertes. L’appli te l’indique au-dessus de tes sélections.`,
+    t4: 'À toi de jouer', s1: s => s ? 'Saisis la cote de chaque score' : 'Saisis la cote de chaque cheval', s2: 'Choisis ta mise totale', s2b: 'ou le gain que tu vises',
+    s3: 'Joue les mises affichées', s3b: 'Touche une mise pour la copier', tot: 'Mise totale', or: ' ou ',
+    loaded: 'Exemple chargé' }
+};
+const TOUR_KEY = 'wanaturf.tour';
+const TOUR_PICKS = { turf: [['3', 4, 50], ['7', 5, 40], ['11', 20, 10]], sport: [['1-0', 5, 40], ['2-1', 5, 40], ['2-0', 10, 20]] };
+const TI_CHECK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>';
+const TI_X = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+const TI_CUP = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v4M8 20h8"/></svg>';
+const TI_COPY = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>';
+let tourStep = 0, tourPick = 1, tourBack = false, tourFrom = null;
+const tourOn = () => !$('tour').hidden;
+const tMoney = (x, signed) => money(x, signed).replace(/[.,]00(?!\d)/, '');
+const tOdds = v => oddsText(v, S.oddsFmt);
+const tSel = a => {
+  if (sp()) return `<span class="tr-score">${esc(a)}</span>`;
+  const [bg, fg] = clothOf(a);
+  return `<span class="tr-pill" style="background:${bg};color:${fg}">${esc(a)}</span>`;
+};
+function renderTour() {
+  const L = TOUR_TX[S.lang], s = sp(), P = TOUR_PICKS[S.vol], n = tourStep;
+  const body = $('tourBody');
+  let h = '';
+  if (n === 0) {
+    h = `<svg class="tr-emb" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="currentColor"><g stroke-width="14"><path d="M50 14A36 36 0 0 1 84.6 40.1"/><path d="M85.8 46A36 36 0 0 1 33 81.7" opacity=".75"/><path d="M28 79A36 36 0 0 1 44 14.5" opacity=".5"/></g><g stroke-width="4.5" stroke-linecap="round"><circle cx="43" cy="43" r="4.5"/><circle cx="57" cy="57" r="4.5"/><path d="M58 40L42 60"/></g></g></svg>`
+      + `<h2 id="tourTitle">${L.t1(s)}</h2><div class="tr-chips">${P.map(([a, o]) => `<div class="tr-chip">${tSel(a)}<b>${tOdds(o)}</b><span class="tr-ck">${TI_CHECK}</span></div>`).join('')}</div>`
+      + `<p class="tr-lead">${L.p1(s)}</p><p class="tr-kick">${L.k1}</p>`;
+  } else if (n === 1) {
+    const [, o, st] = P[tourPick];
+    const calc = DECIMAL_FMT(S.oddsFmt) ? `${tMoney(st)} × ${tOdds(o)} = ${tMoney(200)}` : L.calcAt(tMoney(st), tOdds(o), tMoney(200));
+    h = `<h2 id="tourTitle">${L.t2(tMoney(100))}</h2><p class="tr-hint">${L.h2(s)}</p><div class="tr-list">`
+      + P.map(([a, o, st], i) => `<button type="button" class="tr-row" data-pick="${i}" aria-pressed="${i === tourPick}"><span class="tr-cup">${TI_CUP}</span>${tSel(a)}<span><small>${L.odds}</small><b>${tOdds(o)}</b></span><span><small>${L.stake}</small><b class="g">${tMoney(st)}</b></span><span class="e"><small>${L.ifWin(s)}</small><b>${tMoney(200)}</b></span></button>`).join('')
+      + `</div><p class="tr-calc" aria-live="polite">${calc}</p><div class="tr-res"><small>${L.r2(s)}</small><div><b>${tMoney(200)}</b> ${L.back}</div><div class="pos"><b>${tMoney(100, true)}</b> ${L.gain}</div></div>`;
+  } else if (n === 2) {
+    const names = P.map(p => p[0]), list = s ? joinWith(names, L.or) : joinWith(names.map(x => (S.lang === 'fr' ? 'le n°' : '') + x), S.lang === 'fr' ? ' ou ' : ' or ');
+    const who = s ? list : S.lang === 'fr' ? list.charAt(0).toUpperCase() + list.slice(1) : list;
+    h = `<h2 id="tourTitle">${L.t3}</h2>`
+      + `<div class="tr-out ok"><span class="tr-ic">${TI_CHECK}</span><div><p>${esc(L.ok3(s, who))}</p><b>${tMoney(100, true)}</b></div></div>`
+      + `<div class="tr-out ko"><span class="tr-ic">${TI_X}</span><div><p>${L.ko3(s)}</p><b>${tMoney(-100)}</b></div></div>`
+      + `<p class="tr-lead">${L.p3(s)}</p><div class="tr-bar"><i style="width:50%"></i></div><p class="tr-cov">${L.cov(t().pct(dec('50')))}</p>`;
+  } else {
+    h = `<h2 id="tourTitle">${L.t4}</h2>`
+      + `<div class="tr-st"><span class="tr-n">1</span><div><p>${L.s1(s)}</p><div class="tr-mini" aria-hidden="true"><span class="tr-mb">−</span><span class="tr-mo">${tOdds(5)}</span><span class="tr-mb">+</span></div></div></div>`
+      + `<div class="tr-st"><span class="tr-n">2</span><div><p>${L.s2}</p><small>${L.s2b}</small><div class="tr-mini" aria-hidden="true"><span class="tr-tot">${L.tot}<b>${tMoney(100)}</b></span></div></div></div>`
+      + `<div class="tr-st"><span class="tr-n">3</span><div><p>${L.s3}</p><small>${L.s3b}</small><div class="tr-mini" aria-hidden="true"><span class="tr-cp">${TI_COPY}${tMoney(40)}</span></div></div></div>`;
+  }
+  body.innerHTML = h;
+  body.classList.toggle('back', tourBack);
+  body.style.animation = 'none'; void body.offsetWidth; body.style.animation = '';
+  body.scrollTop = 0;
+  $('tourDots').querySelectorAll('i').forEach((d, i) => d.classList.toggle('on', i === n));
+  $('tourSkip').textContent = L.skip; $('tourSkip').hidden = n === 3;
+  $('tourFoot').innerHTML = n < 3 ? `<button type="button" class="tr-go" data-tour="next">${L.next}</button>`
+    : `<button type="button" class="tr-alt" data-tour="try">${L.tryEx}</button><button type="button" class="tr-go" data-tour="done">${L.go}</button>`;
+  $('tourCard').setAttribute('aria-label', L.dlg);
+}
+function tourGo(n) { if (n < 0 || n > 3 || n === tourStep) return; tourBack = n < tourStep; tourStep = n; renderTour(); $('tourCard').focus({ preventScroll: true }); }
+function openTour(from) {
+  closeMenus(); closeWin();
+  if (!$('sheet').hidden) closeSheet();
+  tourFrom = from || null; tourStep = 0; tourPick = 1; tourBack = false;
+  $('tour').hidden = false; document.documentElement.classList.add('touring');
+  renderTour();
+  $('tourCard').focus({ preventScroll: true });
+}
+function closeTour() {
+  if (!tourOn()) return;
+  $('tour').hidden = true; document.documentElement.classList.remove('touring');
+  try { localStorage.setItem(TOUR_KEY, '1'); } catch (e) {}
+  if (tourFrom) tourFrom.focus({ preventScroll: true });
+}
+/* « Essayer avec l'exemple » : remplit la liste du volet affiché (100 en mise fixe, sans commission), avec « Annuler » pendant 3 s */
+function tourTry() {
+  const before = JSON.stringify({ rows: S.rows, mode: S.mode, total: S.total, commOn: S.commOn }), vol = S.vol;
+  S.rows = TOUR_PICKS[S.vol].map(([a, o]) => Object.assign(newRow(), sp() ? { name: a } : { num: a }, { odds: tOdds(o) }));
+  S.mode = 'stake'; S.total = '100'; S.commOn = false;
+  closeTour(); window.scrollTo(0, 0);
+  applyStatic(); renderRows(); update();
+  toast(TOUR_TX[S.lang].loaded, () => { if (S.vol !== vol) return; const b = JSON.parse(before); S.rows = b.rows.map(r => Object.assign(r, { id: ++uid })); S.mode = b.mode; S.total = b.total; S.commOn = b.commOn; applyStatic(); renderRows(); update(); });
+}
+$('tour').addEventListener('click', e => {
+  const r = e.target.closest('[data-pick]');
+  if (r) { tourPick = +r.dataset.pick; tourBack = false; const y = $('tourBody').scrollTop; renderTour(); $('tourBody').style.animation = 'none'; $('tourBody').scrollTop = y; const f = $('tourBody').querySelector(`[data-pick="${tourPick}"]`); if (f) f.focus({ preventScroll: true }); return; }
+  const b = e.target.closest('[data-tour]');
+  if (b) { const a = b.dataset.tour; if (a === 'next') tourGo(tourStep + 1); else if (a === 'try') tourTry(); else closeTour(); return; }
+  if (e.target === $('tour')) closeTour();  // PC : clic à côté de la fenêtre
+});
+$('tourSkip').addEventListener('click', closeTour);
+$('howBtn').addEventListener('click', () => openTour(window.matchMedia('(min-width:1024px)').matches ? $('prefBtn') : $('gear')));
+document.addEventListener('keydown', e => {
+  if (!tourOn()) return;
+  if (e.key === 'Escape') { e.stopImmediatePropagation(); closeTour(); }
+  else if (e.key === 'ArrowRight') tourGo(tourStep + 1);
+  else if (e.key === 'ArrowLeft') tourGo(tourStep - 1);
+  else if (e.key === 'Tab') { const f = [...$('tourCard').querySelectorAll('button')].filter(x => !x.hidden && x.offsetParent); if (!f.length) return; const i = f.indexOf(document.activeElement); if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); } }
+}, true);
+/* glisser du doigt : vers la gauche = écran suivant, vers la droite = précédent */
+let tourX = null;
+$('tour').addEventListener('touchstart', e => { const p = e.touches[0]; tourX = e.touches.length === 1 ? { x: p.clientX, y: p.clientY } : null; }, { passive: true });
+$('tour').addEventListener('touchend', e => {
+  if (!tourX) return; const p = e.changedTouches[0], dx = p.clientX - tourX.x, dy = p.clientY - tourX.y; tourX = null;
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) tourGo(tourStep + (dx < 0 ? 1 : -1));
+}, { passive: true });
+if (TOUR_NEW) openTour();
+
 }
 </script>
 </body>

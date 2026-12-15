@@ -411,6 +411,14 @@ body.typing .t-stats,body.typing .t-note{display:none}
 .tabbar button[aria-pressed=true] .ic{color:#08112C;background:var(--gold)}
 :root[data-mode=light] .tabbar{box-shadow:0 -6px 20px rgba(8,17,44,.06)}
 body.typing .tabbar{display:none}
+/* Téléphone : la barre se cache quand on fait défiler vers le bas et le ticket descend tout en bas ; elle revient dès qu'on remonte un peu.
+   La bande de sécurité du bas (iPhone) reste couverte par la barre. */
+@media (max-width:1023px){
+.tabbar,.ticket{transition:transform .25s ease}
+body.navhide .tabbar{transform:translate(-50%,calc(100% - env(safe-area-inset-bottom)))}
+body.navhide .ticket{transform:translate(-50%,calc(var(--nh,0px) - env(safe-area-inset-bottom)))}
+body.navhide .toast,body.navhide .copybox{bottom:calc(var(--th,190px) - var(--nh,0px) + env(safe-area-inset-bottom) + 14px)}
+}
 @media (min-width:1024px){
 .tabbar{position:static;z-index:auto;transform:none;width:auto;margin:0 auto 0 20px;padding:0;gap:6px;background:none;border:0;box-shadow:none!important}
 .tabbar button{flex:none;flex-direction:row;gap:8px;height:44px;padding:0 18px;border-radius:22px;font-size:15px;transition:background .2s,color .2s}
@@ -1205,6 +1213,19 @@ narrow.addEventListener('change', () => { placeCoupon(); applyStatic(); });
 const slipObs = new ResizeObserver(setTh);
 slipObs.observe($('ticket')); slipObs.observe($('tabbar'));
 narrow.addEventListener('change', setTh);
+/* Barre des volets cachée au défilement : téléphone seulement (écran de moins de 600 px de petit côté), jamais sur tablette ni PC.
+   Vers le bas (plus de 12 px d'affilée, hors du haut de la page) : cachée ; vers le haut (8 px) ou en haut de page : de retour. */
+const navAuto = () => narrow.matches && Math.min(screen.width, screen.height) < 600;
+let navY = window.scrollY, navRun = 0;
+const navShow = on => document.body.classList.toggle('navhide', !on);
+window.addEventListener('scroll', () => {
+  const y = window.scrollY, d = y - navY; navY = y;
+  if (!navAuto() || y <= 40 || document.documentElement.scrollHeight <= innerHeight + 2) { navRun = 0; navShow(true); return; }
+  if (!d) return;
+  navRun = (navRun > 0) === (d > 0) ? navRun + d : d;
+  if (navRun > 12) navShow(false); else if (navRun < -8) navShow(true);
+}, { passive: true });
+narrow.addEventListener('change', () => { if (!navAuto()) navShow(true); });
 
 /* install on phone (Netlify build only) */
 const PWA = /*@@PWA@@*/false;

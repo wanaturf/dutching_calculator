@@ -51,8 +51,8 @@ with sync_playwright() as p:
     check('A6 rechargement : rouvre sur Sport avec sa liste', st['vol'] == 'sport' and [r['n'] for r in st['rows']] == ['PSG', 'Draw', 'OM'] and st['amount'] == '20' and st['comm'] == 'false', st)
     check('A7 texte Sport « outcome »', 'market' in st['cover'] or 'Covers' in st['cover'], st['cover'])
     # décote sur une issue → phrase « if the result is »
-    pg.locator('.rows .sel').nth(0).locator('.kb').click(); pg.click('#rowMenu [data-act=cut]'); pg.wait_for_timeout(150)
-    pg.locator('.rows .sel').nth(0).locator('.cst .ob[data-d="1"]').click(); pg.wait_for_timeout(150); st = state(pg)
+    pg.locator('.rows .sel').nth(0).locator('.dchip').click(); pg.wait_for_timeout(150)
+    pg.click('#csGrid button[data-v="1"]'); pg.wait_for_timeout(150); st = state(pg)
     check('A8 phrase du ticket en Sport', 'if the result is' in st['note'], st['note'])
     # D. « Vider » puis changement de volet : l'annulation disparaît
     pg.click('#clearAll'); pg.wait_for_timeout(100)

@@ -245,13 +245,17 @@ html.turn body{overflow:hidden}
    Ligne 1 : le nom de l'issue (Sport) ou la pastille du numéro aux couleurs du tapis de selle (Turf), et « Mise ⧉ ».
    Ligne 2 : la cote (− et +) et la mise en gros, sur la même ligne ; pastille numérotée de la ligne à gauche en Sport.
    Ligne 3 : la pastille « Remboursé » collée au gain brut.
-   La ligne Décote n'apparaît que si elle est demandée (menu ⋮) ou réglée. Sur PC, le tableau garde ses colonnes. */
+   Décote (1.8.14) : pastille « Décote » à côté de « Remboursé », qui ouvre le panneau du bas #cutSheet ; plus de ligne Décote sur la carte.
+   Sur PC, le tableau garde ses colonnes. */
 .cut.rchip{flex:none;height:26px;padding:0 10px;border-radius:13px;font-size:12.5px}
+.dchip{flex:none;height:26px;padding:0 10px;border-radius:13px;border:1px solid var(--line);background:none;color:var(--muted);font-size:12.5px;font-weight:500;white-space:nowrap}
+.dchip.on{border-color:var(--gold);background:var(--sel);color:var(--ink);font-weight:600}
+.dchip:disabled{opacity:.35}
 .c-chip{grid-area:chip}
 @media (max-width:1023px){
 .rows .sel{grid-template-rows:26px 44px 26px;grid-template-areas:"top top stake menu" "no odds stake menu" ". chip gross menu";row-gap:4px;padding:8px 12px}
 .rows .c-cut,.rows .c-loss,.rows .c-err{grid-area:auto;grid-column:1/-1}
-.rows .sel:not(.cut-on) .c-cut{display:none}
+.rows .sel .c-cut{display:none}
 .c-cut .cut.wide{display:none}
 .rows .c-oh{display:none}
 .rows .c-odds{align-self:center}
@@ -262,7 +266,7 @@ html.turn body{overflow:hidden}
 .rows .c-stake .lb{align-self:end;line-height:1.2}
 .rows .c-stake .cp,.rows .c-stake .man{align-self:center}
 .rows .c-gross,.rows .c-chip,.rows .c-menu{align-self:center}
-.rows .c-chip{justify-self:end}
+.rows .c-chip{grid-column:1/3;justify-self:end;display:flex;gap:6px}
 /* Turf : le tapis de selle devient une pastille de couleur avec le numéro, au-dessus de la cote */
 .rows .cloth{grid-area:top;justify-self:start;width:64px;height:26px;border-radius:13px}
 .rows .cloth::after{inset:3px;border-radius:10px}
@@ -282,7 +286,7 @@ html.turn body{overflow:hidden}
 :root[data-vol=turf] .c-stake .v.long{font-size:max(13px,min(21px,calc((100cqi - 18px) / (var(--n,8) * .44))))}
 }
 .cpi{display:none}
-@media (min-width:1024px){.c-oh,.c-chip,#rowMenu [data-act=cut]{display:none}.odds::placeholder{color:transparent}}
+@media (min-width:1024px){.c-oh,.c-chip{display:none}.odds::placeholder{color:transparent}}
 .odds::placeholder{color:var(--muted);font:500 16px/1 'Barlow',sans-serif;opacity:.85}
 @media (min-width:1280px){:root[data-vol=sport] .rows .sel{grid-template-areas:"no name name name . . . menu" "no odds chance cut stake ret gross menu";row-gap:6px}}
 @media (min-width:1024px) and (max-width:1279px){:root[data-vol=sport] .rows .sel{grid-template-areas:"no name name . . menu" "no odds cut stake gross menu";row-gap:6px}}
@@ -435,7 +439,7 @@ body.navhide .toast,body.navhide .copybox{bottom:calc(var(--th,190px) - var(--nh
 </style>
 </div>
 
-<div class="menu" id="rowMenu" role="menu" hidden><button type="button" role="menuitem" data-act="cut"></button><button type="button" role="menuitem" data-act="manual"></button><button type="button" role="menuitem" data-act="clear"></button><button type="button" role="menuitem" data-act="remove" class="danger"></button></div>
+<div class="menu" id="rowMenu" role="menu" hidden><button type="button" role="menuitem" data-act="manual"></button><button type="button" role="menuitem" data-act="clear"></button><button type="button" role="menuitem" data-act="remove" class="danger"></button></div>
 <style>
 .scrim{position:fixed;z-index:65;inset:0;background:rgba(4,8,20,.55)}
 .sheet{position:fixed;z-index:70;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,640px);padding:16px 16px calc(22px + env(safe-area-inset-bottom));background:var(--card);border:1px solid var(--line);border-bottom:0;border-radius:24px 24px 0 0;box-shadow:0 -16px 40px rgba(0,0,0,.35);display:grid;gap:16px}
@@ -470,6 +474,25 @@ body.navhide .toast,body.navhide .copybox{bottom:calc(var(--th,190px) - var(--nh
 .wd-v.pos{color:var(--tpos)}.wd-v.neg{color:var(--tneg)}
 .wd-ok{height:48px;border:0;border-radius:24px;background:var(--grad);color:#1A1405;font-weight:700;font-size:16px}
 </style>
+<style>
+/* Panneau du bas « Décote » (téléphone et tablette, 1.8.14) : ouvert par la pastille « Décote » de la carte */
+#cutSheet{z-index:72;gap:14px}
+.cs-grab{width:40px;height:5px;border-radius:3px;background:var(--line);justify-self:center;margin:-6px 0}
+.cs-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.cs-grid button{height:46px;min-width:0;border-radius:23px;border:1px solid var(--line);background:none;color:var(--ink);font:600 17px/1 'Barlow Condensed',sans-serif;white-space:nowrap;padding:0}
+.cs-grid button.none{font:500 14px/1 'Barlow',sans-serif;color:var(--muted)}
+.cs-grid button[aria-pressed=true]{border-color:var(--gold);background:var(--sel);color:var(--ink);font-weight:700}
+.cs-eff{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;background:var(--field);border:1px solid var(--line);font-size:14px;color:var(--muted)}
+.cs-eff small{display:block;font-size:12.5px;margin-top:3px}
+.cs-eff b{flex:none;font:700 20px/1 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums;color:var(--muted)}
+.cs-eff b.pos{color:var(--pos)}.cs-eff b.neg{color:var(--neg)}
+</style>
+<section class="sheet" id="cutSheet" role="dialog" aria-modal="true" aria-labelledby="csTitle" hidden>
+  <div class="cs-grab" aria-hidden="true"></div>
+  <div class="sh-top"><h2 id="csTitle"></h2><button type="button" class="x" id="csClose"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="cs-grid" id="csGrid"></div>
+  <div class="cs-eff" id="csEff"><span><span id="csIf"></span><small id="csWo"></small></span><b id="csV"></b></div>
+</section>
 <section class="wdlg" id="winDlg" role="dialog" aria-modal="true" aria-labelledby="wdTitle" hidden>
   <div class="wd-ic" id="wdIc"></div>
   <h2 id="wdTitle"></h2>
@@ -538,6 +561,7 @@ body.navhide .toast,body.navhide .copybox{bottom:calc(var(--th,190px) - var(--nh
 {
 const KEY = 'wanaturf.v1';
 const APPVER = /*@@VERSION@@*/{ v: 'dev', d: '' };
+const dchipTxt = (c, on) => on ? t().cut + ' ' + cutTxt(c) : t().cut;
 const cutTxt = c => (c > 0 ? '−' : '') + Math.round(c * 100) + (S.lang === 'fr' ? '\u00a0%' : '%');
 const CLOTH = [['#D7263D','#fff'],['#F2F2EE','#111'],['#1F5FBF','#fff'],['#F6D02F','#111'],['#1E8A4C','#fff'],['#141414','#F6D02F'],['#F28C28','#111'],['#F4A6C1','#111'],['#2BB3B1','#111'],['#6B3FA0','#fff'],['#A3A8AE','#6E0B1C'],['#B5D334','#111'],['#7A4A2A','#fff'],['#7B1E3A','#F6D02F'],['#C8B88A','#111'],['#8EC5F0','#7A0F22'],['#22337A','#fff'],['#1F4D2B','#F6D02F'],['#3B5BDB','#fff'],['#D4A017','#111']];
 const ICON_INFO = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.01"/></svg>';
@@ -555,7 +579,7 @@ const TX = {
     add: 'Add', copyStake: n => sp() ? `Copy the stake: ${n}` : `Copy the stake for No. ${n}`, stakeCopied: (n, v) => sp() ? `Stake copied (${n}): ${v}` : `Stake for No. ${n} copied: ${v}`,
     version: (v, d) => d ? `Version ${v} (${new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })})` : `Version ${v}`,
     updTitle: 'Update available', updText: (v, d) => `Version ${v} (${fmtDate(d, 'en')}) is ready. Refresh the page to use it.`, updGo: 'Refresh', updated: (v, d) => `App updated to version ${v} (${fmtDate(d, 'en')})`,
-    oddsFormat: 'Odds format', tenthsEx: 'Tenths (3.5)', hundredthsEx: 'Hundredths (3.45)', ex1: '3.5', ex2: '3.45', tenthTip: 'Odds in tenths (3.5)', hundredthTip: 'Odds in hundredths (3.45)', oddsUp: 'Raise the odds', oddsDown: 'Lower the odds', cutUp: 'Increase the profit cut', cutDown: 'Reduce the profit cut', cutShow: 'Add a profit cut', cutHide: 'Remove the profit cut',
+    oddsFormat: 'Odds format', tenthsEx: 'Tenths (3.5)', hundredthsEx: 'Hundredths (3.45)', ex1: '3.5', ex2: '3.45', tenthTip: 'Odds in tenths (3.5)', hundredthTip: 'Odds in hundredths (3.45)', oddsUp: 'Raise the odds', oddsDown: 'Lower the odds', cutUp: 'Increase the profit cut', cutDown: 'Reduce the profit cut', cutNone: 'None', cutFor: n => sp() ? `Profit cut: ${n}` : `Profit cut for No. ${n}`, cutIf: n => sp() ? `If the result is ${n}` : `If No. ${n} wins`, cutWithout: v => `without a cut: ${v}`,
     clearBtn: 'Clear', volTurf: 'Horse racing', volSport: 'Sports', volNav: 'Bet type', namePh: 'e.g. PSG', outcome: 'Outcome', clearLbl: 'Clear all selections', cleared: 'Selections cleared', undo: 'Undo',
     instTitle: 'Install WanaTurf', instAndroid: 'Add it to your home screen. It also works offline.', instIOS: 'Tap Share', instIOS2: '(or “···” then Share), then “Add to Home Screen”.', instGo: 'Install', instClose: 'Not now', no: 'No.', odds: 'Odds', chance: 'Chance', cut: 'Cut', cutHead: 'Profit cut',
     winTitle: 'Your profit depends on the winner', lossTitle: 'Watch out: you could lose', winCol: 'If this wins', winColSp: 'Result', winNet: 'Net profit', gotIt: 'Got it', infoBtn: 'Profit for each winner',
@@ -578,7 +602,7 @@ const TX = {
     add: 'Ajouter', copyStake: n => sp() ? `Copier la mise : ${n}` : `Copier la mise du n°${n}`, stakeCopied: (n, v) => sp() ? `Mise copiée (${n}) : ${v}` : `Mise du n°${n} copiée : ${v}`,
     version: (v, d) => d ? `Version ${v} du ${d.split('-').reverse().join('/')}` : `Version ${v}`,
     updTitle: 'Mise à jour disponible', updText: (v, d) => `La version ${v} du ${fmtDate(d, 'fr')} est prête. Actualise la page pour l’utiliser.`, updGo: 'Actualiser', updated: (v, d) => `Application mise à jour : version ${v} du ${fmtDate(d, 'fr')}`,
-    oddsFormat: 'Format des cotes', tenthsEx: 'Dixièmes (3,5)', hundredthsEx: 'Centièmes (3,45)', ex1: '3,5', ex2: '3,45', tenthTip: 'Cotes au dixième (3,5)', hundredthTip: 'Cotes au centième (3,45)', oddsUp: 'Monter la cote', oddsDown: 'Baisser la cote', cutUp: 'Augmenter la décote', cutDown: 'Diminuer la décote', cutShow: 'Ajouter une décote', cutHide: 'Retirer la décote',
+    oddsFormat: 'Format des cotes', tenthsEx: 'Dixièmes (3,5)', hundredthsEx: 'Centièmes (3,45)', ex1: '3,5', ex2: '3,45', tenthTip: 'Cotes au dixième (3,5)', hundredthTip: 'Cotes au centième (3,45)', oddsUp: 'Monter la cote', oddsDown: 'Baisser la cote', cutUp: 'Augmenter la décote', cutDown: 'Diminuer la décote', cutNone: 'Aucune', cutFor: n => sp() ? `Décote : ${n}` : `Décote du n°${n}`, cutIf: n => sp() ? `Si le résultat est ${n}` : `Si le n°${n} gagne`, cutWithout: v => `sans décote : ${v}`,
     clearBtn: 'Vider', volTurf: 'Paris hippiques', volSport: 'Paris sportifs', volNav: 'Type de pari', namePh: 'Ex. : PSG', outcome: 'Issue', clearLbl: 'Vider toutes les sélections', cleared: 'Sélections vidées', undo: 'Annuler',
     instTitle: 'Installer WanaTurf', instAndroid: 'Ajoute-la à ton écran d’accueil. Elle marche aussi hors connexion.', instIOS: 'Touche Partager', instIOS2: '(ou « ··· » puis Partager), puis « Sur l’écran d’accueil ».', instGo: 'Installer', instClose: 'Plus tard', no: 'N°', odds: 'Cote', chance: 'Chance', cut: 'Décote', cutHead: 'Décote',
     winTitle: 'Ton gain dépend du gagnant', lossTitle: 'Attention : perte possible', winCol: 'S’il gagne', winColSp: 'Résultat', winNet: 'Gain net', gotIt: 'Compris', infoBtn: 'Gain selon le gagnant',
@@ -708,7 +732,8 @@ function rowHTML(r, i) {
   const stake = r.manual
     ? `<input class="man" value="${esc(r.manualStake)}" inputmode="decimal" autocomplete="off" aria-label="${esc(L.stake + ' ' + who)}">`
     : `<button type="button" class="cp" aria-label="${esc(L.copyStake(n))}"><span class="cpi">${ICON_CP}</span><span class="v" data-o="stake">–</span></button>`;
-  const chip = `<button type="button" class="cut rchip" data-cut="refund" aria-pressed="${r.refund}"${r.manual ? ' disabled' : ''}>${L.refund}</button>`;
+  const dOn = cv > 0 && !r.refund && !noEff.has(r.id);
+  const chip = `<button type="button" class="cut rchip" data-cut="refund" aria-pressed="${r.refund}"${r.manual ? ' disabled' : ''}>${L.refund}</button><button type="button" class="dchip${dOn ? ' on' : ''}" aria-haspopup="dialog" aria-label="${esc(L.cutHead + ' ' + who)}"${noEff.has(r.id) || r.manual || r.refund ? ' disabled' : ''}>${dchipTxt(cv, dOn)}</button>`;
   return `<article class="sel${r.showCut || cv > 0 ? ' cut-on' : ''}" data-id="${r.id}">
 ${S.vol === 'sport' ? `<span class="c-no badge" aria-hidden="true">${i + 1}</span><div class="c-nrow"><label class="c-name"><input class="nm" value="${esc(r.name)}" placeholder="${esc(L.namePh)}" maxlength="30" autocomplete="off" enterkeyhint="next" aria-label="${esc(L.outcome + ' ' + (i + 1))}"></label></div>` : `<label class="cloth c-no" style="background:${bg};color:${fg}" title="${esc(L.runner)}"><input class="n" value="${esc(r.num)}" placeholder="${i + 1}" inputmode="numeric" maxlength="2" autocomplete="off" enterkeyhint="${i === S.rows.length - 1 ? 'done' : 'next'}" aria-label="${esc(L.runner)}"></label>`}
 <div class="c-odds"><div class="c-oh"><label class="lb" for="o${r.id}">${L.odds}</label></div><div class="ost"><button type="button" class="ob" data-k="odds" data-d="-1" aria-label="${esc(L.oddsDown)}"${dMinus ? ' disabled' : ''}>−</button><input id="o${r.id}" class="odds" value="${esc(r.odds)}" placeholder="${esc(L.odds)}" inputmode="decimal" enterkeyhint="${i === S.rows.length - 1 ? 'done' : 'next'}" autocomplete="off" aria-label="${esc(L.odds + ' ' + who)}"><button type="button" class="ob" data-k="odds" data-d="1" aria-label="${esc(L.oddsUp)}"${dPlus ? ' disabled' : ''}>+</button></div></div>
@@ -834,9 +859,6 @@ function openRowMenu(btn, id) {
   closeMenus();
   const L = t(), r = S.rows.find(x => x.id === id), m = $('rowMenu');
   menuRow = id;
-  const ne = noEff.has(r.id), ct = m.querySelector('[data-act=cut]'), cutOn = (r.showCut || +r.cut > 0) && !ne;
-  ct.textContent = cutOn ? L.cutHide : L.cutShow;
-  ct.disabled = !narrow.matches || ne || (!cutOn && (r.manual || r.refund));
   m.querySelector('[data-act=manual]').textContent = r.manual ? L.manualOff : L.manualOn;
   m.querySelector('[data-act=clear]').textContent = L.clear;
   const rm = m.querySelector('[data-act=remove]');
@@ -894,6 +916,8 @@ rowsEl.addEventListener('click', e => {
   const id = +art.dataset.id, r = S.rows.find(x => x.id === id);
   const ob = e.target.closest('.ob');
   if (ob) { if (e.detail === 0 && !ob.disabled) stepRow(ob); return; }
+  const dc = e.target.closest('.dchip');
+  if (dc) { if (!dc.disabled) openCut(id); return; }
   const rf = e.target.closest('.cut');
   if (rf && !rf.disabled) {
     r.refund = !r.refund;
@@ -917,6 +941,8 @@ function paintCut(art, r) {
   art.classList.toggle('cut-on', (r.showCut || v > 0) && !ne);
   art.querySelectorAll('.ob[data-k=cut]').forEach(b => { b.disabled = ne || r.manual || r.refund || (+b.dataset.d < 0 ? v <= 0 : v >= 0.9); });
   art.querySelectorAll('.cut').forEach(rf => { rf.setAttribute('aria-pressed', String(r.refund)); rf.disabled = r.manual; });
+  const dc = art.querySelector('.dchip');
+  if (dc) { const on = v > 0 && !r.refund && !ne; dc.textContent = dchipTxt(v, on); dc.classList.toggle('on', on); dc.disabled = ne || r.manual || r.refund; }
 }
 /* odds in tenths (PMU) or hundredths (foreign bookmakers), handled in cents */
 const oddsStepC = () => S.oddsFmt === 'hundredth' ? 1 : 10;
@@ -981,10 +1007,7 @@ $('rowMenu').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || b.disabled || menuRow === null) return;
   const id = menuRow, i = S.rows.findIndex(r => r.id === id), r = S.rows[i];
   closeMenus();
-  if (b.dataset.act === 'cut') {
-    if (r.showCut || +r.cut > 0) { r.cut = ''; r.showCut = false; } else r.showCut = true;
-    renderRows();
-  } else if (b.dataset.act === 'manual') {
+  if (b.dataset.act === 'manual') {
     if (r.manual) { r.manual = false; renderRows(); }
     else {
       const o = last && last.ok && last.rows[i].active ? last.rows[i].stake : null;
@@ -1150,6 +1173,50 @@ document.addEventListener('click', e => {
   S[k] = v;
   if (k === 'lang') renderAll(); else if (k === 'cur') { applyStatic(); update(); } else if (k === 'oddsFmt') { applyStatic(); renderRows(); update(); } else { applyStatic(); save(); }
 });
+/* panneau « Décote » (pastille de la carte) */
+let cutRow = null;
+function fillCut() {
+  const L = t(), i = S.rows.findIndex(x => x.id === cutRow), r = S.rows[i];
+  if (!r) { closeCut(); return; }
+  const n = label(r, i);
+  $('csTitle').textContent = L.cutFor(n);
+  $('csClose').setAttribute('aria-label', L.close);
+  const cur = Math.round((+r.cut || 0) * 10);
+  $('csGrid').innerHTML = Array.from({ length: 10 }, (_, k) => `<button type="button" data-v="${k}" class="${k ? '' : 'none'}" aria-pressed="${k === cur}">${k ? cutTxt(k / 10) : L.cutNone}</button>`).join('');
+  /* gain brut de ce cheval s'il gagne, avec et sans décote (le moteur n'est pas modifié, on le rappelle seulement) */
+  const gross = c => {
+    const res = WTEngine.compute({ mode: S.mode, total: S.total, target: S.target, commissionOn: S.commOn, commissionRate: S.rate,
+      rows: S.rows.map(x => ({ odds: x.odds, cut: x === r ? c : x.cut, refund: x.refund, manual: x.manual, manualStake: x.manualStake })) });
+    return res.ok && res.rows[i].active ? money(res.rows[i].gross, true) : '–';
+  };
+  const now = gross(r.cut), wo = gross('');
+  $('csIf').textContent = L.cutIf(n);
+  $('csWo').textContent = L.cutWithout(wo);
+  $('csWo').hidden = !cur;
+  $('csV').textContent = now;
+  $('csV').className = now.startsWith('−') ? 'neg' : now.startsWith('+') ? 'pos' : '';
+}
+function openCut(id) { closeMenus(); cutRow = id; fillCut(); $('scrim').hidden = false; $('cutSheet').hidden = false; const f = $('csGrid').querySelector('[aria-pressed=true]'); if (f) f.focus({ preventScroll: true }); }
+function closeCut() {
+  if ($('cutSheet').hidden) return;
+  $('cutSheet').hidden = true; $('scrim').hidden = true;
+  const b = document.querySelector(`.sel[data-id="${cutRow}"] .dchip`); cutRow = null;
+  if (b && !b.disabled) b.focus({ preventScroll: true });
+}
+$('csGrid').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const r = S.rows.find(x => x.id === cutRow); if (!r) return closeCut();
+  const k = +b.dataset.v;
+  r.cut = k ? (k / 10).toFixed(1) : ''; r.showCut = false;
+  const art = document.querySelector(`.sel[data-id="${r.id}"]`);
+  if (art) paintCut(art, r);
+  update();
+  closeCut();
+});
+$('csClose').addEventListener('click', closeCut);
+$('scrim').addEventListener('click', closeCut);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeCut(); });
+
 /* settings sheet (phones) */
 function openSheet() { closeMenus(); $('scrim').hidden = false; $('sheet').hidden = false; const f = $('sheet').querySelector('[aria-pressed=true]'); if (f) f.focus({ preventScroll: true }); }
 function closeSheet() { if ($('sheet').hidden) return; $('sheet').hidden = true; $('scrim').hidden = true; $('gear').focus({ preventScroll: true }); }

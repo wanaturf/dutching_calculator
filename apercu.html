@@ -167,7 +167,7 @@ html.turn body{overflow:hidden}
 .sw[aria-pressed=true] i{left:17px;background:var(--bg)}
 </style>
 <section class="set" aria-labelledby="amountLabel">
-  <div class="seg" role="group" id="modeSeg"><button type="button" data-mode="stake" data-t="fixed">Fixed stake</button><button type="button" data-mode="target" data-t="target">Target profit</button></div>
+  <div class="seg" role="group" id="modeSeg"><button type="button" data-mode="stake" data-t="fixed">Fixed stake</button><button type="button" data-mode="target"><span class="lw" data-t="target">Target profit</span><span class="ls" data-t="tTgt">Target profit</span></button></div>
   <div class="fields">
     <div class="fld grow">
       <label for="amount" id="amountLabel">Total stake</label>
@@ -411,7 +411,8 @@ body.typing .t-stats,body.typing .t-note,body.typing .t-rnd{display:none}
 /* Phrase « … si le n°3 ou le n°5 gagne » : icône ⓘ (ou ⚠ rouge si perte) à côté de « Gain net », qui ouvre la fenêtre #winDlg (gain selon le gagnant). */
 .t-info .t-lab{display:flex;align-items:center;justify-content:center;gap:3px}
 .t-info .t-lab span{min-width:0;overflow:hidden;text-overflow:ellipsis}
-.t-info .t-lab .lw{display:none}@media (min-width:1024px){.t-info .t-lab .lw{display:inline}.t-info .t-lab .ls{display:none}}
+/* libellé long (PC) ou court (ticket du téléphone), 1.31 */
+@media (max-width:1023px){.lw{display:none!important}}@media (min-width:1024px){.ls{display:none!important}}
 .t-ib:not([hidden]){display:inline-grid;place-items:center;flex:none;width:18px;height:18px;margin:-8px -4px;padding:8px 4px;box-sizing:content-box;border:0;background:none;color:var(--tpos)}
 .t-ib.neg{color:var(--tneg)}
 .t-ib svg{width:17px;height:17px;stroke-width:2.4}
@@ -995,7 +996,7 @@ const TX = {
     minShort: v => `min ${v}`, underOne: (n, v) => sp() ? `Stake on ${n} below your minimum of ${v}` : `Stake on No. ${n} below your minimum of ${v}`, underMany: (k, v) => `${k} stakes below your minimum of ${v}`,
     zeroOne: n => sp() ? `Stake on ${n} rounded to 0` : `Stake on No. ${n} rounded to 0`, zeroMany: k => `${k} stakes rounded to 0`,
     goTo: v => `Switch to ${v}`, goTarget: v => `Aim for ${v}`, rndLine: v => `Stakes rounded to ${v}`, rndRange: (a, b) => ` · profit from ${a} to ${b}`, curEUR: 'Euro', curGBP: 'Pound sterling', curUSD: 'Dollar', curKR: 'Krone (kr)', curCHF: 'Swiss franc', curHKD: 'Hong Kong dollar', theme: 'Appearance', system: 'System', thSys: m => `Follows your phone · ${m ? 'dark' : 'light'} right now`, thFix: m => `Always ${m ? 'dark' : 'light'}, whatever your phone's setting`, light: 'Light', dark: 'Dark', euro: 'Euro', pound: 'Pound',
-    subtitle: 'Dutching calculator', fixed: 'Fixed stake', target: 'Target profit', totalStake: 'Total stake', targetLbl: 'Target profit (gross)', amtPhS: 'Total stake', amtPhT: 'Gross profit',
+    subtitle: 'Dutching calculator', fixed: 'Fixed stake', target: 'Target profit', tTgt: 'Target profit', totalStake: 'Total stake', targetLbl: 'Target profit (gross)', amtPhS: 'Total stake', amtPhT: 'Gross profit',
     commission: 'Commission', commOn: 'Apply commission', selections: 'Selections', cover: p => `Covers ${p} of the market`, noOdds: 'Enter the odds of each horse', noOddsSp: 'Enter the odds of each outcome',
     add: 'Add', copyStake: n => sp() ? `Copy the stake: ${n}` : `Copy the stake for No. ${n}`, stakeCopied: (n, v) => sp() ? `Stake copied (${n}): ${v}` : `Stake for No. ${n} copied: ${v}`,
     version: (v, d) => d ? `Version ${v} (${new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })})` : `Version ${v}`,
@@ -1028,7 +1029,7 @@ const TX = {
     minShort: v => `min ${v}`, underOne: (n, v) => sp() ? `Mise sur ${n} sous ton minimum de ${v}` : `Mise du n°${n} sous ton minimum de ${v}`, underMany: (k, v) => `${k} mises sous ton minimum de ${v}`,
     zeroOne: n => sp() ? `Mise sur ${n} arrondie à 0` : `Mise du n°${n} arrondie à 0`, zeroMany: k => `${k} mises arrondies à 0`,
     goTo: v => `Passer à ${v}`, goTarget: v => `Viser ${v}`, rndLine: v => `Mises arrondies à ${v}`, rndRange: (a, b) => ` · gain de ${a} à ${b}`, curEUR: 'Euro', curGBP: 'Livre sterling', curUSD: 'Dollar', curKR: 'Couronne (kr)', curCHF: 'Franc suisse', curHKD: 'Dollar de Hong Kong', theme: 'Apparence', system: 'Système', thSys: m => `Suit ton téléphone · ${m ? 'sombre' : 'clair'} en ce moment`, thFix: m => `Toujours ${m ? 'sombre' : 'clair'}, peu importe le réglage du téléphone`, light: 'Clair', dark: 'Sombre', euro: 'Euro', pound: 'Livre',
-    subtitle: 'Calculatrice de dutching', fixed: 'Mise fixe', target: 'Gain visé', totalStake: 'Mise totale', targetLbl: 'Gain visé (brut)', amtPhS: 'Mise totale', amtPhT: 'Gain brut',
+    subtitle: 'Calculatrice de dutching', fixed: 'Mise fixe', target: 'Gain visé', tTgt: 'Gain visé', totalStake: 'Mise totale', targetLbl: 'Gain visé (brut)', amtPhS: 'Mise totale', amtPhT: 'Gain brut',
     commission: 'Commission', commOn: 'Appliquer la commission', selections: 'Sélections', cover: p => `${p} des chances couvertes`, noOdds: 'Saisis la cote de chaque cheval', noOddsSp: 'Saisis la cote de chaque issue',
     add: 'Ajouter', copyStake: n => sp() ? `Copier la mise : ${n}` : `Copier la mise du n°${n}`, stakeCopied: (n, v) => sp() ? `Mise copiée (${n}) : ${v}` : `Mise du n°${n} copiée : ${v}`,
     version: (v, d) => d ? `Version ${v} du ${d.split('-').reverse().join('/')}` : `Version ${v}`,
@@ -1061,7 +1062,7 @@ const TX = {
     minShort: v => `min. ${v}`, underOne: (n, v) => sp() ? `Einsatz auf ${n} unter deinem Minimum von ${v}` : `Einsatz auf Nr. ${n} unter deinem Minimum von ${v}`, underMany: (k, v) => `${k} Einsätze unter deinem Minimum von ${v}`,
     zeroOne: n => sp() ? `Einsatz auf ${n} auf 0 gerundet` : `Einsatz auf Nr. ${n} auf 0 gerundet`, zeroMany: k => `${k} Einsätze auf 0 gerundet`,
     goTo: v => `Auf ${v} erhöhen`, goTarget: v => `${v} anpeilen`, rndLine: v => `Einsätze auf ${v} gerundet`, rndRange: (a, b) => ` · Gewinn von ${a} bis ${b}`, curEUR: 'Euro', curGBP: 'Pfund Sterling', curUSD: 'Dollar', curKR: 'Krone (kr)', curCHF: 'Schweizer Franken', curHKD: 'Hongkong-Dollar', theme: 'Darstellung', system: 'System', thSys: m => `Folgt deinem Handy · gerade ${m ? 'dunkel' : 'hell'}`, thFix: m => `Immer ${m ? 'dunkel' : 'hell'}, egal wie dein Handy eingestellt ist`, light: 'Hell', dark: 'Dunkel', euro: 'Euro', pound: 'Pfund',
-    subtitle: 'Dutching-Rechner', fixed: 'Fester Einsatz', target: 'Zielgewinn', totalStake: 'Gesamteinsatz', targetLbl: 'Zielgewinn (brutto)', amtPhS: 'Einsatz', amtPhT: 'Zielgewinn',
+    subtitle: 'Dutching-Rechner', fixed: 'Fester Einsatz', target: 'Zielgewinn', tTgt: 'Zielgewinn', totalStake: 'Gesamteinsatz', targetLbl: 'Zielgewinn (brutto)', amtPhS: 'Einsatz', amtPhT: 'Zielgewinn',
     commission: 'Provision', commOn: 'Provision abziehen', selections: 'Auswahl', cover: p => `${p} der Chancen abgedeckt`, noOdds: 'Gib die Quote jedes Pferdes ein', noOddsSp: 'Gib die Quote jedes Ausgangs ein',
     add: 'Hinzufügen', copyStake: n => sp() ? `Einsatz kopieren: ${n}` : `Einsatz für Nr. ${n} kopieren`, stakeCopied: (n, v) => sp() ? `Einsatz kopiert (${n}): ${v}` : `Einsatz für Nr. ${n} kopiert: ${v}`,
     version: (v, d) => d ? `Version ${v} vom ${fmtDate(d, 'de')}` : `Version ${v}`,
@@ -1094,7 +1095,7 @@ const TX = {
     minShort: v => `min ${v}`, underOne: (n, v) => sp() ? `Puntata su ${n} sotto il tuo minimo di ${v}` : `Puntata sul n. ${n} sotto il tuo minimo di ${v}`, underMany: (k, v) => `${k} puntate sotto il tuo minimo di ${v}`,
     zeroOne: n => sp() ? `Puntata su ${n} arrotondata a 0` : `Puntata sul n. ${n} arrotondata a 0`, zeroMany: k => `${k} puntate arrotondate a 0`,
     goTo: v => `Passa a ${v}`, goTarget: v => `Punta a ${v}`, rndLine: v => `Puntate arrotondate a ${v}`, rndRange: (a, b) => ` · guadagno da ${a} a ${b}`, curEUR: 'Euro', curGBP: 'Sterlina', curUSD: 'Dollaro', curKR: 'Corona (kr)', curCHF: 'Franco svizzero', curHKD: 'Dollaro di Hong Kong', theme: 'Aspetto', system: 'Sistema', thSys: m => `Segue il telefono · ora ${m ? 'scuro' : 'chiaro'}`, thFix: m => `Sempre ${m ? 'scuro' : 'chiaro'}, qualunque sia l’impostazione del telefono`, light: 'Chiaro', dark: 'Scuro', euro: 'Euro', pound: 'Sterlina',
-    subtitle: 'Calcolatore di dutching', fixed: 'Puntata fissa', target: 'Guadagno obiettivo', totalStake: 'Puntata totale', targetLbl: 'Guadagno obiettivo (lordo)', amtPhS: 'Puntata', amtPhT: 'Obiettivo',
+    subtitle: 'Calcolatore di dutching', fixed: 'Puntata fissa', target: 'Guadagno obiettivo', tTgt: 'Obiettivo', totalStake: 'Puntata totale', targetLbl: 'Guadagno obiettivo (lordo)', amtPhS: 'Puntata', amtPhT: 'Obiettivo',
     commission: 'Commissione', commOn: 'Applica la commissione', selections: 'Selezioni', cover: p => `${p} delle probabilità coperte`, noOdds: 'Inserisci la quota di ogni cavallo', noOddsSp: 'Inserisci la quota di ogni esito',
     add: 'Aggiungi', copyStake: n => sp() ? `Copia la puntata: ${n}` : `Copia la puntata del n. ${n}`, stakeCopied: (n, v) => sp() ? `Puntata copiata (${n}): ${v}` : `Puntata del n. ${n} copiata: ${v}`,
     version: (v, d) => d ? `Versione ${v} del ${fmtDate(d, 'it')}` : `Versione ${v}`,
@@ -1127,7 +1128,7 @@ const TX = {
     minShort: v => `mín. ${v}`, underOne: (n, v) => sp() ? `Apuesta a ${n} por debajo de tu mínimo de ${v}` : `Apuesta al n.º ${n} por debajo de tu mínimo de ${v}`, underMany: (k, v) => `${k} apuestas por debajo de tu mínimo de ${v}`,
     zeroOne: n => sp() ? `Apuesta a ${n} redondeada a 0` : `Apuesta al n.º ${n} redondeada a 0`, zeroMany: k => `${k} apuestas redondeadas a 0`,
     goTo: v => `Pasar a ${v}`, goTarget: v => `Buscar ${v}`, rndLine: v => `Apuestas redondeadas a ${v}`, rndRange: (a, b) => ` · ganancia de ${a} a ${b}`, curEUR: 'Euro', curGBP: 'Libra esterlina', curUSD: 'Dólar', curKR: 'Corona (kr)', curCHF: 'Franco suizo', curHKD: 'Dólar de Hong Kong', theme: 'Apariencia', system: 'Sistema', thSys: m => `Sigue a tu teléfono · ahora ${m ? 'oscuro' : 'claro'}`, thFix: m => `Siempre ${m ? 'oscuro' : 'claro'}, sin importar el ajuste del teléfono`, light: 'Claro', dark: 'Oscuro', euro: 'Euro', pound: 'Libra',
-    subtitle: 'Calculadora de dutching', fixed: 'Apuesta fija', target: 'Ganancia objetivo', totalStake: 'Apuesta total', targetLbl: 'Ganancia objetivo (bruta)', amtPhS: 'Apuesta', amtPhT: 'Objetivo',
+    subtitle: 'Calculadora de dutching', fixed: 'Apuesta fija', target: 'Ganancia objetivo', tTgt: 'Objetivo', totalStake: 'Apuesta total', targetLbl: 'Ganancia objetivo (bruta)', amtPhS: 'Apuesta', amtPhT: 'Objetivo',
     commission: 'Comisión', commOn: 'Aplicar la comisión', selections: 'Selecciones', cover: p => `${p} de las probabilidades cubiertas`, noOdds: 'Escribe la cuota de cada caballo', noOddsSp: 'Escribe la cuota de cada resultado',
     add: 'Añadir', copyStake: n => sp() ? `Copiar la apuesta: ${n}` : `Copiar la apuesta del n.º ${n}`, stakeCopied: (n, v) => sp() ? `Apuesta copiada (${n}): ${v}` : `Apuesta del n.º ${n} copiada: ${v}`,
     version: (v, d) => d ? `Versión ${v} del ${fmtDate(d, 'es')}` : `Versión ${v}`,
@@ -1160,7 +1161,7 @@ const TX = {
     minShort: v => `min ${v}`, underOne: (n, v) => sp() ? `Insatsen på ${n} är under din minsta insats på ${v}` : `Insatsen på nr ${n} är under din minsta insats på ${v}`, underMany: (k, v) => `${k} insatser under din minsta insats på ${v}`,
     zeroOne: n => sp() ? `Insatsen på ${n} avrundad till 0` : `Insatsen på nr ${n} avrundad till 0`, zeroMany: k => `${k} insatser avrundade till 0`,
     goTo: v => `Ändra till ${v}`, goTarget: v => `Sikta på ${v}`, rndLine: v => `Insatser avrundade till ${v}`, rndRange: (a, b) => ` · vinst från ${a} till ${b}`, curEUR: 'Euro', curGBP: 'Brittiskt pund', curUSD: 'Dollar', curKR: 'Krona (kr)', curCHF: 'Schweizisk franc', curHKD: 'Hongkongdollar', theme: 'Utseende', system: 'System', thSys: m => `Följer din telefon · ${m ? 'mörkt' : 'ljust'} just nu`, thFix: m => `Alltid ${m ? 'mörkt' : 'ljust'}, oavsett telefonens inställning`, light: 'Ljust', dark: 'Mörkt', euro: 'Euro', pound: 'Pund',
-    subtitle: 'Dutching-kalkylator', fixed: 'Fast insats', target: 'Målvinst', totalStake: 'Total insats', targetLbl: 'Målvinst (brutto)', amtPhS: 'Total insats', amtPhT: 'Bruttovinst',
+    subtitle: 'Dutching-kalkylator', fixed: 'Fast insats', target: 'Målvinst', tTgt: 'Målvinst', totalStake: 'Total insats', targetLbl: 'Målvinst (brutto)', amtPhS: 'Total insats', amtPhT: 'Bruttovinst',
     commission: 'Provision', commOn: 'Dra av provision', selections: 'Val', cover: p => `${p} av chanserna täckta`, noOdds: 'Skriv in oddset för varje häst', noOddsSp: 'Skriv in oddset för varje utfall',
     add: 'Lägg till', copyStake: n => sp() ? `Kopiera insatsen: ${n}` : `Kopiera insatsen på nr ${n}`, stakeCopied: (n, v) => sp() ? `Insats kopierad (${n}): ${v}` : `Insatsen på nr ${n} kopierad: ${v}`,
     version: (v, d) => d ? `Version ${v} från ${fmtDate(d, 'sv')}` : `Version ${v}`,
@@ -1193,7 +1194,7 @@ const TX = {
     minShort: v => `min ${v}`, underOne: (n, v) => sp() ? `Innsatsen på ${n} er under din minste innsats på ${v}` : `Innsatsen på nr. ${n} er under din minste innsats på ${v}`, underMany: (k, v) => `${k} innsatser under din minste innsats på ${v}`,
     zeroOne: n => sp() ? `Innsatsen på ${n} avrundet til 0` : `Innsatsen på nr. ${n} avrundet til 0`, zeroMany: k => `${k} innsatser avrundet til 0`,
     goTo: v => `Endre til ${v}`, goTarget: v => `Sikt mot ${v}`, rndLine: v => `Innsatser avrundet til ${v}`, rndRange: (a, b) => ` · gevinst fra ${a} til ${b}`, curEUR: 'Euro', curGBP: 'Britisk pund', curUSD: 'Dollar', curKR: 'Krone (kr)', curCHF: 'Sveitsisk franc', curHKD: 'Hongkongdollar', theme: 'Utseende', system: 'System', thSys: m => `Følger telefonen · ${m ? 'mørkt' : 'lyst'} akkurat nå`, thFix: m => `Alltid ${m ? 'mørkt' : 'lyst'}, uansett telefonens innstilling`, light: 'Lyst', dark: 'Mørkt', euro: 'Euro', pound: 'Pund',
-    subtitle: 'Dutching-kalkulator', fixed: 'Fast innsats', target: 'Målgevinst', totalStake: 'Total innsats', targetLbl: 'Målgevinst (brutto)', amtPhS: 'Total innsats', amtPhT: 'Målgevinst',
+    subtitle: 'Dutching-kalkulator', fixed: 'Fast innsats', target: 'Målgevinst', tTgt: 'Målgevinst', totalStake: 'Total innsats', targetLbl: 'Målgevinst (brutto)', amtPhS: 'Total innsats', amtPhT: 'Målgevinst',
     commission: 'Provisjon', commOn: 'Trekk fra provisjon', selections: 'Valg', cover: p => `${p} av sjansene dekket`, noOdds: 'Skriv inn oddsen for hver hest', noOddsSp: 'Skriv inn oddsen for hvert utfall',
     add: 'Legg til', copyStake: n => sp() ? `Kopier innsatsen: ${n}` : `Kopier innsatsen på nr. ${n}`, stakeCopied: (n, v) => sp() ? `Innsats kopiert (${n}): ${v}` : `Innsatsen på nr. ${n} kopiert: ${v}`,
     version: (v, d) => d ? `Versjon ${v} fra ${fmtDate(d, 'nb')}` : `Versjon ${v}`,
@@ -1226,7 +1227,7 @@ const TX = {
     minShort: v => `最低 ${v}`, underOne: (n, v) => sp() ? `${n} 的注碼低於你的最低注碼 ${v}` : `${n}號的注碼低於你的最低注碼 ${v}`, underMany: (k, v) => `${k} 注低於你的最低注碼 ${v}`,
     zeroOne: n => sp() ? `${n} 的注碼調整後為 0` : `${n}號的注碼調整後為 0`, zeroMany: k => `${k} 注調整後為 0`,
     goTo: v => `改為 ${v}`, goTarget: v => `目標 ${v}`, rndLine: v => `注碼以 ${v} 為單位`, rndRange: (a, b) => ` · 盈利 ${a} 至 ${b}`, curEUR: '歐元', curGBP: '英鎊', curUSD: '美元', curKR: '克朗（kr）', curCHF: '瑞士法郎', curHKD: '港元', theme: '外觀', system: '系統', thSys: m => `跟隨手機 · 現為${m ? '深色' : '淺色'}`, thFix: m => `一律${m ? '深色' : '淺色'}，不受手機設定影響`, light: '淺色', dark: '深色', euro: '歐元', pound: '英鎊',
-    subtitle: '分注投注計算機', fixed: '固定注碼', target: '目標盈利', totalStake: '總注碼', targetLbl: '目標盈利（未扣佣金）', amtPhS: '總注碼', amtPhT: '毛盈利',
+    subtitle: '分注投注計算機', fixed: '固定注碼', target: '目標盈利', tTgt: '目標盈利', totalStake: '總注碼', targetLbl: '目標盈利（未扣佣金）', amtPhS: '總注碼', amtPhT: '毛盈利',
     commission: '佣金', commOn: '計算佣金', selections: '選項', cover: p => `已覆蓋 ${p} 勝出機會`, noOdds: '輸入每匹馬的賠率', noOddsSp: '輸入每個賽果的賠率',
     add: '新增', copyStake: n => sp() ? `複製注碼：${n}` : `複製 ${n}號的注碼`, stakeCopied: (n, v) => sp() ? `已複製注碼（${n}）：${v}` : `已複製 ${n}號的注碼：${v}`,
     version: (v, d) => d ? `版本 ${v}（${fmtDate(d, 'zh')}）` : `版本 ${v}`,

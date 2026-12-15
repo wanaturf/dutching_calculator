@@ -2024,9 +2024,11 @@ function dragLayout() {
   let dy = d.cy + window.scrollY - d.y0;
   dy = Math.max(d.tops[0] - d.tops[d.from], Math.min(d.tops[n - 1] + d.hs[n - 1] - d.h - d.tops[d.from], dy));
   d.art.style.transform = `translateY(${dy}px)` + (narrow.matches ? ' scale(1.03)' : '');
-  const c = d.tops[d.from] + dy + d.h / 2;
-  let to = 0;
-  d.cards.forEach((el, k) => { if (k !== d.from && c > d.tops[k] + d.hs[k] / 2) to++; });
+  // on dépasse une carte dès que le bord de la carte tenue passe son milieu : le bas en descendant, le haut en montant
+  // (1.36 : avant, c'était le centre, et la dernière place ne s'obtenait qu'en lâchant sous la dernière carte)
+  const top = d.tops[d.from] + dy, bot = top + d.h;
+  let to = d.from;
+  d.cards.forEach((el, k) => { const mid = d.tops[k] + d.hs[k] / 2; if (k > d.from && bot > mid) to++; else if (k < d.from && top < mid) to--; });
   d.to = to;
   d.cards.forEach((el, k) => {
     if (k === d.from) return;

@@ -989,7 +989,7 @@ if (typeof module !== 'undefined') module.exports = WTEngine;
 <script>
 {
 const KEY = 'wanaturf.v1';
-const APPVER = { v: '1.34', d: '2026-12-15' };
+const APPVER = { v: '1.36', d: '2026-12-15' };
 const dchipTxt = (c, on) => on ? t().cut + ' ' + cutTxt(c) : t().cut;
 const cutTxt = c => (c > 0 ? '−' : '') + Math.round(c * 100) + lc().pct;
 const CLOTH = [['#D7263D','#fff'],['#F2F2EE','#111'],['#1F5FBF','#fff'],['#F6D02F','#111'],['#1E8A4C','#fff'],['#141414','#F6D02F'],['#F28C28','#111'],['#F4A6C1','#111'],['#2BB3B1','#111'],['#6B3FA0','#fff'],['#A3A8AE','#6E0B1C'],['#B5D334','#111'],['#7A4A2A','#fff'],['#7B1E3A','#F6D02F'],['#C8B88A','#111'],['#8EC5F0','#7A0F22'],['#22337A','#fff'],['#1F4D2B','#F6D02F'],['#3B5BDB','#fff'],['#D4A017','#111']];
@@ -2178,9 +2178,11 @@ function dragLayout() {
   let dy = d.cy + window.scrollY - d.y0;
   dy = Math.max(d.tops[0] - d.tops[d.from], Math.min(d.tops[n - 1] + d.hs[n - 1] - d.h - d.tops[d.from], dy));
   d.art.style.transform = `translateY(${dy}px)` + (narrow.matches ? ' scale(1.03)' : '');
-  const c = d.tops[d.from] + dy + d.h / 2;
-  let to = 0;
-  d.cards.forEach((el, k) => { if (k !== d.from && c > d.tops[k] + d.hs[k] / 2) to++; });
+  // on dépasse une carte dès que le bord de la carte tenue passe son milieu : le bas en descendant, le haut en montant
+  // (1.36 : avant, c'était le centre, et la dernière place ne s'obtenait qu'en lâchant sous la dernière carte)
+  const top = d.tops[d.from] + dy, bot = top + d.h;
+  let to = d.from;
+  d.cards.forEach((el, k) => { const mid = d.tops[k] + d.hs[k] / 2; if (k > d.from && bot > mid) to++; else if (k < d.from && top < mid) to--; });
   d.to = to;
   d.cards.forEach((el, k) => {
     if (k === d.from) return;

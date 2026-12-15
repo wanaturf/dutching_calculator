@@ -64,6 +64,13 @@ with sync_playwright() as p:
     long_drag(pg, cards[2][0], cards[2][1], cards[0][1] - 10)
     check('appui long + glisser : 3e → 1re', [r[0] for r in rows(pg)] == ['3', '1', '2', '4'], rows(pg))
     check('rien de soulevé après', pg.evaluate("!document.querySelector('.sel.lift,.drag-ph') && !document.body.classList.contains('dragging')"))
+    # 1.36 : lâcher à moitié sur la dernière carte suffit pour prendre la dernière place
+    cards = pg.evaluate("[...document.querySelectorAll('.rows .sel')].map(e=>{const r=e.getBoundingClientRect();return [r.x+r.width-90,r.y+r.height/2,r.height]})")
+    long_drag(pg, cards[0][0], cards[0][1], cards[3][1] - cards[3][2] * 0.3)
+    check('dernière place sans aller sous la dernière carte', [r[0] for r in rows(pg)] == ['1', '2', '4', '3'], rows(pg))
+    long_drag(pg, cards[3][0], cards[3][1], cards[0][1] + cards[0][2] * 0.3)
+    check('1re place sans aller au-dessus de la 1re carte', [r[0] for r in rows(pg)] == ['3', '1', '2', '4'], rows(pg))
+    cards = pg.evaluate("[...document.querySelectorAll('.rows .sel')].map(e=>{const r=e.getBoundingClientRect();return [r.x+r.width-90,r.y+r.height/2,r.height]})")
     # glissement rapide vertical (sans attendre) : pas de déplacement
     touch(pg, [(cards[1][0], cards[1][1])], 'touchStart'); pg.wait_for_timeout(60)
     for k in range(1, 8): touch(pg, [(cards[1][0], cards[1][1] - 15 * k)], 'touchMove'); pg.wait_for_timeout(16)

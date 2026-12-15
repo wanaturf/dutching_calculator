@@ -1770,7 +1770,14 @@ function update() {
   const plain = S.rows.filter(r => oddsVal(r.odds) > 0 && !r.refund && !r.manual);
   noEff = new Set(plain.length < (locked ? 1 : 2) ? plain.map(r => r.id) : []);
   rowsEl.querySelectorAll('.sel[data-id]').forEach(art => { const r = S.rows.find(x => x.id === +art.dataset.id); if (r) paintCut(art, r); });
-  const sm = res.summary;
+  /* mise au minimum (1.42, choix d'Arnaud) : le ticket montre en grand le gain des autres sélections (le cas commun),
+     pas celui du cheval monté au minimum ; la ligne grise et la fenêtre ⓘ donnent le gain plus fort. Affichage seul. */
+  let sm = res.summary;
+  if (res.ok && res.rows.some(o => o.floored) && !sm.uniform && !sm.lossRows.length) {
+    const wc = S.commOn && sm.worstGross > 0 ? sm.worstGross * res.rate : 0;
+    sm = Object.assign({}, sm, { net: sm.worstNet, worstNet: sm.net, worstGross: sm.gross, worstRows: sm.bestRows, bestRows: sm.worstRows,
+      commission: wc, netReturn: res.total + sm.worstGross - wc, finalOdds: (res.total + sm.worstGross) / res.total });
+  }
   /* mise minimale (1.10) : alerte seulement, aucun montant ne change. Une mise arrondie à 0 est signalée aussi. */
   const mn = minVal(), under = new Set();
   if (res.ok) res.rows.forEach((o, i) => { if (o.active && (o.stake < mn - 1e-9 || (res.rounded && o.stake < 0.005))) under.add(i); });

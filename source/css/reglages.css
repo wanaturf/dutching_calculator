@@ -1,0 +1,55 @@
+.scrim{position:fixed;z-index:65;inset:0;background:rgba(4,8,20,.55)}
+.sheet{position:fixed;z-index:70;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,640px);padding:16px 16px calc(22px + env(safe-area-inset-bottom));background:var(--card);border:1px solid var(--line);border-bottom:0;border-radius:24px 24px 0 0;box-shadow:0 -16px 40px rgba(0,0,0,.35);display:grid;gap:14px}
+.sh-top{display:flex;align-items:center;justify-content:space-between}
+.sh-top h2{margin:0;font-size:19px;font-weight:600}
+.sh-row{display:grid;gap:8px}
+.sh-row p{margin:0;font-size:13px;color:var(--muted)}
+.sheet .seg button{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.sheet{max-height:calc(100dvh - 24px);overflow-y:auto}
+.sh-about{padding-top:14px;border-top:1px solid var(--line);text-align:center;font-size:13px;color:var(--muted)}
+.sh-about p{margin:0}
+#ver2{margin-top:4px;font-size:12px}
+.sh-hint{margin:0;font-size:12.5px;line-height:1.37;color:var(--gink)}
+/* 1.13 : liste groupée des Réglages, rubriques repliables */
+.sh-list{display:grid;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.sh-li{display:flex;align-items:center;gap:10px;width:100%;min-height:58px;padding:8px 14px;margin:0;border:0;border-top:1px solid var(--line);border-radius:0;background:none;color:var(--ink);text-align:left;font:inherit}
+.sh-list>.sh-li:first-child{border-top:0}
+.li-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.li-t b{font-size:16px;font-weight:600}
+.li-t small{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.li-v{flex:none;font-size:15px;font-weight:600;color:var(--gink)}
+.sh-li>svg{color:var(--gold);flex:none}
+.acc-h .chev{transition:transform .2s}
+.acc-h[aria-expanded=true] .chev{transform:rotate(180deg)}
+.acc-h[aria-expanded=true] small{display:none}
+.acc-b{display:grid;gap:10px;padding:0 14px 14px}
+.acc-b .sh-row{gap:6px}
+.acc-b[hidden]{display:none}
+.acc-b .seg{height:42px}
+.sh-theme{flex-wrap:wrap;row-gap:4px;padding-top:10px;padding-bottom:10px}
+.sh-theme .li-t{flex:none}
+.sh-theme .seg{flex:1;min-width:0;max-width:276px;margin-left:auto;height:42px}
+.sh-theme .seg button{flex:1 1 auto;font-size:14px;gap:5px;padding:0 4px;min-width:0;display:inline-flex;align-items:center;justify-content:center}
+.th-hint{flex-basis:100%;font-size:12.5px;color:var(--muted);text-align:right}
+@media(max-width:389px){.sh-theme .seg button{font-size:13px;gap:3px;padding:0 2px}.sh-theme .seg svg{width:15px;height:15px}.sh-theme{gap:8px}}
+#shMin{margin:0;font-size:13px;color:var(--muted)}
+.minrow{display:flex;gap:12px;align-items:center}
+.minbox{flex:none;width:128px;height:46px;padding:0 14px}
+.minbox input{font-size:21px;min-width:0}
+.minrow .sh-hint{flex:1}
+.regbtn svg,.prefbtn svg{color:var(--gold);flex:none}
+.regsheet{z-index:80;gap:10px}
+.langbtn{display:flex;align-items:center;justify-content:space-between;gap:10px;height:46px;padding:0 16px 0 18px;border-radius:23px;background:var(--card);border:1px solid var(--line);color:var(--ink);font:inherit;font-size:15px;font-weight:600;text-align:left}
+.langbtn svg{color:var(--muted);flex:none}
+.reglist button[data-lang] span{max-width:55%}
+.reglist{display:grid;gap:6px}
+.reglist button{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:6px 14px;border-radius:14px;border:1px solid var(--line);background:none;color:var(--ink);text-align:left}
+.reglist button b{font-size:16px;font-weight:600}
+.reglist button span{font-size:13px;color:var(--muted);text-align:right}
+.reglist button[aria-pressed=true]{background:var(--grad);border-color:transparent;color:#1A1405}
+.reglist button[aria-pressed=true] span{color:#1A1405;opacity:.8}
+.prefbtn{height:40px;padding:0 14px;font-size:14px;font-weight:600;white-space:nowrap}
+@media (min-width:1024px){
+.sheet#sheet,.regsheet{top:50%;bottom:auto;transform:translate(-50%,-50%);width:420px;border:1px solid var(--line);border-radius:24px;padding:20px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+#sheet .sh-about{display:none}
+}

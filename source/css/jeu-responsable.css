@@ -1,0 +1,16 @@
+.rgsheet{gap:14px}
+.rg-age{display:flex;align-items:center;gap:14px}
+.rg-age p{margin:0;display:flex;flex-direction:column;gap:3px;font-size:14.5px;line-height:1.35;color:var(--ink)}
+.rg-age b{font-size:16px;font-weight:600}
+.b18.big{min-width:54px;height:54px;border-radius:27px;border-width:2.5px;font-size:20px;color:var(--ink)}
+.rg-help{display:grid;gap:4px;padding:14px;border-radius:18px;border:1px solid var(--line);background:var(--bg)}
+.rg-help p{margin:0}
+.rg-k{font-size:13px;color:var(--muted)}
+.rg-n{font-size:17px;font-weight:600}
+.rg-c{font-size:13px;color:var(--muted)}
+.rg-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.rg-btns a{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 16px;border-radius:22px;font-weight:600;font-size:15px;text-decoration:none}
+.rg-call{flex:1 1 auto;background:var(--grad);color:#1A1405}
+.rg-web{flex:1 1 auto;border:1px solid var(--line);color:var(--ink)}
+.rg-btns a[hidden]{display:none}
+.rg-calc{margin:0;font-size:13px;line-height:1.4;color:var(--muted)}

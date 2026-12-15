@@ -1,0 +1,23 @@
+/* Essai « dicter la liste » : bouton micro dans la barre des sélections, panneau du bas #voiceSheet (centré sur PC) */
+.btn-v{width:44px;height:44px;padding:0;border-radius:22px;border:1px solid var(--line);background:none;color:var(--gold);display:inline-grid;place-items:center;flex:none}
+.btn-v svg{width:20px;height:20px}
+#voiceSheet{z-index:72;gap:12px}
+.vc-st{display:flex;align-items:center;gap:10px;min-height:44px;font-size:14px;color:var(--muted)}
+.vc-mic{flex:none;width:44px;height:44px;border-radius:22px;border:1px solid var(--gold);background:none;color:var(--gold);display:grid;place-items:center}
+.vc-mic.on{background:var(--grad);color:#1A1405;border-color:transparent;animation:vcPulse 1.2s ease-in-out infinite}
+.vc-mic:disabled{opacity:.45;border-color:var(--line);color:var(--muted)}
+@keyframes vcPulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--gold) 45%,transparent)}50%{box-shadow:0 0 0 9px color-mix(in srgb,var(--gold) 0%,transparent)}}
+.vc-st.err{color:var(--neg)}
+#vcText{width:100%;min-height:64px;resize:vertical;border-radius:12px;border:1px solid var(--line);background:var(--field);color:var(--ink);padding:10px 12px;font:16px/1.4 'Barlow',sans-serif;box-sizing:border-box}
+.vc-ex{font-size:12.5px;color:var(--muted);margin:-4px 2px 0}
+.vc-list{display:flex;flex-wrap:wrap;gap:6px;min-height:0;margin:0;padding:0;list-style:none}
+.vc-list li{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px 0 4px;border-radius:16px;background:var(--field);border:1px solid var(--line);font:600 16px/1 'Barlow Condensed',sans-serif;color:var(--ink)}
+.vc-list li.amt{padding-left:10px;border-color:var(--gold)}
+.vc-list .no{min-width:24px;height:24px;padding:0 4px;box-sizing:border-box;border-radius:6px;display:grid;place-items:center;font-size:15px}
+.vc-list .nm{padding-left:6px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vc-miss{font-size:13px;color:var(--neg);margin:0}
+.vc-go{height:48px;border:0;border-radius:24px;background:var(--grad);color:#1A1405;font-weight:700;font-size:16px}
+.vc-go:disabled{opacity:.4}
+/* téléphones étroits : 4 boutons ronds dans la barre (Vider, Partager, micro, +) ; « Trier » garde son icône seule pour que « Sélections » tienne */
+@media (max-width:419px){.sels .acts{gap:5px}.sels .acts>button{width:40px!important;height:40px!important}.trow .sortpill{padding:0 7px}.trow .sortpill span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
+@media (min-width:1024px){#voiceSheet{top:50%;bottom:auto;transform:translate(-50%,-50%);width:460px;border:1px solid var(--line);border-radius:24px;padding:20px;box-shadow:0 24px 60px rgba(0,0,0,.45)}#voiceSheet .cs-grab{display:none}}

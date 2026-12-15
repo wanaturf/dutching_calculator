@@ -1,0 +1,12 @@
+.notices{grid-area:inst;display:grid;gap:10px}
+#upd{display:grid;grid-template-columns:40px minmax(0,1fr) 36px;grid-template-areas:"ico txt x" ". go go";column-gap:12px;row-gap:10px}
+#upd .ico{grid-area:ico}#upd>div:nth-child(2){grid-area:txt}#updGo{grid-area:go;justify-self:start}#updClose{grid-area:x}
+@media (min-width:1024px){#upd{display:flex}}
+.install{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;border-radius:18px;background:var(--card);border:1px solid var(--gold)}
+.install .ico{flex:none;width:40px;height:40px;border-radius:10px;background:#08112C;display:flex;align-items:center;justify-content:center}
+.install div{flex:1}
+.install strong{display:block;font-size:15px}
+.install span{display:block;font-size:13px;line-height:1.37;color:var(--muted)}
+.install svg.share{display:inline;vertical-align:-3px;margin:0 2px}
+.btn-s{height:40px;padding:0 16px;border-radius:20px;border:0;background:var(--grad);color:#1A1405;font-weight:600;font-size:14px;flex:none}
+.x{flex:none;width:36px;height:40px;border:0;background:none;color:var(--muted);display:flex;align-items:center;justify-content:center;padding:0}

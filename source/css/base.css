@@ -1,0 +1,53 @@
+:root{--bg:#08112C;--card:#0F1B3E;--field:#16264F;--line:#24345E;--ink:#EEF1F8;--muted:#9AA7C7;--gold:#D3B34C;--gink:#E3C66C;--pos:#5FD49B;--neg:#FF8A80;--negbg:rgba(255,138,128,.13);--sel:#2A3040;--ring:rgba(255,255,255,.16);--tbg:#0F1B3E;--tink:#EEF1F8;--tmuted:#9AA7C7;--tline:#24345E;--tpos:#5FD49B;--tneg:#FF8A80;--grad:linear-gradient(90deg,#D3B34C,#F2E3BB);--logo:#E2C46E;--word:#E2C46E;--warn:#F0A030;color-scheme:dark}
+:root[data-mode=light]{--bg:#F1F3F8;--card:#FFFFFF;--field:#F7F7F8;--line:#DDE2EC;--ink:#08112C;--muted:#55607E;--gold:#C9A640;--gink:#8A6A10;--pos:#157548;--neg:#C62828;--negbg:#FDECEC;--sel:#FAF3DE;--ring:rgba(8,17,44,.14);--tbg:#FFFFFF;--tink:#08112C;--tmuted:#55607E;--tline:#DDE2EC;--tpos:#157548;--tneg:#C62828;--logo:#B08A2A;--word:#08112C;--warn:#B86A00;color-scheme:light}
+body::before{content:"";position:fixed;z-index:90;top:0;left:0;right:0;height:env(safe-area-inset-top);background:#08112C}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Barlow,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.num,.v{font-family:'Barlow Condensed',Barlow,sans-serif;font-variant-numeric:tabular-nums}
+#splash{position:fixed;inset:0;z-index:200;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px;animation:spOut .4s ease 4s forwards}
+#splash .sp-in{display:flex;flex-direction:column;align-items:center;text-align:center;margin-top:-6vh}
+.sp-brand{display:flex;align-items:center;gap:12px;animation:spIn .5s ease-out both}
+.sp-emb{flex:none;width:84px;height:84px;color:var(--logo);overflow:visible}
+/* Logo : camembert en 3 parts et signe = (la mise partagée entre plusieurs issues, même gain quelle que soit l'issue) */
+.sp-emb .pc{stroke-dasharray:100;stroke-dashoffset:100;animation:spDraw .45s ease-out forwards}
+.sp-emb .p1{animation-delay:.15s}.sp-emb .p2{animation-delay:.5s}.sp-emb .p3{animation-delay:.85s}
+.sp-emb .pct{transform-origin:50px 50px;transform:scale(0);animation:spPop .4s cubic-bezier(.3,1.6,.5,1) 1.25s forwards}
+.sp-word{display:block;width:204px;height:34px;color:var(--word)}
+.sp-sub{margin:7px 0 0;font-size:16px;line-height:1.2;color:var(--muted);text-align:left}
+/* 1.20 : le dutching en une image (3 mises, le même retour), animé après le logo ; montants remplis par le script */
+.sp-demo{margin:34px 0 0;display:flex;align-items:center;justify-content:center;gap:12px;font:700 20px/1 'Barlow Condensed',sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+.sp-demo .m{display:flex;flex-direction:column;gap:6px}
+.sp-demo .m span{min-width:62px;padding:5px 12px;border-radius:14px;border:1px solid var(--line);background:var(--card);animation:spChip .45s ease-out both}
+.sp-demo .m span:nth-child(1){animation-delay:1.45s}.sp-demo .m span:nth-child(2){animation-delay:1.6s}.sp-demo .m span:nth-child(3){animation-delay:1.75s}
+.sp-demo .ar{width:34px;height:16px;color:var(--logo);overflow:visible}
+.sp-demo .ar path{stroke-dasharray:100;animation:spArrow .4s ease-out 2.05s both}
+.sp-demo .g{padding:9px 16px;border-radius:18px;background:var(--gold);color:#08112C;font-size:24px;transform-origin:left center;animation:spPop2 .45s cubic-bezier(.3,1.6,.5,1) 2.4s both}
+.sp-cap{margin:12px 0 0;font-size:15px;color:var(--muted);animation:spIn .5s ease-out 2.75s both}
+.sp-demo+.sp-cap+.sp-hi{margin-top:34px}
+@keyframes spChip{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+@keyframes spArrow{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+@keyframes spPop2{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+.sp-hi{margin:48px 0 0;font-size:26px;font-weight:600;line-height:1.2;color:var(--ink);animation:spIn .5s ease-out .3s both}
+.sp-msg{margin:6px 0 0;font-size:17px;color:var(--muted);animation:spIn .5s ease-out .4s both}
+#splash [lang],#turn [lang]{display:none}:root[lang=fr] #splash [lang=fr],:root[lang=fr] #turn [lang=fr],:root[lang=en] #splash [lang=en],:root[lang=en] #turn [lang=en],:root[lang=de] #splash [lang=de],:root[lang=de] #turn [lang=de],:root[lang=it] #splash [lang=it],:root[lang=it] #turn [lang=it],:root[lang=es] #splash [lang=es],:root[lang=es] #turn [lang=es],:root[lang=sv] #splash [lang=sv],:root[lang=sv] #turn [lang=sv],:root[lang=nb] #splash [lang=nb],:root[lang=nb] #turn [lang=nb],:root[lang=zh-HK] #splash [lang=zh-HK],:root[lang=zh-HK] #turn [lang=zh-HK]{display:inline}
+@keyframes spIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes spDraw{to{stroke-dashoffset:0}}
+@keyframes spPop{to{transform:scale(1)}}
+@keyframes spOut{to{opacity:0;visibility:hidden}}
+html.nosplash #splash{display:none}
+#turn{display:none}
+html.turn #turn{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px max(24px,env(safe-area-inset-right)) 24px max(24px,env(safe-area-inset-left));background:#08112C;color:#EEF1F8;font-family:'Barlow',system-ui,sans-serif;text-align:center}
+html.turn body{overflow:hidden}
+:root[data-mode=light] #turn{background:#F1F3F8;color:#08112C}
+#turn svg{width:64px;height:64px;color:#E2C46E;animation:turnPh 2.4s ease-in-out infinite}
+:root[data-mode=light] #turn svg{color:#B08A2A}
+#turn p{margin:0;font-family:'Barlow Condensed',system-ui,sans-serif;font-weight:700;font-size:22px;letter-spacing:.02em}
+#turn small{font-size:15px;opacity:.75}
+@keyframes turnPh{0%,25%{transform:rotate(-90deg)}55%,100%{transform:rotate(0)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){.sp-emb .pc{stroke-dashoffset:0}.sp-emb .pct{transform:none}}

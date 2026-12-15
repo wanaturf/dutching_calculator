@@ -13,6 +13,7 @@ puis republie le dossier site. Les téléphones qui ont installé l'appli verron
 """
 import datetime
 import json
+import re
 import shutil
 from pathlib import Path
 
@@ -23,10 +24,25 @@ ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / 'source'
 SITE = ROOT / 'site'
 
-src = (SRC / 'app.html').read_text(encoding='utf-8')
+# source/app.html est le squelette de la page : chaque ligne « /*@@INCLUDE css/x.css@@*/ » (dans un <style> ou
+# le <script>) ou « <!--@@INCLUDE html/x.html@@--> » est remplacée par le contenu du fichier nommé, sans sa
+# dernière fin de ligne. Les morceaux du script (js/) sont mis bout à bout dans un seul <script> et un seul bloc { } :
+# ils partagent les mêmes variables, et leur ordre dans app.html est celui d'exécution.
+INCLUDE = re.compile(r'^(?:/\*@@INCLUDE ([\w./-]+)@@\*/|<!--@@INCLUDE ([\w./-]+)@@-->)$', re.M)
+used = []
+def include(m):
+    name = m.group(1) or m.group(2)
+    used.append(name)
+    text = (SRC / name).read_text(encoding='utf-8')
+    assert text.endswith('\n'), f'source/{name} doit finir par une fin de ligne'
+    return text[:-1]
+src = INCLUDE.sub(include, (SRC / 'app.html').read_text(encoding='utf-8'))
+assert '@@INCLUDE' not in src, 'repère INCLUDE mal écrit dans source/app.html (il doit occuper toute sa ligne)'
+parts = sorted(str(f.relative_to(SRC)).replace('\\', '/') for d in ('css', 'html', 'js') for f in (SRC / d).glob('*.*'))
+assert sorted(used) == parts, f'fichiers de source/css, html, js oubliés ou inclus deux fois : {sorted(set(parts) ^ set(used))}'
 engine = (SRC / 'engine.js').read_text(encoding='utf-8')
 for mark in ('/*@@ENGINE@@*/', '<!--@@HEAD@@-->', '/*@@PWA@@*/false', "/*@@VERSION@@*/{ v: 'dev', d: '' }"):
-    assert src.count(mark) == 1, f'repère manquant ou en double dans source/app.html : {mark}'
+    assert src.count(mark) == 1, f'repère manquant ou en double dans source/app.html et ses morceaux : {mark}'
 base = (src.replace('/*@@ENGINE@@*/', engine)
            .replace("/*@@VERSION@@*/{ v: 'dev', d: '' }", "{ v: '%s', d: '%s' }" % (VERSION, DATE)))
 

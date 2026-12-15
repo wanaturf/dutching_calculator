@@ -1,0 +1,14 @@
+<section class="set" aria-labelledby="amountLabel">
+  <button type="button" class="lockTag" id="lockTag" hidden></button><div class="seg" role="group" id="modeSeg"><button type="button" data-mode="stake" data-t="fixed">Fixed stake</button><button type="button" data-mode="target"><span class="lw" data-t="target">Target profit</span><span class="ls" data-t="tTgt">Target profit</span></button></div>
+  <div class="fields">
+    <div class="fld grow">
+      <label for="amount" id="amountLabel">Total stake</label>
+      <div class="box"><span class="sym pre">€</span><input id="amount" inputmode="decimal" autocomplete="off" enterkeyhint="done"><span class="sym post">€</span></div>
+    </div>
+    <p class="tgt-total" id="amountHint" hidden><span id="amountHintLbl"></span><b id="amountHintVal"></b></p>
+    <div class="fld comm">
+      <div class="lbrow"><label for="rate" data-t="commission">Commission</label><button type="button" class="sw" id="commOn"><span><i></i></span></button></div>
+      <div class="box"><input id="rate" inputmode="decimal" autocomplete="off" enterkeyhint="done"><span class="sym">%</span></div>
+    </div>
+  </div>
+</section>

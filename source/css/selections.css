@@ -1,0 +1,103 @@
+.sels{grid-area:sel;display:grid;gap:10px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.top h2{margin:0;font-size:19px;font-weight:600}
+.top p{margin:2px 0 0;font-size:13px;color:var(--muted)}
+.acts{display:flex;gap:6px;position:relative;flex:none}
+.btn-o{height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--gold);background:none;color:var(--gink);font-weight:600;font-size:15px;display:inline-flex;align-items:center;gap:6px}
+.alert{margin:0;padding:12px 14px;border-radius:14px;background:var(--negbg);color:var(--neg);font-size:14px;font-weight:600}
+.menu{position:absolute;z-index:40;min-width:230px;padding:6px;border-radius:14px;background:var(--card);border:1px solid var(--line);box-shadow:0 14px 34px rgba(0,0,0,.35);display:grid}
+.menu button{height:44px;border:0;background:none;text-align:left;padding:0 12px;border-radius:10px;font-size:15px;white-space:nowrap}
+.menu button:hover:not(:disabled){background:var(--field)}
+.menu button:disabled{opacity:.4;cursor:not-allowed}
+.menu .danger{color:var(--neg)}
+#rowMenu,#sortMenu{position:fixed}
+/* 1.34 : ranger les lignes. Pastille « Trier » à côté du titre (téléphone) ou bouton à côté d'« Ajouter » (PC, déplacé par placeSort) */
+.trow{display:flex;align-items:center;gap:8px}
+.sortpill{position:relative;flex:none;display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 10px 0 8px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;font-size:13px}
+.sortpill::after{content:'';position:absolute;inset:-8px -4px}
+.sortpill svg{color:var(--gink)}
+.sortpill[aria-expanded=true]{box-shadow:inset 0 0 0 1px var(--gold);border-color:var(--gold)}
+#sortMenu .mh{padding:6px 12px 4px;font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.03em;text-transform:uppercase}
+#sortMenu button{display:flex;align-items:baseline;gap:10px}
+#sortMenu small{color:var(--muted);font-size:13px}
+/* appui long (téléphone) ou poignée (PC) : la carte se soulève, contour doré ; emplacement en pointillés */
+.rows.dragging{position:relative}
+.rows.dragging .sel:not(.drag){transition:transform .18s ease}
+.rows .sel.lift{position:relative;z-index:6;border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 18px 38px rgba(0,0,0,.45)}
+:root[data-mode=light] .rows .sel.lift{box-shadow:0 0 0 1px var(--gold),0 18px 38px rgba(8,17,44,.22)}
+.rows .sel.drag{transition:none}
+.drag-ph{position:absolute;left:0;right:0;z-index:0;border:2px dashed var(--gold);border-radius:18px;opacity:.55;pointer-events:none}
+.mv-lbl{position:absolute;z-index:7;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:20px;background:var(--ink);color:var(--bg);font-weight:700;font-size:14px;white-space:nowrap;box-shadow:0 8px 22px rgba(0,0,0,.3);pointer-events:none;animation:swIn .25s ease-out}
+.rows .sel{-webkit-touch-callout:none}
+body.dragging{-webkit-user-select:none;user-select:none;cursor:grabbing}
+.grip{display:none}
+@media (min-width:1024px){
+.tbl{padding-left:20px;margin-left:-20px}
+.rows .sel{position:relative}
+.grip{position:absolute;left:-20px;top:50%;transform:translateY(-50%);display:flex;align-items:center;justify-content:center;width:20px;height:36px;padding:0;border:0;border-radius:6px;background:none;color:var(--muted);cursor:grab;opacity:.7}
+.grip:hover,.grip:focus-visible{opacity:1;color:var(--gink)}
+.rows .sel.lift{background:var(--card);border-radius:12px}
+.rows .sel.lift .grip{opacity:1;color:var(--gink)}
+.drag-ph{border-radius:12px}
+.sels .acts .sortpill{height:44px;padding:0 18px 0 16px;border-radius:22px;border-color:var(--gold);background:none;color:var(--gink);font-size:15px;gap:8px}
+.sels .acts .sortpill svg{width:18px;height:18px}
+}
+.rows{display:grid;gap:10px}
+.sel.head-row{display:none}
+.sel{display:grid;grid-template-columns:40px 150px minmax(0,1fr) 22px;grid-template-areas:"no odds stake menu" "no odds gross menu" "cut cut cut cut";gap:2px 8px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:18px;background:var(--card)}
+.sel.loss,.sel.bad{border-color:var(--neg)}
+.c-no{grid-area:no}.c-odds{grid-area:odds;display:grid;gap:2px}.c-chance{grid-area:chance;display:none}.c-stake{grid-area:stake;text-align:right}.c-ret{grid-area:ret;display:none;text-align:right}.c-gross{grid-area:gross;display:flex;justify-content:flex-end;align-items:baseline;gap:6px}.c-gross .v{font-size:16px}.c-menu{grid-area:menu}.c-cut{grid-area:cut}
+.c-loss,.c-err{grid-column:1/-1}
+.sel{scroll-margin-bottom:calc(var(--th,0px) + 14px)}
+/* Téléphone : glisser une carte vers la gauche la supprime (fond rouge « Supprimer » derrière la carte, 3 s pour annuler) */
+@media (max-width:1023px){.rows{position:relative}.rows .sel{position:relative;z-index:1;touch-action:pan-y}.rows.swiping{overflow-x:clip}.rows .sel.swiping{transition:none}.rows .sel.swipe-back{transition:transform .2s ease}.rows .sel.swipe-out{transition:transform .18s ease-in,opacity .18s ease-in}}
+.swipe-bg{position:absolute;left:0;right:0;z-index:0;display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:0 22px;border-radius:18px;background:#C62828;color:#fff;font-weight:700;font-size:15px;pointer-events:none}
+.swipe-bg.right{justify-content:flex-start;background:#D3B34C;color:#1A1405}:root[data-mode=light] .swipe-bg.right{background:#8F6F1A;color:#fff}
+/* indice des gestes (premiers lancements) : la 1re carte glisse seule à gauche puis à droite, flèche animée */
+.rows .sel.swipe-hint{transition:transform .5s cubic-bezier(.3,.75,.3,1)}
+.swipe-bg.hint{animation:swIn .25s ease-out}
+.sw-arr{display:inline-flex;animation:swL .9s ease-in-out infinite}.swipe-bg.right .sw-arr{animation-name:swR}
+@keyframes swIn{from{opacity:0}}@keyframes swL{50%{transform:translateX(-7px)}}@keyframes swR{50%{transform:translateX(7px)}}
+.swipe-bg.locked{padding:0 14px;background:var(--field);color:var(--muted);font-weight:500;font-size:13px}
+.cloth{position:relative;display:block;width:40px;height:52px;border-radius:8px;box-shadow:inset 0 0 0 1px var(--ring)}
+.cloth::after{content:"";position:absolute;inset:4px;border:1px dashed currentColor;opacity:.38;border-radius:5px;pointer-events:none}
+.cloth input{width:100%;height:100%;border:0;background:none;text-align:center;padding:0;border-radius:8px;font:700 24px/1 'Barlow Condensed',sans-serif;color:inherit}
+.cloth input::placeholder{color:inherit;opacity:.92}
+.odds{width:100%;height:38px;border-radius:19px;border:1px solid var(--line);background:var(--field);text-align:center;padding:0;font:600 21px/1 'Barlow Condensed',sans-serif}
+.odds.long{font-size:17px}.ost .odds.long{font-size:16px}
+.odds[aria-invalid=true]{border-color:var(--neg);color:var(--neg)}
+.v{display:block;font-size:18px;font-weight:600;line-height:1.25;white-space:nowrap}
+.c-stake .v{font-size:26px;font-weight:700;color:var(--gink)}
+.c-stake .v.zero{color:var(--muted)}
+.cp{display:block;width:100%;border:0;background:none;padding:0;text-align:right;cursor:copy;border-radius:8px}
+.ci{vertical-align:-1px;opacity:.8}.c-stake .v.long{font-size:21px}.c-gross .v.long{font-size:15px}
+.pos{color:var(--pos)}.neg{color:var(--neg)}.zero{color:var(--muted)}
+.man{width:100%;height:38px;border-radius:19px;border:1px solid var(--gold);background:var(--field);color:var(--gink);text-align:right;padding:0 10px;font:700 22px/1 'Barlow Condensed',sans-serif}
+.kb{width:26px;height:44px;border:0;background:none;color:var(--muted);display:flex;align-items:center;justify-content:center;padding:0}
+.c-cut{display:flex;align-items:center;gap:5px;margin-top:6px}
+.ost,.cst{display:flex;align-items:center;gap:4px;flex:none}
+.ob{flex:none;width:40px;height:44px;border-radius:22px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:22px;font-weight:500;line-height:1;padding:0;display:flex;align-items:center;justify-content:center;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.ob:disabled{opacity:.35;cursor:default}
+.ost .odds{flex:1;width:44px;height:44px;border-radius:22px;font-size:20px}
+.cv{flex:none;width:62px;height:44px;border-radius:22px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font:600 18px/1 'Barlow Condensed',sans-serif;color:var(--muted);white-space:nowrap}
+.cv.on{border-color:var(--gold);background:var(--sel);color:var(--ink);font-weight:700}
+.c-cut .lb{flex:none;margin-right:2px}
+@media (max-width:1023px){
+.c-cut{gap:8px}.c-cut .lb{width:40px;margin-right:0;white-space:nowrap}
+.c-stake,.c-gross{container-type:inline-size}
+/* --n = nombre de caractères du montant (posé par le script) : le texte rétrécit seulement s'il ne tient pas dans la colonne */
+.c-gross{--lbw:30px}:root[lang=en] .c-gross,:root[lang=es] .c-gross,:root[lang=it] .c-gross{--lbw:36px}:root[lang=de] .c-gross,:root[lang=sv] .c-gross,:root[lang=nb] .c-gross{--lbw:42px}.c-gross .lb{white-space:nowrap}
+/* chinois traditionnel (Hong Kong) : Barlow n'a pas les caractères chinois, polices du téléphone ensuite */
+:root[lang=zh-HK] body,:root[lang=zh-HK] input,:root[lang=zh-HK] button{font-family:Barlow,'PingFang HK','PingFang TC','Noto Sans HK','Noto Sans TC','Noto Sans CJK TC','Microsoft JhengHei',sans-serif}
+.c-stake .v{font-size:max(13px,min(26px,calc(100cqi / (var(--n,8) * .44))))}.c-stake .v.long{font-size:max(13px,min(21px,calc(100cqi / (var(--n,8) * .44))))}
+.c-gross .v{font-size:max(11px,min(16px,calc((100cqi - var(--lbw)) / (var(--n,8) * .43))))}.c-gross .v.long{font-size:max(11px,min(15px,calc((100cqi - var(--lbw)) / (var(--n,8) * .43))))}
+}
+@media (max-width:389px){.sel{grid-template-columns:40px 132px minmax(0,1fr) 22px}.ob{width:36px}.cv{width:52px}}
+.cut{flex:1;height:44px;border-radius:22px;border:1px solid var(--line);background:none;color:var(--muted);font-size:13px;font-weight:500;padding:0 2px;white-space:nowrap}
+.cut.wide{flex:1}
+.cut[aria-pressed=true]{border-color:var(--gold);background:var(--sel);color:var(--ink);font-weight:600}
+.cut:disabled{opacity:.4;cursor:not-allowed}
+.c-loss{display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:12px;background:var(--negbg);color:var(--neg);font-size:14px;font-weight:600}
+.c-loss svg{flex:none}
+.c-err{margin:0;color:var(--neg);font-size:13px;font-weight:500}
+.empty{margin:0;font-size:14px;color:var(--muted)}

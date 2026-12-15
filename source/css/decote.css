@@ -1,0 +1,11 @@
+/* Panneau du bas « Décote » (téléphone et tablette, 1.8.15) : ouvert par la pastille « Décote » de la carte */
+#cutSheet{z-index:72;gap:14px}
+.cs-grab{width:40px;height:5px;border-radius:3px;background:var(--line);justify-self:center;margin:-6px 0}
+.cs-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.cs-grid button{height:46px;min-width:0;border-radius:23px;border:1px solid var(--line);background:none;color:var(--ink);font:600 17px/1 'Barlow Condensed',sans-serif;white-space:nowrap;padding:0}
+.cs-grid button.none{font:500 14px/1 'Barlow',sans-serif;color:var(--muted)}
+.cs-grid button[aria-pressed=true]{border-color:var(--gold);background:var(--sel);color:var(--ink);font-weight:700}
+.cs-eff{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;background:var(--field);border:1px solid var(--line);font-size:14px;color:var(--muted)}
+.cs-eff small{display:block;font-size:12.5px;margin-top:3px}
+.cs-eff b{flex:none;font:700 20px/1 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums;color:var(--muted)}
+.cs-eff b.pos{color:var(--pos)}.cs-eff b.neg{color:var(--neg)}

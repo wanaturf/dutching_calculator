@@ -1,0 +1,68 @@
+.vi{width:22px;height:22px;flex:none}
+.c-nrow{grid-area:name;display:flex;align-items:center;gap:6px;min-width:0}
+.c-name{flex:1;min-width:0}
+.nm{display:block;width:100%;height:38px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--field);color:var(--ink);font:600 17px/1 'Barlow',sans-serif;outline:0}
+.nm:focus{border-color:var(--gold)}.nm::placeholder{color:var(--muted);font-weight:500;opacity:.8}
+.badge{grid-area:no;justify-self:center;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);color:var(--muted);font:600 15px/1 'Barlow Condensed',sans-serif}
+/* Téléphone (version B de la 1.7) : cartes de 122 px, même disposition dans les deux volets.
+   Ligne 1 : le nom de l'issue (Sport) ou la pastille du numéro aux couleurs du tapis de selle (Turf), et « Mise ⧉ ».
+   Ligne 2 : la cote (− et +) et la mise en gros, sur la même ligne ; pastille numérotée de la ligne à gauche en Sport.
+   Ligne 3 : la pastille « Remboursé » collée au gain brut.
+   Décote (1.8.15) : pastille « Décote » à côté de « Remboursé », qui ouvre le panneau du bas #cutSheet ; plus de ligne Décote sur la carte.
+   Sur PC, le tableau garde ses colonnes. */
+.cut.rchip{flex:none;height:26px;padding:0 10px;border-radius:13px;font-size:12.5px}
+.dchip{flex:none;height:26px;padding:0 10px;border-radius:13px;border:1px solid var(--line);background:none;color:var(--muted);font-size:12.5px;font-weight:500;white-space:nowrap}
+.dchip.on{border-color:var(--gold);background:var(--sel);color:var(--ink);font-weight:600}
+.dchip:disabled{opacity:.35}
+.c-chip{grid-area:chip}
+@media (max-width:1023px){
+.rows .sel{grid-template-rows:26px 44px 26px;grid-template-areas:"top top stake menu" "no odds stake menu" ". chip gross menu";row-gap:4px;padding:8px 12px}
+.rows .c-cut,.rows .c-loss,.rows .c-err{grid-area:auto;grid-column:1/-1}
+.rows .sel .c-cut{display:none}
+.c-cut .cut.wide{display:none}
+.rows .c-oh{display:none}
+.rows .c-odds{align-self:center}
+.rows .c-nrow{grid-area:top}
+.rows .nm{height:26px;padding:0 10px;border-radius:10px;font-size:15px}
+.rows .badge{align-self:center}
+.rows .c-stake{display:grid;grid-template-rows:26px 44px;row-gap:4px;align-self:stretch}
+.rows .c-stake .lb{align-self:end;line-height:1.2}
+.rows .c-stake .cp,.rows .c-stake .man{align-self:center}
+.rows .c-gross,.rows .c-chip,.rows .c-menu{align-self:center}
+.rows .c-chip{grid-column:1/3;justify-self:end;display:flex;gap:6px}
+/* Turf : le tapis de selle devient une pastille de couleur avec le numéro, au-dessus de la cote */
+.rows .cloth{grid-area:top;justify-self:start;width:64px;height:26px;border-radius:13px}
+.rows .cloth::after{inset:3px;border-radius:10px}
+.rows .cloth input{border-radius:13px;font-size:19px}
+/* Turf (essai 1.8) : tapis de selle à gauche du « − », à la hauteur des boutons ; plus de ligne du haut ni de libellé « Mise ».
+   La mise se copie toujours en la touchant ; la petite icône ⧉ devant le montant le rappelle. Cartes de 82 px au lieu de 122. */
+:root[data-vol=turf] .rows .sel{grid-template-rows:44px 26px;grid-template-areas:"no odds stake menu" ". chip gross menu"}
+:root[data-vol=turf] .rows .cloth{grid-area:no;justify-self:stretch;width:auto;height:44px;border-radius:8px}
+:root[data-vol=turf] .rows .cloth::after{inset:3px;border-radius:5px}
+:root[data-vol=turf] .rows .cloth input{border-radius:8px;font-size:23px}
+:root[data-vol=turf] .rows .c-stake{display:block;align-self:center}
+:root[data-vol=turf] .rows .c-stake .lb{display:none}
+:root[data-vol=turf] .rows .cp{display:flex;align-items:center;justify-content:flex-end;gap:5px}
+:root[data-vol=turf] .rows .cpi{display:flex;flex:none;color:var(--muted)}
+:root[data-vol=turf] .rows .cpi .ci{width:13px;height:13px}
+:root[data-vol=turf] .c-stake .v{font-size:max(13px,min(26px,calc((100cqi - 18px) / (var(--n,8) * .44))))}
+:root[data-vol=turf] .c-stake .v.long{font-size:max(13px,min(21px,calc((100cqi - 18px) / (var(--n,8) * .44))))}
+}
+.cpi{display:none}
+@media (min-width:1024px){.c-oh,.c-chip{display:none}.odds::placeholder{color:transparent}}
+.odds::placeholder{color:var(--muted);font:500 16px/1 'Barlow',sans-serif;opacity:.85}
+@media (min-width:1280px){:root[data-vol=sport] .rows .sel{grid-template-areas:"no name name name . . . menu" "no odds chance cut stake ret gross menu";row-gap:6px}}
+@media (min-width:1024px) and (max-width:1279px){:root[data-vol=sport] .rows .sel{grid-template-areas:"no name name . . menu" "no odds cut stake gross menu";row-gap:6px}}
+@media (min-width:1024px){.nm{height:34px;font-size:16px}.badge{width:28px;height:28px}}
+/* Paris sportifs (1.25) : pastille pleine aux couleurs de la ligne (initiales ou score, vide sans nom) */
+:root[data-vol=sport] .badge{width:40px;height:40px;border:0;background:var(--bc);color:#fff;font:700 15px/1 'Barlow Condensed',sans-serif;letter-spacing:.2px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.2);white-space:nowrap;overflow:hidden}
+:root[data-vol=sport] .badge.l1{font-size:20px}
+:root[data-vol=sport] .rows .badge{cursor:pointer}
+/* Téléphone (1.28) : le nom de l'issue s'écrit directement sur la carte, sans cadre ; « Nom (ex. PSG) » en filigrane tant qu'il est vide ; trait doré pendant la saisie */
+@media (max-width:1023px){
+:root[data-vol=sport] .rows .nm{border:0;background:none;padding:0 2px;border-radius:0;font-size:16px;text-overflow:ellipsis}
+:root[data-vol=sport] .rows .nm::placeholder{font-style:italic;opacity:.75}
+:root[data-vol=sport] .rows .nm:focus{box-shadow:inset 0 -2px 0 var(--gold)}
+}
+:root[data-vol=sport] .badge.l4{font-size:12.5px;letter-spacing:0}
+@media (min-width:1024px){:root[data-vol=sport] .badge{width:36px;height:36px;font-size:14px}:root[data-vol=sport] .badge.l1{font-size:18px}:root[data-vol=sport] .badge.l4{font-size:11.5px}}

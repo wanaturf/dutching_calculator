@@ -312,6 +312,13 @@ html.turn body{overflow:hidden}
 /* Paris sportifs (1.25) : pastille pleine aux couleurs de la ligne (initiales ou score, vide sans nom) */
 :root[data-vol=sport] .badge{width:40px;height:40px;border:0;background:var(--bc);color:#fff;font:700 15px/1 'Barlow Condensed',sans-serif;letter-spacing:.2px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.2);white-space:nowrap;overflow:hidden}
 :root[data-vol=sport] .badge.l1{font-size:20px}
+:root[data-vol=sport] .rows .badge{cursor:pointer}
+/* Téléphone (1.28) : le nom de l'issue s'écrit directement sur la carte, sans cadre ; « Nom (ex. PSG) » en filigrane tant qu'il est vide ; trait doré pendant la saisie */
+@media (max-width:1023px){
+:root[data-vol=sport] .rows .nm{border:0;background:none;padding:0 2px;border-radius:0;font-size:16px;text-overflow:ellipsis}
+:root[data-vol=sport] .rows .nm::placeholder{font-style:italic;opacity:.75}
+:root[data-vol=sport] .rows .nm:focus{box-shadow:inset 0 -2px 0 var(--gold)}
+}
 :root[data-vol=sport] .badge.l4{font-size:12.5px;letter-spacing:0}
 @media (min-width:1024px){:root[data-vol=sport] .badge{width:36px;height:36px;font-size:14px}:root[data-vol=sport] .badge.l1{font-size:18px}:root[data-vol=sport] .badge.l4{font-size:11.5px}}
 </style>
@@ -818,7 +825,7 @@ const TX = {
     version: (v, d) => d ? `Version ${v} (${new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })})` : `Version ${v}`,
     updTitle: 'Update available', updText: (v, d) => `Version ${v} (${fmtDate(d, 'en')}) is ready. Refresh the page to use it.`, updGo: 'Refresh', updated: (v, d) => `App updated to version ${v} (${fmtDate(d, 'en')})`,
     oddsFormat: 'Odds format', tenthsEx: 'Tenths (3.5)', hundredthsEx: 'Hundredths (3.45)', ex1: '3.5', ex2: '3.45', ex3: '5/2', ex4: '+150', tenthTip: 'Odds in tenths (3.5)', hundredthTip: 'Odds in hundredths (3.45)', fracTip: 'Fractional odds (5/2)', usTip: 'American odds (+150)', oddsUp: 'Raise the odds', oddsDown: 'Lower the odds', cutUp: 'Increase the profit cut', cutDown: 'Reduce the profit cut', cutNone: 'None', cutFor: n => sp() ? `Profit cut: ${n}` : `Profit cut for No. ${n}`, cutIf: n => sp() ? `If the result is ${n}` : `If No. ${n} wins`, cutWithout: v => `without a cut: ${v}`,
-    clearBtn: 'Clear', volTurf: 'Horse racing', volSport: 'Sports', volNav: 'Bet type', namePh: 'e.g. PSG', outcome: 'Outcome', clearLbl: 'Clear all selections', cleared: 'Selections cleared', undo: 'Undo',
+    clearBtn: 'Clear', volTurf: 'Horse racing', volSport: 'Sports', volNav: 'Bet type', namePh: 'Name (e.g. PSG)', outcome: 'Outcome', clearLbl: 'Clear all selections', cleared: 'Selections cleared', undo: 'Undo',
     instTitle: 'Install WanaTurf', instAndroid: 'Add it to your home screen. It also works offline.', instIOS: 'Tap Share', instIOS2: '(or “···” then Share), then “Add to Home Screen”.', instGo: 'Install', instClose: 'Not now', no: 'No.', odds: 'Odds', chance: 'Chance', cut: 'Cut', cutHead: 'Profit cut',
     winTitle: 'Your profit depends on the winner', lossTitle: 'Watch out: you could lose', winCol: 'If this horse wins', winColSp: 'If this is the result', winNet: 'Net profit', gotIt: 'Got it', infoBtn: 'Profit for each winner',
     stake: 'Stake', ret: 'Return', gross: 'Gross', refund: 'Refund', refundOff: 'Undo refund', runner: 'Runner number', options: n => sp() ? `Options: ${n}` : `Options for No. ${n}`,
@@ -851,7 +858,7 @@ const TX = {
     version: (v, d) => d ? `Version ${v} du ${d.split('-').reverse().join('/')}` : `Version ${v}`,
     updTitle: 'Mise à jour disponible', updText: (v, d) => `La version ${v} du ${fmtDate(d, 'fr')} est prête. Actualise la page pour l’utiliser.`, updGo: 'Actualiser', updated: (v, d) => `Application mise à jour : version ${v} du ${fmtDate(d, 'fr')}`,
     oddsFormat: 'Format des cotes', tenthsEx: 'Dixièmes (3,5)', hundredthsEx: 'Centièmes (3,45)', ex1: '3,5', ex2: '3,45', ex3: '5/2', ex4: '+150', tenthTip: 'Cotes au dixième (3,5)', hundredthTip: 'Cotes au centième (3,45)', fracTip: 'Cotes anglaises (5/2)', usTip: 'Cotes américaines (+150)', oddsUp: 'Monter la cote', oddsDown: 'Baisser la cote', cutUp: 'Augmenter la décote', cutDown: 'Diminuer la décote', cutNone: 'Aucune', cutFor: n => sp() ? `Décote : ${n}` : `Décote du n°${n}`, cutIf: n => sp() ? `Si le résultat est ${n}` : `Si le n°${n} gagne`, cutWithout: v => `sans décote : ${v}`,
-    clearBtn: 'Vider', volTurf: 'Paris hippiques', volSport: 'Paris sportifs', volNav: 'Type de pari', namePh: 'Ex. : PSG', outcome: 'Issue', clearLbl: 'Vider toutes les sélections', cleared: 'Sélections vidées', undo: 'Annuler',
+    clearBtn: 'Vider', volTurf: 'Paris hippiques', volSport: 'Paris sportifs', volNav: 'Type de pari', namePh: 'Nom (ex. PSG)', outcome: 'Issue', clearLbl: 'Vider toutes les sélections', cleared: 'Sélections vidées', undo: 'Annuler',
     instTitle: 'Installer WanaTurf', instAndroid: 'Ajoute-la à ton écran d’accueil. Elle marche aussi hors connexion.', instIOS: 'Touche Partager', instIOS2: '(ou « ··· » puis Partager), puis « Sur l’écran d’accueil ».', instGo: 'Installer', instClose: 'Plus tard', no: 'N°', odds: 'Cote', chance: 'Chance', cut: 'Décote', cutHead: 'Décote',
     winTitle: 'Ton gain dépend du gagnant', lossTitle: 'Attention : perte possible', winCol: 'Si ce cheval gagne', winColSp: 'Si c’est le résultat', winNet: 'Gain net', gotIt: 'Compris', infoBtn: 'Gain selon le gagnant',
     stake: 'Mise', ret: 'Retour', gross: 'Brut', refund: 'Remboursé', refundOff: 'Retirer Remboursé', runner: 'Numéro du partant', options: n => sp() ? `Options : ${n}` : `Options du n°${n}`,
@@ -1291,6 +1298,8 @@ rowsEl.addEventListener('keydown', e => {
 rowsEl.addEventListener('click', e => {
   const art = e.target.closest('.sel'); if (!art) return;
   const id = +art.dataset.id, r = S.rows.find(x => x.id === id);
+  // Sport : toucher la pastille ouvre la saisie du nom, comme le tapis de selle en Turf
+  if (e.target.closest('.badge')) { const nm = art.querySelector('.nm'); if (nm) { nm.focus(); const n = nm.value.length; nm.setSelectionRange(n, n); } return; }
   const ob = e.target.closest('.ob');
   if (ob) { if (e.detail === 0 && !ob.disabled) stepRow(ob); return; }
   const dc = e.target.closest('.dchip');
@@ -1685,7 +1694,7 @@ function shareData() {
     const r = S.rows[o.i], raw = String(r.odds == null ? '' : r.odds).trim();
     const odds = !raw ? '' : DECIMAL_FMT(S.oddsFmt) ? (oddsText(oddsVal(raw), S.oddsFmt) || raw) : raw;
     const tag = r.refund ? L.refund : (+r.cut > 0 && !noEff.has(r.id) ? L.cut + ' −' + Math.round(r.cut * 100) + (S.lang === 'fr' ? ' %' : '%') : '');
-    return { who: label(r, o.i), odds, stake: money(o.stake), tag, bc: SPORT_COL[o.i % SPORT_COL.length], ini: initials(r.name) };
+    return { who: label(r, o.i), odds, stake: money(o.stake), tag, bc: SPORT_COL[o.i % SPORT_COL.length] };
   });
   if (!rows.length) return null;
   const net = money(sm.net, true);
@@ -1776,10 +1785,9 @@ async function drawShare(d) {
     }
     let x = 30; c.textAlign = 'left';
     if (sp()) {
-      // pastille de couleur de la ligne (1.26), comme sur la carte : initiales ou score, vide sans nom
-      c.beginPath(); c.arc(x + 15, mid, 15, 0, Math.PI * 2); c.fillStyle = r.bc; c.fill(); c.strokeStyle = 'rgba(255,255,255,.22)'; c.lineWidth = 1.5; c.stroke();
-      if (r.ini) { c.font = '700 ' + (r.ini.length === 1 ? 16 : r.ini.length >= 4 ? 10 : 12) + 'px ' + BC; c.fillStyle = '#fff'; c.textAlign = 'center'; c.fillText(r.ini, x + 15, mid + (r.ini.length === 1 ? 5.5 : 4)); c.textAlign = 'left'; }
-      x += 40;
+      // rond de couleur de la ligne, sans initiales : le nom est écrit juste à côté (Arnaud : sinon redondant)
+      c.beginPath(); c.arc(x + 8, mid, 8, 0, Math.PI * 2); c.fillStyle = r.bc; c.fill();
+      x += 26;
       c.font = '600 15px ' + B; c.fillStyle = C.ink; const nm = fitText(c, r.who, xO - ow - 12 - x - (r.tag ? 60 : 0)); c.fillText(nm, x, mid + 5); x += c.measureText(nm).width + 8;
     } else {
       const [bg, fg] = clothOf(r.who); c.font = '700 19px ' + BC; const tw = Math.max(32, c.measureText(r.who).width + 12);

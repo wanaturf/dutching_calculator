@@ -1685,7 +1685,7 @@ function shareData() {
     const r = S.rows[o.i], raw = String(r.odds == null ? '' : r.odds).trim();
     const odds = !raw ? '' : DECIMAL_FMT(S.oddsFmt) ? (oddsText(oddsVal(raw), S.oddsFmt) || raw) : raw;
     const tag = r.refund ? L.refund : (+r.cut > 0 && !noEff.has(r.id) ? L.cut + ' −' + Math.round(r.cut * 100) + (S.lang === 'fr' ? ' %' : '%') : '');
-    return { who: label(r, o.i), odds, stake: money(o.stake), tag };
+    return { who: label(r, o.i), odds, stake: money(o.stake), tag, bc: SPORT_COL[o.i % SPORT_COL.length], ini: initials(r.name) };
   });
   if (!rows.length) return null;
   const net = money(sm.net, true);
@@ -1776,6 +1776,10 @@ async function drawShare(d) {
     }
     let x = 30; c.textAlign = 'left';
     if (sp()) {
+      // pastille de couleur de la ligne (1.26), comme sur la carte : initiales ou score, vide sans nom
+      c.beginPath(); c.arc(x + 15, mid, 15, 0, Math.PI * 2); c.fillStyle = r.bc; c.fill(); c.strokeStyle = 'rgba(255,255,255,.22)'; c.lineWidth = 1.5; c.stroke();
+      if (r.ini) { c.font = '700 ' + (r.ini.length === 1 ? 16 : r.ini.length >= 4 ? 10 : 12) + 'px ' + BC; c.fillStyle = '#fff'; c.textAlign = 'center'; c.fillText(r.ini, x + 15, mid + (r.ini.length === 1 ? 5.5 : 4)); c.textAlign = 'left'; }
+      x += 40;
       c.font = '600 15px ' + B; c.fillStyle = C.ink; const nm = fitText(c, r.who, xO - ow - 12 - x - (r.tag ? 60 : 0)); c.fillText(nm, x, mid + 5); x += c.measureText(nm).width + 8;
     } else {
       const [bg, fg] = clothOf(r.who); c.font = '700 19px ' + BC; const tw = Math.max(32, c.measureText(r.who).width + 12);

@@ -309,7 +309,7 @@ html.turn body{overflow:hidden}
 @media (min-width:1280px){:root[data-vol=sport] .rows .sel{grid-template-areas:"no name name name . . . menu" "no odds chance cut stake ret gross menu";row-gap:6px}}
 @media (min-width:1024px) and (max-width:1279px){:root[data-vol=sport] .rows .sel{grid-template-areas:"no name name . . menu" "no odds cut stake gross menu";row-gap:6px}}
 @media (min-width:1024px){.nm{height:34px;font-size:16px}.badge{width:28px;height:28px}}
-/* Paris sportifs (1.22) : pastille pleine aux couleurs de la ligne (initiales, score ou numéro) */
+/* Paris sportifs (1.23) : pastille pleine aux couleurs de la ligne (initiales ou score, vide sans nom) */
 :root[data-vol=sport] .badge{width:40px;height:40px;border:0;background:var(--bc);color:#fff;font:700 15px/1 'Barlow Condensed',sans-serif;letter-spacing:.2px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.2);white-space:nowrap;overflow:hidden}
 :root[data-vol=sport] .badge.l1{font-size:20px}
 :root[data-vol=sport] .badge.l4{font-size:12.5px;letter-spacing:0}
@@ -570,7 +570,8 @@ body.navhide .toast,body.navhide .copybox{bottom:calc(var(--th,190px) - var(--nh
 .wdlg.neg .wd-ic{color:var(--tneg);background:color-mix(in srgb,var(--tneg) 16%,transparent)}
 .wdlg h2{margin:0;font:700 22px/1.15 'Barlow Condensed',sans-serif;color:var(--ink)}
 .wd-list{display:grid;gap:6px;margin:0;padding:0;list-style:none;text-align:left}
-.wd-head{display:flex;justify-content:space-between;padding:0 12px;font-size:12px;color:var(--muted)}
+.wd-head{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:4px;padding:0 12px 6px;border-bottom:1px solid var(--line);font-size:15px;font-weight:600;line-height:1.2;color:var(--ink)}
+.wd-head span:last-child{text-align:right;flex:none}
 .wd-row{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 12px;border-radius:14px;background:var(--field);border:1px solid transparent}
 .wd-row.low{border-color:var(--line)}
 .wd-row.loss{border-color:var(--tneg);background:color-mix(in srgb,var(--tneg) 12%,var(--field))}
@@ -819,7 +820,7 @@ const TX = {
     oddsFormat: 'Odds format', tenthsEx: 'Tenths (3.5)', hundredthsEx: 'Hundredths (3.45)', ex1: '3.5', ex2: '3.45', ex3: '5/2', ex4: '+150', tenthTip: 'Odds in tenths (3.5)', hundredthTip: 'Odds in hundredths (3.45)', fracTip: 'Fractional odds (5/2)', usTip: 'American odds (+150)', oddsUp: 'Raise the odds', oddsDown: 'Lower the odds', cutUp: 'Increase the profit cut', cutDown: 'Reduce the profit cut', cutNone: 'None', cutFor: n => sp() ? `Profit cut: ${n}` : `Profit cut for No. ${n}`, cutIf: n => sp() ? `If the result is ${n}` : `If No. ${n} wins`, cutWithout: v => `without a cut: ${v}`,
     clearBtn: 'Clear', volTurf: 'Horse racing', volSport: 'Sports', volNav: 'Bet type', namePh: 'e.g. PSG', outcome: 'Outcome', clearLbl: 'Clear all selections', cleared: 'Selections cleared', undo: 'Undo',
     instTitle: 'Install WanaTurf', instAndroid: 'Add it to your home screen. It also works offline.', instIOS: 'Tap Share', instIOS2: '(or “···” then Share), then “Add to Home Screen”.', instGo: 'Install', instClose: 'Not now', no: 'No.', odds: 'Odds', chance: 'Chance', cut: 'Cut', cutHead: 'Profit cut',
-    winTitle: 'Your profit depends on the winner', lossTitle: 'Watch out: you could lose', winCol: 'If this wins', winColSp: 'Result', winNet: 'Net profit', gotIt: 'Got it', infoBtn: 'Profit for each winner',
+    winTitle: 'Your profit depends on the winner', lossTitle: 'Watch out: you could lose', winCol: 'If this horse wins', winColSp: 'If this is the result', winNet: 'Net profit', gotIt: 'Got it', infoBtn: 'Profit for each winner',
     stake: 'Stake', ret: 'Return', gross: 'Gross', refund: 'Refund', refundOff: 'Undo refund', runner: 'Runner number', options: n => sp() ? `Options: ${n}` : `Options for No. ${n}`,
     manualOn: 'Set stake manually', manualOff: 'Back to automatic stake', clear: 'Clear', remove: 'Remove', removed: 'Row removed', keepTwo: 'At least 2 rows',
     lossLine: (n, v) => sp() ? `If the result is ${n}: loss of ${v}` : `If No. ${n} wins: loss of ${v}`, net: 'Net profit', finalOdds: 'Final odds', commStat: 'Commission', totalStat: 'Total stake',
@@ -852,7 +853,7 @@ const TX = {
     oddsFormat: 'Format des cotes', tenthsEx: 'Dixièmes (3,5)', hundredthsEx: 'Centièmes (3,45)', ex1: '3,5', ex2: '3,45', ex3: '5/2', ex4: '+150', tenthTip: 'Cotes au dixième (3,5)', hundredthTip: 'Cotes au centième (3,45)', fracTip: 'Cotes anglaises (5/2)', usTip: 'Cotes américaines (+150)', oddsUp: 'Monter la cote', oddsDown: 'Baisser la cote', cutUp: 'Augmenter la décote', cutDown: 'Diminuer la décote', cutNone: 'Aucune', cutFor: n => sp() ? `Décote : ${n}` : `Décote du n°${n}`, cutIf: n => sp() ? `Si le résultat est ${n}` : `Si le n°${n} gagne`, cutWithout: v => `sans décote : ${v}`,
     clearBtn: 'Vider', volTurf: 'Paris hippiques', volSport: 'Paris sportifs', volNav: 'Type de pari', namePh: 'Ex. : PSG', outcome: 'Issue', clearLbl: 'Vider toutes les sélections', cleared: 'Sélections vidées', undo: 'Annuler',
     instTitle: 'Installer WanaTurf', instAndroid: 'Ajoute-la à ton écran d’accueil. Elle marche aussi hors connexion.', instIOS: 'Touche Partager', instIOS2: '(ou « ··· » puis Partager), puis « Sur l’écran d’accueil ».', instGo: 'Installer', instClose: 'Plus tard', no: 'N°', odds: 'Cote', chance: 'Chance', cut: 'Décote', cutHead: 'Décote',
-    winTitle: 'Ton gain dépend du gagnant', lossTitle: 'Attention : perte possible', winCol: 'S’il gagne', winColSp: 'Résultat', winNet: 'Gain net', gotIt: 'Compris', infoBtn: 'Gain selon le gagnant',
+    winTitle: 'Ton gain dépend du gagnant', lossTitle: 'Attention : perte possible', winCol: 'Si ce cheval gagne', winColSp: 'Si c’est le résultat', winNet: 'Gain net', gotIt: 'Compris', infoBtn: 'Gain selon le gagnant',
     stake: 'Mise', ret: 'Retour', gross: 'Brut', refund: 'Remboursé', refundOff: 'Retirer Remboursé', runner: 'Numéro du partant', options: n => sp() ? `Options : ${n}` : `Options du n°${n}`,
     manualOn: 'Saisir la mise à la main', manualOff: 'Revenir au calcul automatique', clear: 'Vider', remove: 'Supprimer', removed: 'Ligne supprimée', keepTwo: 'Au moins 2 lignes',
     lossLine: (n, v) => sp() ? `Si le résultat est ${n} : perte de ${v}` : `Si le n°${n} gagne : perte de ${v}`, net: 'Gain net', finalOdds: 'Cote finale', commStat: 'Commission', totalStat: 'Mise totale',
@@ -1041,7 +1042,7 @@ function applyStatic() {
   paintRegion();
 }
 
-/* Paris sportifs (1.22) : pastille de couleur à gauche de la cote, comme le tapis de selle du Turf.
+/* Paris sportifs (1.23) : pastille de couleur à gauche de la cote, comme le tapis de selle du Turf.
    4 caractères au plus, tirés du nom : initiales (« PSG », « NUL », « RM »), score tel quel (« 2-1 »), « +2,5 » ; rond de couleur vide si le nom est vide (pas de numéro, choix d'Arnaud).
    Couleurs sans vert (gain), rouge (perte) ni or (choisi) ; toutes à 4,5:1 au moins avec le texte blanc. */
 const SPORT_COL = ['#2563EB', '#C2410C', '#7C3AED', '#0F766E', '#BE185D', '#475569', '#92400E', '#0369A1'];

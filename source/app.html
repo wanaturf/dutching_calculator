@@ -340,9 +340,9 @@ body.typing .t-stats,body.typing .t-note{display:none}
 /* Phrase « … si le n°3 ou le n°5 gagne » : icône ⓘ (ou ⚠ rouge si perte) à côté de « Gain net », la phrase s'ouvre en bulle au-dessus du ticket. */
 .t-info .t-lab{display:flex;align-items:center;justify-content:center;gap:3px}
 .t-info .t-lab span{min-width:0;overflow:hidden;text-overflow:ellipsis}
-.t-ib:not([hidden]){display:inline-grid;place-items:center;flex:none;width:16px;height:16px;margin:-8px -4px;padding:8px 4px;box-sizing:content-box;border:0;background:none;color:var(--tmuted)}
+.t-ib:not([hidden]){display:inline-grid;place-items:center;flex:none;width:18px;height:18px;margin:-8px -4px;padding:8px 4px;box-sizing:content-box;border:0;background:none;color:var(--tpos)}
 .t-ib.neg{color:var(--tneg)}
-.t-ib svg{width:15px;height:15px}
+.t-ib svg{width:17px;height:17px;stroke-width:2.4}
 .t-note{grid-area:auto;position:absolute;right:12px;bottom:calc(100% + 8px);max-width:min(320px,calc(100% - 24px));margin:0;padding:10px 12px;border-radius:14px;background:var(--tbg);border:1px solid var(--tline);box-shadow:0 8px 24px rgba(0,0,0,.3);font-size:14px;color:var(--tink)}
 .t-note:not(.open){display:none}
 .t-net{white-space:nowrap;height:38px;display:flex;align-items:center;justify-content:center;font-size:min(32px,calc(100cqi / (var(--n,8) * .47)))}

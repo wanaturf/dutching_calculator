@@ -1001,7 +1001,7 @@ if (typeof module !== 'undefined') module.exports = WTEngine;
 <script>
 {
 const KEY = 'wanaturf.v1';
-const APPVER = { v: '1.37', d: '2026-12-15' };
+const APPVER = { v: '1.38', d: '2026-12-15' };
 const dchipTxt = (c, on) => on ? t().cut + ' ' + cutTxt(c) : t().cut;
 const cutTxt = c => (c > 0 ? '−' : '') + Math.round(c * 100) + lc().pct;
 const CLOTH = [['#D7263D','#fff'],['#F2F2EE','#111'],['#1F5FBF','#fff'],['#F6D02F','#111'],['#1E8A4C','#fff'],['#141414','#F6D02F'],['#F28C28','#111'],['#F4A6C1','#111'],['#2BB3B1','#111'],['#6B3FA0','#fff'],['#A3A8AE','#6E0B1C'],['#B5D334','#111'],['#7A4A2A','#fff'],['#7B1E3A','#F6D02F'],['#C8B88A','#111'],['#8EC5F0','#7A0F22'],['#22337A','#fff'],['#1F4D2B','#F6D02F'],['#3B5BDB','#fff'],['#D4A017','#111']];
@@ -1516,7 +1516,7 @@ function rowHTML(r, i) {
   const cutGroup = `<div class="cst"><button type="button" class="ob" data-k="cut" data-d="-1" aria-label="${esc(L.cutDown)}"${r.manual || r.refund || cv <= 0 ? ' disabled' : ''}>−</button><output class="cv${cv > 0 && !r.refund ? ' on' : ''}">${cutTxt(cv)}</output><button type="button" class="ob" data-k="cut" data-d="1" aria-label="${esc(L.cutUp)}"${r.manual || r.refund || cv >= 0.9 ? ' disabled' : ''}>+</button></div><button type="button" class="cut wide" data-cut="refund" aria-pressed="${r.refund}"${r.manual ? ' disabled' : ''}>${L.refund}</button>`;
   const ob = oddsBounds(r), dMinus = !ob.down, dPlus = !ob.up;
   const stake = r.manual
-    ? `<span class="manw">${ICON_LOCK}<input class="man" value="${esc(r.manualStake)}" inputmode="decimal" autocomplete="off" aria-label="${esc(L.lockOn(who))}"></span>`
+    ? `<span class="manw">${ICON_LOCK}<input class="man" value="${esc(r.manualStake)}" inputmode="decimal" enterkeyhint="done" autocomplete="off" aria-label="${esc(L.lockOn(who))}"></span>`
     : `<button type="button" class="cp" aria-label="${esc(L.copyStake(n))}"><span class="cpi">${ICON_CP}</span><span class="v" data-o="stake">–</span></button>`;
   const dOn = cv > 0 && !r.refund && !noEff.has(r.id);
   const chip = `<button type="button" class="cut rchip" data-cut="refund" aria-pressed="${r.refund}"${r.manual ? ' disabled' : ''}>${L.refund}</button><button type="button" class="dchip${dOn ? ' on' : ''}" aria-haspopup="dialog" aria-label="${esc(L.cutHead + ' ' + who)}"${noEff.has(r.id) || r.manual || r.refund ? ' disabled' : ''}>${dchipTxt(cv, dOn)}</button>`;
@@ -1745,6 +1745,8 @@ rowsEl.addEventListener('keydown', e => {
     return;
   }
   /* Entrée sur une cote, un numéro de tapis ou un nom d'issue (1.30) : même champ de la ligne suivante ; sur la dernière ligne, valide et ferme le clavier */
+  /* Entrée dans la mise verrouillée : valide et ferme le clavier, sans passer à une autre case (demande d'Arnaud, 1.38) */
+  if (e.key === 'Enter' && e.target.classList.contains('man')) { e.preventDefault(); e.target.blur(); return; }
   const kind = e.key === 'Enter' && ['odds', 'n', 'nm'].find(c => e.target.classList.contains(c));
   if (!kind) return;
   e.preventDefault();

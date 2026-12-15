@@ -1356,7 +1356,7 @@ function rowHTML(r, i) {
   const cutGroup = `<div class="cst"><button type="button" class="ob" data-k="cut" data-d="-1" aria-label="${esc(L.cutDown)}"${r.manual || r.refund || cv <= 0 ? ' disabled' : ''}>−</button><output class="cv${cv > 0 && !r.refund ? ' on' : ''}">${cutTxt(cv)}</output><button type="button" class="ob" data-k="cut" data-d="1" aria-label="${esc(L.cutUp)}"${r.manual || r.refund || cv >= 0.9 ? ' disabled' : ''}>+</button></div><button type="button" class="cut wide" data-cut="refund" aria-pressed="${r.refund}"${r.manual ? ' disabled' : ''}>${L.refund}</button>`;
   const ob = oddsBounds(r), dMinus = !ob.down, dPlus = !ob.up;
   const stake = r.manual
-    ? `<span class="manw">${ICON_LOCK}<input class="man" value="${esc(r.manualStake)}" inputmode="decimal" autocomplete="off" aria-label="${esc(L.lockOn(who))}"></span>`
+    ? `<span class="manw">${ICON_LOCK}<input class="man" value="${esc(r.manualStake)}" inputmode="decimal" enterkeyhint="done" autocomplete="off" aria-label="${esc(L.lockOn(who))}"></span>`
     : `<button type="button" class="cp" aria-label="${esc(L.copyStake(n))}"><span class="cpi">${ICON_CP}</span><span class="v" data-o="stake">–</span></button>`;
   const dOn = cv > 0 && !r.refund && !noEff.has(r.id);
   const chip = `<button type="button" class="cut rchip" data-cut="refund" aria-pressed="${r.refund}"${r.manual ? ' disabled' : ''}>${L.refund}</button><button type="button" class="dchip${dOn ? ' on' : ''}" aria-haspopup="dialog" aria-label="${esc(L.cutHead + ' ' + who)}"${noEff.has(r.id) || r.manual || r.refund ? ' disabled' : ''}>${dchipTxt(cv, dOn)}</button>`;
@@ -1585,6 +1585,8 @@ rowsEl.addEventListener('keydown', e => {
     return;
   }
   /* Entrée sur une cote, un numéro de tapis ou un nom d'issue (1.30) : même champ de la ligne suivante ; sur la dernière ligne, valide et ferme le clavier */
+  /* Entrée dans la mise verrouillée : valide et ferme le clavier, sans passer à une autre case (demande d'Arnaud, 1.38) */
+  if (e.key === 'Enter' && e.target.classList.contains('man')) { e.preventDefault(); e.target.blur(); return; }
   const kind = e.key === 'Enter' && ['odds', 'n', 'nm'].find(c => e.target.classList.contains(c));
   if (!kind) return;
   e.preventDefault();

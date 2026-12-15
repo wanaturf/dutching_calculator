@@ -938,7 +938,7 @@ if (typeof module !== 'undefined') module.exports = WTEngine;
 <script>
 {
 const KEY = 'wanaturf.v1';
-const APPVER = { v: '1.22', d: '2026-12-15' };
+const APPVER = { v: '1.23', d: '2026-12-15' };
 const dchipTxt = (c, on) => on ? t().cut + ' ' + cutTxt(c) : t().cut;
 const cutTxt = c => (c > 0 ? '−' : '') + Math.round(c * 100) + (S.lang === 'fr' ? '\u00a0%' : '%');
 const CLOTH = [['#D7263D','#fff'],['#F2F2EE','#111'],['#1F5FBF','#fff'],['#F6D02F','#111'],['#1E8A4C','#fff'],['#141414','#F6D02F'],['#F28C28','#111'],['#F4A6C1','#111'],['#2BB3B1','#111'],['#6B3FA0','#fff'],['#A3A8AE','#6E0B1C'],['#B5D334','#111'],['#7A4A2A','#fff'],['#7B1E3A','#F6D02F'],['#C8B88A','#111'],['#8EC5F0','#7A0F22'],['#22337A','#fff'],['#1F4D2B','#F6D02F'],['#3B5BDB','#fff'],['#D4A017','#111']];
@@ -984,7 +984,7 @@ const TX = {
     shareBtn: 'Share', shareLbl: 'Share my stakes', shareTitle: 'Share my stakes', shareGo: 'Share', copyImg: 'Copy image', dlImg: 'Download', copyTxt: 'Copy text',
     imgCopied: 'Image copied', imgSaved: 'Image downloaded', pcNote: 'Paste the image into WhatsApp Web, an email or a message.',
     anyWin: 'whatever the winner', anyWinSp: 'whatever the result', noComm: 'No commission', commDed: r => `${r} commission deducted`, madeWith: 'Calculated with WanaTurf',
-    colNo: 'No.', colSel: 'Selection', colOdds: 'Odds', colStake: 'Stake', fileName: 'wanaturf-stakes'
+    txtStakes: 'My stakes', txtOdds: 'odds', colNo: 'No.', colSel: 'Selection', colOdds: 'Odds', colStake: 'Stake', fileName: 'wanaturf-stakes'
   },
   fr: {
     how: 'Comment ça marche ?', howSub: 'Revoir la présentation du dutching',
@@ -1017,7 +1017,7 @@ const TX = {
     shareBtn: 'Partager', shareLbl: 'Partager mes mises', shareTitle: 'Partager mes mises', shareGo: 'Partager', copyImg: 'Copier l’image', dlImg: 'Télécharger', copyTxt: 'Copier le texte',
     imgCopied: 'Image copiée', imgSaved: 'Image téléchargée', pcNote: 'Colle l’image dans WhatsApp Web, un mail ou un message.',
     anyWin: 'quel que soit le gagnant', anyWinSp: 'quel que soit le résultat', noComm: 'Sans commission', commDed: r => `Commission ${r} déduite`, madeWith: 'Calculé avec WanaTurf',
-    colNo: 'N°', colSel: 'Sélection', colOdds: 'Cote', colStake: 'Mise', fileName: 'wanaturf-mises'
+    txtStakes: 'Mes mises', txtOdds: 'cote', colNo: 'N°', colSel: 'Sélection', colOdds: 'Cote', colStake: 'Mise', fileName: 'wanaturf-mises'
   }
 };
 
@@ -1840,15 +1840,16 @@ function shareData() {
   };
 }
 function shareText(d) {
-  const L = t(), sep = S.lang === 'fr' ? ' : ' : ': ';
-  const lines = ['WanaTurf · ' + d.head];
+  // Lisible dans WhatsApp, SMS ou mail (1.23) : mise totale en tête, puis les mises, puis les gains, séparés par des lignes vides.
+  const L = t(), fr = S.lang === 'fr', sep = fr ? '\u00a0: ' : ': ';
+  const lines = [(sp() ? '⚽ ' : '🏇 ') + 'WanaTurf · ' + d.head, '', '💰 ' + L.totalStake + sep + d.total, '', '🎯 ' + L.txtStakes];
   d.rows.forEach(r => {
-    const who = sp() ? r.who : (S.lang === 'fr' ? 'N°' : 'No. ') + r.who;
-    lines.push(who + (r.odds ? (S.lang === 'fr' ? ' à ' : ' @ ') + r.odds : '') + (r.tag ? ' (' + r.tag + ')' : '') + sep + r.stake);
+    const who = sp() ? r.who : (fr ? 'N°' : 'No. ') + r.who;
+    lines.push('• ' + who + (r.odds ? ' · ' + L.txtOdds + ' ' + r.odds : '') + (r.tag ? ' (' + r.tag + ')' : '') + ' → ' + r.stake);
   });
-  lines.push(L.totalStake + sep + d.total);
-  lines.push(L.net + sep + d.net + ' ' + d.sub);
+  lines.push('', (d.neg || d.loss ? '⚠️ ' : '✅ ') + L.net + sep + d.net, d.sub);
   if (d.sub2) lines.push(d.sub2);
+  lines.push(L.ret + sep + d.ret + ' · ' + L.finalOdds + sep + d.fo, d.comm, '', L.madeWith);
   return plain(lines.join('\n'));
 }
 function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }

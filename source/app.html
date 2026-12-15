@@ -587,9 +587,12 @@ let uid = 0;
 const newRow = () => ({ id: ++uid, num: '', name: '', odds: '', cut: '', refund: false, manual: false, manualStake: '', showCut: false });
 /* Lignes par défaut : Sport 3 (téléphone et PC) ; Turf 7 sur PC, 2 sur téléphone */
 /* Turf sur téléphone : autant de lignes que l'écran en montre sans défiler (2 à 4), avec un espace avant le ticket.
-   Calculé une fois à l'ouverture (le clavier réduit la hauteur ensuite). 344 px (361 sous 375 px de large) = en-tête + ticket + barre des volets ; 102 px = carte + écart. */
-const PHONE_ROWS = Math.max(2, Math.min(4, Math.floor((window.innerHeight - (window.innerWidth < 375 ? 361 : 344) - 16 + 10) / 102)));
-const defRows = (v = S.vol) => v === 'sport' ? 3 : window.matchMedia('(min-width:1024px)').matches ? 7 : PHONE_ROWS;
+   344 px (361 sous 375 px de large) = en-tête + ticket + barre des volets ; 102 px = carte + écart.
+   Hauteur retenue : la plus grande vue pour la largeur actuelle. Le clavier réduit la hauteur (ignoré) ; la barre d'adresse
+   du navigateur qui se cache, ou l'appli installée qui s'ouvre en plein écran, l'augmentent (pris en compte, voir fitBlankRows). */
+let refW = window.innerWidth, refH = window.innerHeight;
+const phoneRows = () => Math.max(2, Math.min(4, Math.floor((refH - (refW < 375 ? 361 : 344) - 16 + 10) / 102)));
+const defRows = (v = S.vol) => v === 'sport' ? 3 : window.matchMedia('(min-width:1024px)').matches ? 7 : phoneRows();
 const freshRows = v => Array.from({ length: defRows(v) }, newRow);
 /* Chaque volet (turf, sport) garde ses réglages de calcul et sa liste ; langue, devise et thème sont communs.
    Enregistrement v3 : { v: 3, vol, lang, cur, theme, vols: { turf: {…}, sport: {…} } }.
@@ -1116,7 +1119,7 @@ function setVol(v) {
   Object.assign(S, volState(S.vols[v], v));
   S.vol = v; document.documentElement.dataset.vol = v;
   clearTimeout(toastTimer); $('toast').hidden = true; undoFn = null;  // « Annuler » ne doit jamais remettre une liste dans l'autre volet
-  closeMenus(); applyStatic(); renderRows(); update();
+  closeMenus(); applyStatic(); renderRows(); update(); fitBlankRows();
 }
 $('tabbar').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setVol(b.dataset.vol); });
 $('modeSeg').addEventListener('click', e => {
@@ -1285,7 +1288,22 @@ if (splash) {
   setTimeout(drop, document.documentElement.classList.contains('nosplash') ? 0 : 3500);
 }
 
+/* Liste Turf encore vide sur téléphone : nombre de lignes ajusté à la hauteur réelle de l'écran. Sert quand la liste a été
+   créée dans le navigateur avec la barre d'adresse (3 lignes) puis ouverte dans l'appli installée, qui a plus de hauteur.
+   Ne touche jamais une liste où quelque chose est saisi, ni pendant une saisie (clavier ouvert). */
+const blankRow = r => !r.num && !r.name && !r.odds && !r.cut && !r.refund && !r.manual && !r.showCut;
+function fitBlankRows() {
+  if (window.innerWidth !== refW) { refW = window.innerWidth; refH = window.innerHeight; } else refH = Math.max(refH, window.innerHeight);
+  if (S.vol !== 'turf' || !narrow.matches) return;
+  const a = document.activeElement; if (a && a.matches && a.matches('input')) return;
+  if (S.rows.length > 4 || S.rows.length === defRows() || !S.rows.every(blankRow)) return;
+  S.rows = freshRows(); closeMenus(); renderRows(); update();
+}
+window.addEventListener('resize', fitBlankRows);
+window.addEventListener('pageshow', fitBlankRows);
+
 renderAll();
+fitBlankRows();
 }
 </script>
 </body>

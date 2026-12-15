@@ -978,8 +978,8 @@ $('rowMenu').addEventListener('click', e => {
     Object.assign(r, { num: '', name: '', odds: '', cut: '', refund: false, manual: false, manualStake: '', showCut: false });
     renderRows();
   } else if (b.dataset.act === 'remove' && S.rows.length > 2) {
-    S.rows.splice(i, 1);
-    renderRows();
+    removeRow(i);
+    return;
   }
   update();
 });
@@ -1037,11 +1037,18 @@ function swipeEnd(e, cancel) {
     s.bg.remove(); rowsEl.classList.remove('swiping');
     const i = S.rows.findIndex(r => r.id === s.id);
     if (i < 0 || S.rows.length <= 2) { renderRows(); update(); return; }
-    const gone = JSON.stringify(S.rows[i]), vol = S.vol;
-    S.rows.splice(i, 1);
-    renderRows(); update();
-    toast(t().removed, () => { if (S.vol !== vol) return; const r = Object.assign(JSON.parse(gone), { id: ++uid }); S.rows.splice(Math.min(i, S.rows.length), 0, r); renderRows(); update(); });
+    removeRow(i);
   }, 190);
+}
+/* Remove row i (menu ⋮ or swipe), with « Annuler » for 3 s.
+   Turf: the other horses keep their number. A horse with no number typed shows its position (placeholder),
+   so before removing we write that number in, otherwise the horses below would be renumbered. */
+function removeRow(i) {
+  const before = JSON.stringify(S.rows), vol = S.vol;
+  if (S.vol !== 'sport') S.rows.forEach((r, k) => { if (!r.num) r.num = String(k + 1); });
+  S.rows.splice(i, 1);
+  renderRows(); update();
+  toast(t().removed, () => { if (S.vol !== vol) return; S.rows = JSON.parse(before).map(r => Object.assign(r, { id: ++uid })); renderRows(); update(); });
 }
 rowsEl.addEventListener('pointerup', e => swipeEnd(e, false));
 rowsEl.addEventListener('pointercancel', e => swipeEnd(e, true));

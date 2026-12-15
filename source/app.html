@@ -336,14 +336,13 @@ body.typing .t-stats,body.typing .t-note{display:none}
 .t-comm .box{grid-area:box;height:38px;padding:0 9px;border-radius:19px;border-color:var(--tline);gap:2px}
 .t-comm .box input{font-size:19px;min-width:0;text-align:right}
 .t-info{text-align:center;min-width:0;container-type:inline-size;align-self:start;display:grid;gap:5px}
-/* Phrase « … si le n°3 ou le n°5 gagne » : icône ⓘ (ou ⚠ rouge si perte) à côté de « Gain net », la phrase s'ouvre en bulle au-dessus du ticket. */
+/* Phrase « … si le n°3 ou le n°5 gagne » : icône ⓘ (ou ⚠ rouge si perte) à côté de « Gain net », qui ouvre la fenêtre #winDlg (gain selon le gagnant). */
 .t-info .t-lab{display:flex;align-items:center;justify-content:center;gap:3px}
 .t-info .t-lab span{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .t-ib:not([hidden]){display:inline-grid;place-items:center;flex:none;width:18px;height:18px;margin:-8px -4px;padding:8px 4px;box-sizing:content-box;border:0;background:none;color:var(--tpos)}
 .t-ib.neg{color:var(--tneg)}
 .t-ib svg{width:17px;height:17px;stroke-width:2.4}
-.t-note{grid-area:auto;position:absolute;right:12px;bottom:calc(100% + 8px);max-width:min(320px,calc(100% - 24px));margin:0;padding:10px 12px;border-radius:14px;background:var(--tbg);border:1px solid var(--tline);box-shadow:0 8px 24px rgba(0,0,0,.3);font-size:14px;color:var(--tink)}
-.t-note:not(.open){display:none}
+.t-note{display:none!important}
 .t-net{white-space:nowrap;height:38px;display:flex;align-items:center;justify-content:center;font-size:min(32px,calc(100cqi / (var(--n,8) * .47)))}
 .t-stats{text-align:center}
 .t-stats>div{min-width:0}
@@ -368,7 +367,7 @@ body.typing .t-stats,body.typing .t-note{display:none}
   <div class="t-amt" id="tAmt"><p class="t-lab" id="tAmtLbl"></p></div>
   <div class="t-comm" id="tComm"></div>
   <div class="t-info" aria-live="polite">
-    <p class="t-lab" id="netLabel"><span data-t="net">Net profit</span><button type="button" class="t-ib" id="tInfo" aria-controls="tNote" aria-expanded="false" hidden></button></p>
+    <p class="t-lab" id="netLabel"><span data-t="net">Net profit</span><button type="button" class="t-ib" id="tInfo" aria-haspopup="dialog" hidden></button></p>
     <p class="t-net" id="tNet">—</p>
   </div>
   <p class="t-note" id="tNote" aria-live="polite"></p>
@@ -424,6 +423,35 @@ body.typing .tabbar{display:none}
 #ver2{margin-top:4px;font-size:12px}
 </style>
 <div class="scrim" id="scrim" hidden></div>
+<style>
+/* Fenêtre « gain selon le gagnant » (téléphone, icône à côté de « Gain net ») */
+.wdlg{position:fixed;z-index:72;left:50%;top:50%;transform:translate(-50%,-50%);width:min(360px,calc(100% - 32px));max-height:calc(100dvh - 48px);overflow-y:auto;box-sizing:border-box;padding:22px 18px 18px;border-radius:24px;background:var(--card);border:1px solid var(--line);box-shadow:0 24px 60px rgba(0,0,0,.45);display:grid;gap:14px;text-align:center}
+.wdlg[hidden]{display:none}
+.wd-ic{justify-self:center;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;color:var(--tpos);background:color-mix(in srgb,var(--tpos) 16%,transparent)}
+.wd-ic svg{width:30px;height:30px}
+.wdlg.neg .wd-ic{color:var(--tneg);background:color-mix(in srgb,var(--tneg) 16%,transparent)}
+.wdlg h2{margin:0;font:700 22px/1.15 'Barlow Condensed',sans-serif;color:var(--ink)}
+.wd-sub{margin:-6px 0 0;font-size:14px;line-height:1.35;color:var(--muted)}
+.wdlg.neg .wd-sub{color:var(--tneg);font-weight:600}
+.wd-list{display:grid;gap:6px;margin:0;padding:0;list-style:none;text-align:left}
+.wd-head{display:flex;justify-content:space-between;padding:0 12px;font-size:12px;color:var(--muted)}
+.wd-row{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 12px;border-radius:14px;background:var(--field);border:1px solid transparent}
+.wd-row.low{border-color:var(--line)}
+.wd-row.loss{border-color:var(--tneg);background:color-mix(in srgb,var(--tneg) 12%,var(--field))}
+.wd-no{flex:none;min-width:34px;height:30px;padding:0 6px;box-sizing:border-box;border-radius:7px;display:grid;place-items:center;font:700 19px/1 'Barlow Condensed',sans-serif}
+.wd-nm{flex:none;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;color:var(--ink)}
+.wd-tag{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:var(--muted)}
+.wd-v{margin-left:auto;flex:none;font:700 21px/1 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums;color:var(--muted)}
+.wd-v.pos{color:var(--tpos)}.wd-v.neg{color:var(--tneg)}
+.wd-ok{height:48px;border:0;border-radius:24px;background:var(--grad);color:#1A1405;font-weight:700;font-size:16px}
+</style>
+<section class="wdlg" id="winDlg" role="dialog" aria-modal="true" aria-labelledby="wdTitle" hidden>
+  <div class="wd-ic" id="wdIc"></div>
+  <h2 id="wdTitle"></h2>
+  <p class="wd-sub" id="wdSub"></p>
+  <div><div class="wd-head"><span id="wdH1"></span><span id="wdH2"></span></div><ul class="wd-list" id="wdList"></ul></div>
+  <button type="button" class="wd-ok" id="wdOk"></button>
+</section>
 <section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden>
   <div class="sh-top"><h2 id="sheetTitle" data-t="settings">Settings</h2><button type="button" class="x" id="sheetClose"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="sh-row"><p id="shLang" data-t="language">Language</p><div class="seg" role="group" aria-labelledby="shLang"><button type="button" data-set="lang" data-val="en" lang="en">English</button><button type="button" data-set="lang" data-val="fr" lang="fr">Français</button></div></div>
@@ -506,6 +534,7 @@ const TX = {
     oddsFormat: 'Odds format', tenthsEx: 'Tenths (3.5)', hundredthsEx: 'Hundredths (3.45)', ex1: '3.5', ex2: '3.45', tenthTip: 'Odds in tenths (3.5)', hundredthTip: 'Odds in hundredths (3.45)', oddsUp: 'Raise the odds', oddsDown: 'Lower the odds', cutUp: 'Increase the profit cut', cutDown: 'Reduce the profit cut', cutShow: 'Add a profit cut', cutHide: 'Remove the profit cut',
     clearBtn: 'Clear', volTurf: 'Horse racing', volSport: 'Sports', volNav: 'Bet type', namePh: 'e.g. PSG', outcome: 'Outcome', clearLbl: 'Clear all selections', cleared: 'Selections cleared', undo: 'Undo',
     instTitle: 'Install WanaTurf', instAndroid: 'Add it to your home screen. It also works offline.', instIOS: 'Tap Share', instIOS2: '(or “···” then Share), then “Add to Home Screen”.', instGo: 'Install', instClose: 'Not now', no: 'No.', odds: 'Odds', chance: 'Chance', cut: 'Cut', cutHead: 'Profit cut',
+    winTitle: 'Your profit depends on the winner', lossTitle: 'Watch out: you could lose', winCol: 'If this wins', winColSp: 'Result', winNet: 'Net profit', gotIt: 'Got it', infoBtn: 'Profit for each winner',
     stake: 'Stake', ret: 'Return', gross: 'Gross', refund: 'Refund', runner: 'Runner number', options: n => sp() ? `Options: ${n}` : `Options for No. ${n}`,
     manualOn: 'Set stake manually', manualOff: 'Back to automatic stake', clear: 'Clear', remove: 'Remove', removed: 'Row removed', keepTwo: 'At least 2 rows',
     lossLine: (n, v) => sp() ? `If the result is ${n}: loss of ${v}` : `If No. ${n} wins: loss of ${v}`, net: 'Net profit', finalOdds: 'Final odds', commStat: 'Commission', totalStat: 'Total stake',
@@ -528,6 +557,7 @@ const TX = {
     oddsFormat: 'Format des cotes', tenthsEx: 'Dixièmes (3,5)', hundredthsEx: 'Centièmes (3,45)', ex1: '3,5', ex2: '3,45', tenthTip: 'Cotes au dixième (3,5)', hundredthTip: 'Cotes au centième (3,45)', oddsUp: 'Monter la cote', oddsDown: 'Baisser la cote', cutUp: 'Augmenter la décote', cutDown: 'Diminuer la décote', cutShow: 'Ajouter une décote', cutHide: 'Retirer la décote',
     clearBtn: 'Vider', volTurf: 'Paris hippiques', volSport: 'Paris sportifs', volNav: 'Type de pari', namePh: 'Ex. : PSG', outcome: 'Issue', clearLbl: 'Vider toutes les sélections', cleared: 'Sélections vidées', undo: 'Annuler',
     instTitle: 'Installer WanaTurf', instAndroid: 'Ajoute-la à ton écran d’accueil. Elle marche aussi hors connexion.', instIOS: 'Touche Partager', instIOS2: '(ou « ··· » puis Partager), puis « Sur l’écran d’accueil ».', instGo: 'Installer', instClose: 'Plus tard', no: 'N°', odds: 'Cote', chance: 'Chance', cut: 'Décote', cutHead: 'Décote',
+    winTitle: 'Ton gain dépend du gagnant', lossTitle: 'Attention : perte possible', winCol: 'S’il gagne', winColSp: 'Résultat', winNet: 'Gain net', gotIt: 'Compris', infoBtn: 'Gain selon le gagnant',
     stake: 'Mise', ret: 'Retour', gross: 'Brut', refund: 'Remboursé', runner: 'Numéro du partant', options: n => sp() ? `Options : ${n}` : `Options du n°${n}`,
     manualOn: 'Saisir la mise à la main', manualOff: 'Revenir au calcul automatique', clear: 'Vider', remove: 'Supprimer', removed: 'Ligne supprimée', keepTwo: 'Au moins 2 lignes',
     lossLine: (n, v) => sp() ? `Si le résultat est ${n} : perte de ${v}` : `Si le n°${n} gagne : perte de ${v}`, net: 'Gain net', finalOdds: 'Cote finale', commStat: 'Commission', totalStat: 'Mise totale',
@@ -727,7 +757,8 @@ function update() {
   if (S.mode === 'target' && res.ok) { $('amountHintLbl').textContent = L.targetTotal; $('amountHintVal').textContent = money(res.total); }
 
   // ticket
-  const net = $('tNet'), note = $('tNote'), open = note.classList.contains('open');
+  const net = $('tNet'), note = $('tNote');
+  lastRes = res;
   $('clearAll').disabled = S.rows.length === defRows() && S.rows.every(r => !r.num && !r.name && !r.odds && !r.cut && !r.refund && !r.manual);
   if (res.ok) {
     const ns = money(sm.net, true);
@@ -742,13 +773,13 @@ function update() {
       note.className = 't-note';
       note.textContent = L.ifWins(money(sm.worstNet, true), names(sm.worstRows));
     } else { note.className = 't-note'; note.textContent = ''; }
-    setInfo(open);
+    setInfo();
   } else {
     net.textContent = money(0); net.style.setProperty('--n', net.textContent.length);
     net.className = 't-net none';
     note.className = 't-note';
     note.textContent = '';
-    setInfo(false);
+    setInfo();
   }
   const stats = S.mode === 'target'
     ? [[L.totalStat, res.ok ? money(res.total) : '—'], [L.ret, res.ok ? money(sm.netReturn) : '—'], [L.finalOdds, res.ok ? odd3(sm.finalOdds) : '—']]
@@ -1005,19 +1036,42 @@ function addRow(focus) {
   if (!focus) { const el = document.querySelector(`.sel[data-id="${r.id}"]`); if (el) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
 }
 $('add').addEventListener('click', () => addRow(false));
-// Icône à côté de « Gain net » (téléphone) : ⓘ ou ⚠ si perte ; un toucher ouvre ou ferme la phrase en bulle.
-function setInfo(open) {
+// Icône à côté de « Gain net » (téléphone) : ⓘ verte, ou ⚠ rouge si perte ; un toucher ouvre la fenêtre
+// « gain selon le gagnant » : titre, phrase du ticket et gain net de chaque sélection (affichage seul, aucun calcul).
+let lastRes = null;
+function setInfo() {
   const note = $('tNote'), ib = $('tInfo'), neg = note.classList.contains('neg'), has = !!note.textContent;
   ib.hidden = !has;
   ib.className = 't-ib' + (neg ? ' neg' : '');
   ib.innerHTML = neg ? ICON_WARN : ICON_INFO;
-  ib.setAttribute('aria-label', note.textContent);
-  note.classList.toggle('open', has && open);
-  ib.setAttribute('aria-expanded', String(has && open));
+  ib.setAttribute('aria-label', t().infoBtn);
+  if (!has) closeWin(); else if (!$('winDlg').hidden) fillWin();
 }
-$('tInfo').addEventListener('click', e => { e.stopPropagation(); setInfo(!$('tNote').classList.contains('open')); });
-document.addEventListener('click', e => { if (!e.target.closest('#tNote')) setInfo(false); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') setInfo(false); });
+function fillWin() {
+  const L = t(), res = lastRes, note = $('tNote'), neg = note.classList.contains('neg'), dlg = $('winDlg');
+  if (!res || !res.ok) return;
+  dlg.classList.toggle('neg', neg);
+  $('wdIc').innerHTML = neg ? ICON_WARN : ICON_INFO;
+  $('wdTitle').textContent = neg ? L.lossTitle : L.winTitle;
+  $('wdSub').textContent = note.textContent;
+  $('wdH1').textContent = sp() ? L.winColSp : L.winCol; $('wdH2').textContent = L.winNet;
+  $('wdOk').textContent = L.gotIt;
+  const low = new Set(res.summary.worstRows);
+  $('wdList').innerHTML = res.rows.filter(o => o.active && !o.invalid).map(o => {
+    const r = S.rows[o.i], v = money(o.net, true), cls = v.startsWith('−') ? 'neg' : v.startsWith('+') ? 'pos' : '';
+    const tag = r.refund ? L.refund : (+r.cut > 0 ? L.cut + ' −' + Math.round(r.cut * 100) + (S.lang === 'fr' ? ' %' : '%') : '');
+    let who;
+    if (S.vol === 'sport') who = `<span class="wd-nm">${esc(label(r, o.i))}</span>`;
+    else { const [bg, fg] = clothOf(label(r, o.i)); who = `<span class="wd-no" style="background:${bg};color:${fg}">${esc(label(r, o.i))}</span>`; }
+    return `<li class="wd-row${cls === 'neg' ? ' loss' : low.has(o.i) && !res.summary.uniform ? ' low' : ''}">${who}<span class="wd-tag">${esc(tag)}</span><span class="wd-v ${cls}">${esc(v)}</span></li>`;
+  }).join('');
+}
+function openWin() { closeMenus(); fillWin(); $('scrim').hidden = false; $('winDlg').hidden = false; $('wdOk').focus({ preventScroll: true }); }
+function closeWin() { if ($('winDlg').hidden) return; $('winDlg').hidden = true; if ($('sheet').hidden) $('scrim').hidden = true; }
+$('tInfo').addEventListener('click', e => { e.stopPropagation(); openWin(); });
+$('wdOk').addEventListener('click', () => { closeWin(); $('tInfo').focus({ preventScroll: true }); });
+$('scrim').addEventListener('click', closeWin);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeWin(); });
 $('clearAll').addEventListener('click', () => {
   const before = JSON.stringify(S.rows);
   S.rows = freshRows();

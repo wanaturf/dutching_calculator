@@ -1214,17 +1214,23 @@ const slipObs = new ResizeObserver(setTh);
 slipObs.observe($('ticket')); slipObs.observe($('tabbar'));
 narrow.addEventListener('change', setTh);
 /* Barre des volets cachée au défilement : téléphone seulement (écran de moins de 600 px de petit côté), jamais sur tablette ni PC.
-   Vers le bas (plus de 12 px d'affilée, hors du haut de la page) : cachée ; vers le haut (8 px) ou en haut de page : de retour. */
+   Vers le bas (plus de 12 px d'affilée, hors du haut de la page) : cachée tout de suite.
+   Vers le haut : elle ne revient qu'une fois le défilement terminé (doigt levé et page immobile depuis 250 ms), ou en haut de page. */
 const navAuto = () => narrow.matches && Math.min(screen.width, screen.height) < 600;
-let navY = window.scrollY, navRun = 0;
+let navY = window.scrollY, navRun = 0, navUp = false, navTouch = false, navT = 0;
 const navShow = on => document.body.classList.toggle('navhide', !on);
+const navLater = () => { clearTimeout(navT); if (navUp) navT = setTimeout(() => { if (!navTouch && navUp) { navUp = false; navShow(true); } }, 250); };
 window.addEventListener('scroll', () => {
   const y = window.scrollY, d = y - navY; navY = y;
-  if (!navAuto() || y <= 40 || document.documentElement.scrollHeight <= innerHeight + 2) { navRun = 0; navShow(true); return; }
+  if (!navAuto() || y <= 40 || document.documentElement.scrollHeight <= innerHeight + 2) { navRun = 0; navUp = false; clearTimeout(navT); navShow(true); return; }
   if (!d) return;
   navRun = (navRun > 0) === (d > 0) ? navRun + d : d;
-  if (navRun > 12) navShow(false); else if (navRun < -8) navShow(true);
+  if (navRun > 12) { navUp = false; navShow(false); } else if (navRun < -8) navUp = true;
+  navLater();
 }, { passive: true });
+document.addEventListener('touchstart', () => { navTouch = true; clearTimeout(navT); }, { passive: true });
+document.addEventListener('touchend', e => { navTouch = e.touches.length > 0; navLater(); }, { passive: true });
+document.addEventListener('touchcancel', () => { navTouch = false; navLater(); }, { passive: true });
 narrow.addEventListener('change', () => { if (!navAuto()) navShow(true); });
 
 /* install on phone (Netlify build only) */

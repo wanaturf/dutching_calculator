@@ -43,9 +43,16 @@ with sync_playwright() as p:
                 pg.screenshot(path=f'{out}/{tag}-2-descendu.png')
                 pg.evaluate('scrollBy(0, -5)'); pg.wait_for_timeout(50)
                 chk(pg.evaluate(JS)['hide'], f'{tag} : reste cachée pour 5 px vers le haut')
-                for _ in range(2): pg.evaluate('scrollBy(0, -6)'); pg.wait_for_timeout(30)
+                # doigt posé : on remonte, elle reste cachée tant que le doigt n'est pas levé
+                pg.evaluate("document.dispatchEvent(new TouchEvent('touchstart', {touches: [new Touch({identifier: 1, target: document.body, clientX: 100, clientY: 300})]}))")
+                for _ in range(4): pg.evaluate('scrollBy(0, -6)'); pg.wait_for_timeout(30)
+                pg.wait_for_timeout(500)
+                chk(pg.evaluate(JS)['hide'], f'{tag} : remonte doigt posé, reste cachée')
+                pg.evaluate("document.dispatchEvent(new TouchEvent('touchend', {touches: []}))")
+                pg.wait_for_timeout(100)
+                chk(pg.evaluate(JS)['hide'], f'{tag} : doigt levé, encore cachée 100 ms après')
                 pg.wait_for_timeout(400); s2 = pg.evaluate(JS)
-                chk(not s2['hide'] and abs(s2['nb'] - s2['vh']) < 1 and abs(s2['tb'] - s2['nt']) < 1, f'{tag} : revient en remontant un peu')
+                chk(not s2['hide'] and abs(s2['nb'] - s2['vh']) < 1 and abs(s2['tb'] - s2['nt']) < 1, f'{tag} : revient une fois le défilement terminé')
                 pg.screenshot(path=f'{out}/{tag}-3-remonte.png')
                 # clavier ouvert : la barre disparaît (déjà le cas avant), le ticket reste collé en bas
                 for _ in range(10): pg.evaluate('scrollBy(0, 30)'); pg.wait_for_timeout(30)

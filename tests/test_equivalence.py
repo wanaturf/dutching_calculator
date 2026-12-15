@@ -1,4 +1,4 @@
-"""Vérifie que les calculs de WanaTurf donnent les mêmes résultats que l'ancienne calculatrice.
+"""Vérifie que les calculs d’Equilibet donnent les mêmes résultats que l'ancienne calculatrice.
 
 Tire des centaines de cas au hasard (mise fixe, gain visé, remboursé, commission)
 et compare mises, retours et gains au centime près. Les cas avec décote ne sont pas comparés :

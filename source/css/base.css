@@ -1,5 +1,5 @@
-:root{--bg:#08112C;--card:#0F1B3E;--field:#16264F;--line:#24345E;--ink:#EEF1F8;--muted:#9AA7C7;--gold:#D3B34C;--gink:#E3C66C;--pos:#5FD49B;--neg:#FF8A80;--negbg:rgba(255,138,128,.13);--sel:#2A3040;--ring:rgba(255,255,255,.16);--tbg:#0F1B3E;--tink:#EEF1F8;--tmuted:#9AA7C7;--tline:#24345E;--tpos:#5FD49B;--tneg:#FF8A80;--grad:linear-gradient(90deg,#D3B34C,#F2E3BB);--logo:#E2C46E;--word:#E2C46E;--warn:#F0A030;color-scheme:dark}
-:root[data-mode=light]{--bg:#F1F3F8;--card:#FFFFFF;--field:#F7F7F8;--line:#DDE2EC;--ink:#08112C;--muted:#55607E;--gold:#C9A640;--gink:#8A6A10;--pos:#157548;--neg:#C62828;--negbg:#FDECEC;--sel:#FAF3DE;--ring:rgba(8,17,44,.14);--tbg:#FFFFFF;--tink:#08112C;--tmuted:#55607E;--tline:#DDE2EC;--tpos:#157548;--tneg:#C62828;--logo:#B08A2A;--word:#08112C;--warn:#B86A00;color-scheme:light}
+:root{--bet:#F2F4F8;--wcg:var(--gink);--bg:#08112C;--card:#0F1B3E;--field:#16264F;--line:#24345E;--ink:#EEF1F8;--muted:#9AA7C7;--gold:#D3B34C;--gink:#E3C66C;--pos:#5FD49B;--neg:#FF8A80;--negbg:rgba(255,138,128,.13);--sel:#2A3040;--ring:rgba(255,255,255,.16);--tbg:#0F1B3E;--tink:#EEF1F8;--tmuted:#9AA7C7;--tline:#24345E;--tpos:#5FD49B;--tneg:#FF8A80;--grad:linear-gradient(90deg,#D3B34C,#F2E3BB);--logo:#E2C46E;--word:#E2C46E;--warn:#F0A030;color-scheme:dark}
+:root[data-mode=light]{--bet:var(--gink);--bg:#F1F3F8;--card:#FFFFFF;--field:#F7F7F8;--line:#DDE2EC;--ink:#08112C;--muted:#55607E;--gold:#C9A640;--gink:#8A6A10;--pos:#157548;--neg:#C62828;--negbg:#FDECEC;--sel:#FAF3DE;--ring:rgba(8,17,44,.14);--tbg:#FFFFFF;--tink:#08112C;--tmuted:#55607E;--tline:#DDE2EC;--tpos:#157548;--tneg:#C62828;--logo:#B08A2A;--word:#08112C;--warn:#B86A00;color-scheme:light}
 body::before{content:"";position:fixed;z-index:90;top:0;left:0;right:0;height:env(safe-area-inset-top);background:#08112C}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -17,7 +17,7 @@ button{cursor:pointer;touch-action:manipulation}
 .sp-emb .pc{stroke-dasharray:100;stroke-dashoffset:100;animation:spDraw .45s ease-out forwards}
 .sp-emb .p1{animation-delay:.15s}.sp-emb .p2{animation-delay:.5s}.sp-emb .p3{animation-delay:.85s}
 .sp-emb .pct{transform-origin:50px 50px;transform:scale(0);animation:spPop .4s cubic-bezier(.3,1.6,.5,1) 1.25s forwards}
-.sp-word{display:block;width:204px;height:34px;color:var(--word)}
+.sp-word{display:block;width:179px;height:43px;color:var(--word)}
 .sp-sub{margin:7px 0 0;font-size:16px;line-height:1.2;color:var(--muted);text-align:left}
 /* 1.20 : le dutching en une image (3 mises, le même retour), animé après le logo ; montants remplis par le script */
 .sp-demo{margin:34px 0 0;display:flex;align-items:center;justify-content:center;gap:12px;font:700 20px/1 'Barlow Condensed',sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
@@ -51,3 +51,6 @@ html.turn body{overflow:hidden}
 @keyframes turnPh{0%,25%{transform:rotate(-90deg)}55%,100%{transform:rotate(0)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media (prefers-reduced-motion:reduce){.sp-emb .pc{stroke-dashoffset:0}.sp-emb .pct{transform:none}}
+
+/* Crédit « WanaCreations » (symbole #wcr) dans le texte : hauteur des capitales, posé sur la ligne de base */
+.wcw{display:inline-block;height:.82em;width:6.69em;vertical-align:baseline;color:var(--ink);overflow:visible}

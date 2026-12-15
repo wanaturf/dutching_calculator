@@ -4,7 +4,7 @@
 .brand{display:flex;align-items:center;gap:10px}
 .emblem{flex:none;width:48px;height:48px;color:var(--logo)}
 .wt{margin:0;line-height:0}
-.word{width:121px;height:20px;color:var(--word)}
+.word{width:104px;height:25px;color:var(--word)}
 .brand p{margin:5px 0 0;font-size:12.5px;line-height:1.2;color:var(--muted)}
 .prefs{display:none;gap:8px;flex:none}
 .seg.sm{height:40px}.seg.sm button{flex:none;min-width:44px;padding:0 12px;font-size:14px;display:inline-flex;align-items:center;justify-content:center}

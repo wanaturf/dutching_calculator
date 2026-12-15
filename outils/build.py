@@ -1,4 +1,4 @@
-"""Fabrique WanaTurf à partir des sources.
+"""Fabrique Equilibet à partir des sources.
 
 Utilisation (Python 3, aucune installation nécessaire) :
     python outils/build.py
@@ -76,7 +76,7 @@ html = base.replace('<!--@@HEAD@@-->', site_head).replace('/*@@PWA@@*/false', 't
 (SITE / 'index.html').write_text(html, encoding='utf-8')
 
 manifest = {
-    "id": "./", "name": "WanaTurf Dutching", "short_name": "WanaTurf",
+    "id": "./", "name": "Equilibet", "short_name": "Equilibet",
     "description": "Calculatrice de dutching : répartir une mise sur plusieurs sélections.",
     "start_url": "./", "scope": "./", "display": "standalone",
     "background_color": "#08112C", "theme_color": "#08112C", "lang": "fr",
@@ -93,7 +93,7 @@ cache = VERSION + '-' + datetime.datetime.now().strftime('%Y%m%d-%H%M')
 assets = (['./', './manifest.webmanifest']
           + [f'./icons/{n.name}' for n in sorted((SITE / 'icons').iterdir())]
           + [f'./fonts/{n.name}' for n in sorted((SITE / 'fonts').iterdir()) if n.suffix == '.woff2'])
-sw = f'''/* WanaTurf service worker : fonctionne hors connexion, récupère les nouvelles versions dès qu'il y a du réseau */
+sw = f'''/* Equilibet service worker : fonctionne hors connexion, récupère les nouvelles versions dès qu'il y a du réseau */
 const CACHE = 'wanaturf-{cache}';
 const ASSETS = {json.dumps(assets)};
 self.addEventListener('install', e => {{
@@ -131,4 +131,4 @@ self.addEventListener('fetch', e => {{
   Cache-Control: public, max-age=31536000, immutable
 ''', encoding='utf-8')
 
-print(f'WanaTurf {VERSION} du {DATE} : site/ et apercu.html prêts (cache {cache})')
+print(f'Equilibet {VERSION} du {DATE} : site/ et apercu.html prêts (cache {cache})')

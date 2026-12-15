@@ -1,4 +1,4 @@
-/* WanaTurf dutching engine.
+/* Equilibet dutching engine.
    Same formulas as the 2025 calculator; additions:
    - profit cut per horse (0 to 0.9 in steps of 0.1): the horse is staked as if its chance were cut by that share,
      so its return is (1 - cut) x the return of the full horses (it can end in a loss, never the whole stake);

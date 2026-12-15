@@ -36,7 +36,7 @@ function shareData() {
 function shareText(d) {
   // Lisible dans WhatsApp, SMS ou mail (1.24) : mise totale en tête, puis les mises, puis les gains, séparés par des lignes vides.
   const L = t(), sep = S.lang === 'fr' ? '\u00a0: ' : S.lang === 'zh' ? '：' : ': ';
-  const lines = [(sp() ? '⚽ ' : '🏇 ') + 'WanaTurf · ' + d.head, '', '💰 ' + L.totalStake + sep + d.total, '', '🎯 ' + L.txtStakes];
+  const lines = [(sp() ? '⚽ ' : '🏇 ') + 'Equilibet · ' + d.head, '', '💰 ' + L.totalStake + sep + d.total, '', '🎯 ' + L.txtStakes];
   d.rows.forEach(r => {
     const who = sp() ? r.who : L.numW(r.who);
     lines.push('• ' + who + (r.odds ? ' · ' + L.txtOdds + ' ' + r.odds : '') + (r.tag ? ' (' + r.tag + ')' : '') + ' → ' + r.stake);
@@ -60,9 +60,17 @@ function logoImg(col) {
     im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(sv.outerHTML.replace(/currentColor/g, col));
   });
 }
+// Mot-logo « Equilibet » (symbole #wrd, tracés de outils/mot-logo.py) dessiné dans l'image : ligne de base en y, h = hauteur des capitales.
+function drawWord(c, x, y, h, cols) {
+  const sym = document.getElementById('wrd'); if (!sym) return;
+  const k = h / 70; // capitales de Barlow 700 : 70 unités sur 100
+  c.save(); c.translate(x, y); c.scale(k, k);
+  sym.querySelectorAll('path').forEach((p, i) => { c.fillStyle = cols[i] || cols[0]; c.fill(new Path2D(p.getAttribute('d'))); });
+  c.restore();
+}
 async function drawShare(d) {
   const cs = getComputedStyle(document.documentElement), v = k => cs.getPropertyValue(k).trim();
-  const C = { card: v('--card'), field: v('--field'), line: v('--line'), ink: v('--ink'), muted: v('--muted'), gink: v('--gink'), pos: v('--pos'), neg: v('--neg'), logo: v('--logo'), word: v('--word') };
+  const C = { card: v('--card'), field: v('--field'), line: v('--line'), ink: v('--ink'), muted: v('--muted'), gink: v('--gink'), pos: v('--pos'), neg: v('--neg'), logo: v('--logo'), word: v('--word'), bet: v('--bet') };
   const BC = "'Barlow Condensed',sans-serif", B = 'Barlow,sans-serif';
   try { await Promise.all(['700 24px ' + BC, '600 18px ' + BC, '400 12px ' + B, '500 13px ' + B, '600 15px ' + B].map(f => document.fonts.load(f))); } catch (e) {}
   const logo = await logoImg(C.logo);
@@ -75,7 +83,7 @@ async function drawShare(d) {
   const g = c.createLinearGradient(0, 0, W, 0); g.addColorStop(0, '#D3B34C'); g.addColorStop(1, '#F2E3BB'); c.fillStyle = g; c.fillRect(0, 0, W, 5);
   // en-tête : logo, nom, volet · mode, date
   if (logo) c.drawImage(logo, 18, 20, 34, 34);
-  c.fillStyle = C.word; c.font = '700 24px ' + BC; c.textAlign = 'left'; c.fillText('WanaTurf', 61, 40);
+  drawWord(c, 61, 40, 22, [C.word, C.bet]);
   c.fillStyle = C.muted; c.font = '400 11px ' + B; c.fillText(fitText(c, d.head, 190), 61, 55);
   c.font = '400 12px ' + B; c.textAlign = 'right'; c.fillText(d.date, W - 18, 34); c.fillText(d.time, W - 18, 50);
   // gain net

@@ -3,7 +3,9 @@
    - profit cut per horse (0 to 0.9 in steps of 0.1): the horse is staked as if its chance were cut by that share,
      so its return is (1 - cut) x the return of the full horses (it can end in a loss, never the whole stake);
    - refunded horses are honoured in target-profit mode;
-   - a manual stake can sit alongside cuts and refunds. */
+   - a manual stake can sit alongside cuts and refunds;
+   - optional rounding of the stakes (input.step: 0.1, 1, 10…; absent or 0.01 = no change). Returns and profits are then
+     worked out from the rounded stakes. Fixed stake: the total is kept (largest remainders); target: each stake to the nearest step. */
 const WTEngine = (() => {
   const MIN_ODDS = 1.01, MAX_ODDS = 1000;
 
@@ -92,7 +94,30 @@ const WTEngine = (() => {
       }
     }
 
-    const result = { ok, errors, mode, total, target, coverage, rate, rows: out, summary: null };
+    /* arrondi des mises (1.10) : seulement au-delà du centime, sinon rien ne change */
+    const step = parseNum(input.step) || 0;
+    let rounded = false;
+    if (ok && step > 0.0101) {
+      const u = Math.round(step * 100);  // pas en centimes
+      const act = valid.filter(r => r !== manual);
+      const cents = act.map(r => out[r.i].stake * 100);
+      let units;
+      if (mode === 'stake') {
+        const free = Math.round((total - (manual ? manual.manualStake : 0)) * 100 / u);
+        units = cents.map(c => Math.floor(c / u + 1e-9));
+        let left = free - units.reduce((a, b) => a + b, 0);
+        const order = cents.map((c, k) => [c / u - units[k], k]).sort((a, b) => b[0] - a[0] || a[1] - b[1]);
+        for (let k = 0; left > 0 && order.length; k = (k + 1) % order.length, left--) units[order[k][1]]++;
+      } else units = cents.map(c => Math.round(c / u));
+      let sum = manual ? manual.manualStake : 0;
+      act.forEach((r, k) => { const o = out[r.i]; o.stake = units[k] * u / 100; o.ret = o.stake * r.odds; sum += o.stake; });
+      if (manual) { const o = out[manual.i]; o.ret = o.stake * manual.odds; }
+      total = Math.round(sum * 100) / 100;
+      valid.forEach(r => { out[r.i].gross = out[r.i].ret - total; });
+      rounded = true;
+    }
+
+    const result = { ok, errors, mode, total, target, coverage, rate, rows: out, summary: null, rounded, step: rounded ? step : 0.01 };
     if (ok) {
       const act = out.filter(o => o.active);
       const fee = g => (commissionOn && g > 0) ? g * rate : 0;

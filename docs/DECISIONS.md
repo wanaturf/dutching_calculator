@@ -5,7 +5,7 @@ Ce document garde la trace des décisions prises pendant la refonte, pour ne pas
 ## Calculs
 
 - **Formules inchangées.** Sans décote, les résultats sont identiques à l'ancienne calculatrice (vérifié par `tests/test_equivalence.py`). Toute modification de `source/engine.js` doit repasser ce test.
-- **Arrondi au centime** pour les mises affichées.
+- **Arrondi au centime** pour les mises affichées, par défaut. Arrondi à 0,10 ou à 1 au choix depuis la 1.10 (voir « Mise minimale et arrondi des mises »).
 - **Gain visé = gain brut.** La commission est déduite à la fin : un gain visé de 50 € avec 5 % de commission donne 47,50 € encaissés. C'est voulu.
 - **Commission sur la somme finale seulement.** Le gain affiché sur chaque ligne (« Brut ») est avant commission.
 - **Remboursé (non-partant)** : le cheval est neutralisé. Sa mise est égale à la mise totale divisée par sa cote, de sorte que s'il gagne, on récupère la mise totale (gain nul). Fonctionne aussi en mode gain visé : les autres chevaux restent calés sur le gain visé.
@@ -67,6 +67,16 @@ Ce document garde la trace des décisions prises pendant la refonte, pour ne pas
 - **− et +** : en anglais, l'échelle habituelle des bookmakers (… 2/1, 9/4, 5/2, 11/4, 3/1, 10/3, 7/2 …, de 1/100 à 999/1) ; en américain, pas de 5 sous 200, 10 sous 500, 25 sous 1000, puis plus larges (de −10000 à +99900). + sur une cote vide met 1/1 ou +100 (= 2). Maj + flèche = dix crans.
 - **Changer de format** convertit les cotes déjà saisies (3,5 → 5/2 → +250 → 3,50) ; une cote sans fraction simple devient une fraction sur 100 (2,37 → 137/100). Dixièmes ↔ centièmes : rien ne change, comme avant. Changer de région convertit les cotes des deux volets.
 - **PC** : les 4 groupes de boutons de l'en-tête sont remplacés par un bouton « France · € · 3,5 » qui ouvre le même panneau de Réglages, au centre de l'écran.
+
+## Mise minimale et arrondi des mises (version 1.10, 15/12/2026)
+
+Validé par Arnaud sur maquettes (« Oui, comme proposé »). On ne se base pas sur le PMU : le turf vise le Royaume-Uni, l'Irlande, etc.
+
+- **Deux réglages par volet** (Paris hippiques et Paris sportifs, chacun les siens), dans les Réglages (téléphone) ou le panneau de l'en-tête (PC), sous le bloc Région : « Mise minimale » (montant saisi par l'utilisateur, vide = aucun minimum, aucune valeur d'opérateur ni de région) et « Arrondi des mises » (0,01 · 0,10 · 1 ; pour kr et HK$ : 0,01 · 1 · 10). Enregistrés par volet (`minStake`, `rnd` = `cent`, `mid` ou `big`).
+- **Mise minimale = alerte seulement**, aucun montant ne change : carte (ou ligne sur PC) entourée d'orange, mise en orange, « min 2 £ » dessous (en Sport sur téléphone, à la place du libellé « Mise ») ; dans le ticket, bandeau orange « Mise du n°4 sous ton minimum de 2 £ » avec un bouton « Passer à 22,30 £ » (gain visé : « Viser … ») qui change seulement la mise totale ou le gain visé saisi (plus petite valeur, par pas de 0,10 ou du pas d'arrondi, qui met toutes les mises au minimum). Pas de bouton si c'est une mise à la main. Orange, car le rouge est réservé aux pertes. Une mise arrondie à 0 est signalée de la même façon.
+- **Arrondi** (moteur : option `step` de `WTEngine.compute`, sans effet à 0,01, donc `"diff": 0`) : retours et gains sont recalculés avec les mises arrondies. Mise fixe : la mise totale est respectée (arrondi vers le bas, puis les pas manquants vont aux mises qui ont perdu le plus). Gain visé : chaque mise au plus proche, mise totale = somme. La mise à la main n'est pas arrondie. Le ticket montre le meilleur gain avec ⓘ (comme pour la décote) et une ligne grise « Mises arrondies à 0,10 £ · gain de 10,45 £ à 10,60 £ » (sur PC, sans la fourchette, déjà donnée par la ligne « si le n° … gagne »).
+- Exemple validé : 20 £ sur 5/2, 4/1, 8/1, 16/1 → 8,72 · 6,10 · 3,39 · 1,79 au centime ; 8,70 · 6,10 · 3,40 · 1,80 à 0,10 (gains 10,45 à 10,60) ; 9 · 6 · 3 · 2 à 1 £ (gains 7 à 14).
+- Test : `tests/interface/mise-min.py site <dossier>` (26 contrôles et captures).
 
 ## Préférences par défaut
 

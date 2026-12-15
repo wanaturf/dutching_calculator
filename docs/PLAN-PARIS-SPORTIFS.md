@@ -104,10 +104,13 @@ Les modèles proposés ne contiennent donc que des issues exclusives. Un modèle
 
 Un bouton « Modèle » ouvre une feuille sur téléphone et un menu sur PC : on choisit le sport, puis le marché ; pour les grilles (score exact, sets), on coche les issues voulues. Le modèle remplace la liste en cours, avec 3 secondes pour annuler, comme « Vider ». Il ne reste qu'à saisir les cotes.
 
-## Étape 3 : arrondi des mises et mise minimale (version 1.9)
+## Étape 3 : arrondi des mises et mise minimale (version 1.10) : faite
 
-1. **Arrondi des mises** au choix : au centime (comme aujourd'hui), à 0,10 € ou à l'euro. Les retours et gains sont recalculés avec les mises arrondies, pour rester exacts. **Les montants affichés changent : accord explicite nécessaire, avec un exemple chiffré avant de coder** (règle de `CLAUDE.md`). Le volet Turf n'est pas touché.
-2. **Alerte de mise minimale** : réglage (0,10 € par défaut ; certains opérateurs exigent 1 €), message si une mise est en dessous. Aucun montant ne change.
+Faite le 15/12/2026, après validation des maquettes, avec ces changements par rapport au plan d'origine :
+- la version est la **1.10** (la 1.9 a servi aux régions et monnaies) ;
+- **les deux volets** ont l'arrondi et la mise minimale (le turf vise maintenant le Royaume-Uni et l'Irlande) ;
+- la mise minimale n'a **pas de valeur par défaut** : chacun règle la sienne (consigne d'Arnaud : ne pas se baser sur le PMU) ; l'alerte est orange et propose la mise totale qui convient.
+Détails dans `docs/DECISIONS.md`, section « Mise minimale et arrondi des mises ».
 
 ## Plus tard, si utile
 

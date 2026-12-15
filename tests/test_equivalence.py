@@ -1,8 +1,9 @@
 """Vérifie que les calculs de WanaTurf donnent les mêmes résultats que l'ancienne calculatrice.
 
-Tire des centaines de cas au hasard (mise fixe, gain visé, remboursé, mise à la main, commission)
+Tire des centaines de cas au hasard (mise fixe, gain visé, remboursé, commission)
 et compare mises, retours et gains au centime près. Les cas avec décote ne sont pas comparés :
-l'ancienne version ne la connaissait pas.
+l'ancienne version ne la connaissait pas. Les cas avec mise à la main non plus depuis la 1.35 :
+elle est remplacée par la mise verrouillée (tests/test_mise_verrouillee.py).
 
 Demande Playwright :  pip install playwright  puis  playwright install chromium
 Utilisation :         python outils/build.py  puis  python tests/test_equivalence.py 200
@@ -56,7 +57,8 @@ async def main():
         stats={"cases":0,"rows":0,"diff":0,"ok":0,"kinds":{}}; diffs=[]
         for k in range(N):
             s=scen(k); o=await run_orig(po,s); n=await run_new(pn,s); stats["cases"]+=1; stats["ok"]+=1 if n["ok"] else 0; kk=s["kind"]+("-ok" if n["ok"] else "-blank"); stats["kinds"][kk]=stats["kinds"].get(kk,0)+1
-            keys=['stakes','rets','nets']+(['profit','ret','odd'] if s['man'] is None else [])
+            if s['man'] is not None: continue  # mise à la main remplacée par la mise verrouillée (1.35) : calcul différent, voir tests/test_mise_verrouillee.py
+            keys=['stakes','rets','nets','profit','ret','odd']
             if s['target'] is not None: keys.append('total')
             bad=[]
             for key in keys:

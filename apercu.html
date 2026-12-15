@@ -372,6 +372,13 @@ body.typing .t-stats,body.typing .t-note{display:none}
 .acts .btn-o{width:44px;padding:0;justify-content:center}
 .acts .btn-o span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .top p{font-size:12px;white-space:nowrap}
+/* Barre « Sélections » + Vider + « + » collée en haut pendant le défilement (1.8.16), pour ajouter des lignes sans remonter.
+   Aucune hauteur ajoutée (le fond est prolongé par ::before) : les 4 lignes à 740 px restent. Sous la bande de l'heure (iPhone). */
+.sels>.top{position:sticky;z-index:25;top:env(safe-area-inset-top)}
+.sels>.top::before{content:'';position:absolute;z-index:-1;left:-16px;right:-16px;top:-6px;bottom:-6px;background:var(--bg);transition:box-shadow .2s}
+.sels>.top.stuck::before{box-shadow:0 1px 0 var(--line),0 8px 16px rgba(0,0,0,.18)}
+:root[data-mode=light] .sels>.top.stuck::before{box-shadow:0 1px 0 var(--line),0 8px 16px rgba(8,17,44,.06)}
+.sel{scroll-margin-top:calc(env(safe-area-inset-top) + 64px)}
 }
 @media (max-width:389px){.ticket{grid-template-columns:auto 72px 76px minmax(0,1fr);column-gap:8px;padding:12px 12px}.t-mode .seg button{padding:0 8px;font-size:12px}.t-amt .box{padding:0 8px}.t-comm .box{padding:0 7px}}
 .foot{grid-area:foot;margin:4px 0 0;text-align:center;font-size:13px;color:var(--muted)}
@@ -1635,6 +1642,11 @@ document.addEventListener('touchstart', () => { navTouch = true; clearTimeout(na
 document.addEventListener('touchend', e => { navTouch = e.touches.length > 0; navLater(); }, { passive: true });
 document.addEventListener('touchcancel', () => { navTouch = false; navLater(); }, { passive: true });
 narrow.addEventListener('change', () => { if (!navAuto()) navShow(true); });
+/* Barre du « + » collée en haut (téléphone) : trait et ombre dessous seulement quand elle est collée. */
+const selTop = document.querySelector('.sels>.top');
+const setStuck = () => { const on = narrow.matches && selTop.getBoundingClientRect().top <= parseFloat(getComputedStyle(selTop).top) + .5 && window.scrollY > 0; selTop.classList.toggle('stuck', on); };
+window.addEventListener('scroll', setStuck, { passive: true });
+narrow.addEventListener('change', setStuck); setStuck();
 
 /* install on phone (Netlify build only) */
 const PWA = /*@@PWA@@*/false;

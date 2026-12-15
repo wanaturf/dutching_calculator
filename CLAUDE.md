@@ -94,6 +94,7 @@ WanaTurf est une calculatrice de dutching en PWA (application web installable, u
 - Vider remet la liste à zéro, avec 3 secondes pour annuler.
 - Lignes par défaut : Turf 7 sur PC, 2 à 4 sur téléphone selon la hauteur (recalculé tant que la liste est vide) ; Sport 3 partout.
 - Téléphone : « + Ajouter » en bouton rond « + » et phrase d'aide sur une ligne, pour que 4 lignes tiennent dès 739 px de haut.
+- Téléphone (1.8.16) : la barre « Sélections » (Vider et « + ») reste collée en haut pendant le défilement, sans hauteur en plus ; chaque nouvelle ligne s'affiche juste au-dessus du ticket. Trait et ombre dessous seulement une fois collée (classe `stuck`). PC inchangé.
 - Volets : barre d'onglets en bas sur téléphone (pastille dorée pleine sur le volet choisi), onglets dans l'en-tête à côté du logo sur PC (2e ligne entre 1024 et 1279 px). Carte Sport sur téléphone de la même hauteur que la carte Turf (122 px). Chaque volet garde sa liste et ses réglages de calcul ; Sport : centièmes, sans commission par défaut. Pas de dessin du jockey (fond uni).
 - Pied de page (crédit et version) : en bas de l'écran sur PC, en bas des Réglages sur téléphone.
 - Écran de lancement : 3 s, téléphone et tablette seulement, logo camembert animé (3 parts et %, aussi en haut à gauche de l’appli ; la tête de cheval reste sur l’onglet Paris hippiques), nom WanaTurf et « Bienvenue ! Prêt pour ton prochain pari ? », suit le thème, un toucher le passe.

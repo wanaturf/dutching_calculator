@@ -1,4 +1,4 @@
-"""Vérifie la mise verrouillée (1.35, remplace la mise à la main) dans WTEngine.compute.
+"""Vérifie la mise verrouillée (1.37, remplace la mise à la main) dans WTEngine.compute.
 
 Une ligne verrouillée fixe le retour commun R = mise × cote ; les autres sont calées dessus
 ((1 − décote) × R / cote), les remboursées sur la mise totale, et la mise totale devient un résultat.

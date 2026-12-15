@@ -1,5 +1,5 @@
 /* WanaTurf service worker : fonctionne hors connexion, récupère les nouvelles versions dès qu'il y a du réseau */
-const CACHE = 'wanaturf-1.35-20261215-1858';
+const CACHE = 'wanaturf-1.37-20261215-1901';
 const ASSETS = ["./", "./manifest.webmanifest", "./icons/apple-touch-icon.png", "./icons/favicon-32.png", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/maskable-512.png", "./fonts/barlow-condensed-latin-500-normal.woff2", "./fonts/barlow-condensed-latin-600-normal.woff2", "./fonts/barlow-condensed-latin-700-normal.woff2", "./fonts/barlow-latin-400-normal.woff2", "./fonts/barlow-latin-500-normal.woff2", "./fonts/barlow-latin-600-normal.woff2"];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));

@@ -3,7 +3,7 @@
    - profit cut per horse (0 to 0.9 in steps of 0.1): the horse is staked as if its chance were cut by that share,
      so its return is (1 - cut) x the return of the full horses (it can end in a loss, never the whole stake);
    - refunded horses are honoured in target-profit mode;
-   - locked stake (1.35, replaces the old manual stake; input rows keep the names manual / manualStake): one selection is
+   - locked stake (1.37, replaces the old manual stake; input rows keep the names manual / manualStake): one selection is
      staked with an exact amount; its return sets the common return R, the others are staked to match it ((1 - cut) x R / odds),
      refunded ones on the total, and the total stake becomes a result: (locked + R x sum((1 - cut) / odds)) / (1 - sum(1 / refunded odds)).
      The mode, total and target are then ignored;

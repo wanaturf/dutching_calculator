@@ -324,7 +324,8 @@ html.turn body{overflow:hidden}
 .t-stats p{margin:0}
 .t-stats .t-lab{font-size:12px}
 .t-stats .v{font-size:17px}
-.btn-c{grid-area:btn;align-self:start;height:40px;padding:0 14px;border-radius:22px;border:1px solid var(--tline);background:none;color:var(--tink);font-weight:600;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.t-btns{grid-area:btn;display:flex;gap:8px;align-items:center}
+.btn-c{align-self:start;height:40px;padding:0 14px;border-radius:22px;border:1px solid var(--tline);background:none;color:var(--tink);font-weight:600;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
 .btn-c:disabled{color:var(--tmuted);opacity:.6;cursor:not-allowed}
 .btn-g{height:46px;padding:0 18px;border-radius:23px;border:0;background:var(--grad);color:#1A1405;font-weight:600;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 6px 18px rgba(211,179,76,.25)}
 .btn-g:disabled{background:var(--tline);color:var(--tmuted);box-shadow:none;cursor:not-allowed}
@@ -427,7 +428,7 @@ body.typing .t-stats,body.typing .t-note,body.typing .t-rnd{display:none}
   <div class="t-min" id="tMin" role="alert" hidden><span id="tMinTxt"></span><button type="button" id="tMinBtn" hidden></button></div>
   <p class="t-rnd" id="tRnd" hidden></p>
   </div>
-  <button type="button" class="btn-c" id="clearAll"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span data-t="clearBtn">Clear</span></button>
+  <div class="t-btns" id="tBtns"><button type="button" class="btn-c" id="clearAll"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span data-t="clearBtn">Clear</span></button><button type="button" class="btn-c" id="shareBtn" aria-haspopup="dialog"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 12v9h14v-9"/></svg><span data-t="shareBtn">Share</span></button></div>
   <div class="t-stats" id="tStats">
     <div><p class="t-lab" id="s1l"></p><p class="v" id="s1v">—</p></div>
     <div><p class="t-lab" id="s2l"></p><p class="v" id="s2v">—</p></div>
@@ -530,6 +531,17 @@ body.navhide .toast,body.navhide .copybox{bottom:calc(var(--th,190px) - var(--nh
 <div class="scrim" id="scrim" hidden></div>
 <style>
 /* Fenêtre « gain selon le gagnant » (téléphone, icône à côté de « Gain net ») */
+/* 1.21 : partager les mises. Téléphone : panneau du bas ; PC : fenêtre centrée. Aperçu de l'image, puis les boutons. */
+.shdlg{gap:12px}
+.shdlg .sh-top h2{font:700 22px/1 'Barlow Condensed',sans-serif}
+.sh-pv{justify-self:center;display:block;max-width:100%;width:auto;height:auto;max-height:min(50dvh,540px);border-radius:14px;box-shadow:0 6px 22px rgba(0,0,0,.25),0 0 0 1px var(--line)}
+.sh-pv:not([src]){visibility:hidden;height:40dvh}
+.sh-bt{display:grid;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;gap:8px}
+.sh-bt button{width:100%;justify-content:center;white-space:nowrap;padding:0 10px;display:inline-flex;align-items:center;gap:8px}
+.sh-bt button[hidden]{display:none}
+.sh-bt button:disabled{opacity:.5}
+.sh-note{margin:0;font-size:12px;color:var(--muted);text-align:center}
+@media (min-width:1024px){.shdlg{top:50%;bottom:auto;transform:translate(-50%,-50%);width:540px;max-height:calc(100dvh - 40px);padding:20px;border-radius:24px;border-bottom:1px solid var(--line);box-shadow:0 24px 60px rgba(0,0,0,.3)}.sh-pv{max-height:min(58dvh,520px)}}
 .wdlg{position:fixed;z-index:72;left:50%;top:50%;transform:translate(-50%,-50%);width:min(360px,calc(100% - 32px));max-height:calc(100dvh - 48px);overflow-y:auto;box-sizing:border-box;padding:22px 18px 18px;border-radius:24px;background:var(--card);border:1px solid var(--line);box-shadow:0 24px 60px rgba(0,0,0,.45);display:grid;gap:14px;text-align:center}
 .wdlg[hidden]{display:none}
 .wd-ic{justify-self:center;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;color:var(--tpos);background:color-mix(in srgb,var(--tpos) 16%,transparent)}
@@ -566,6 +578,12 @@ body.navhide .toast,body.navhide .copybox{bottom:calc(var(--th,190px) - var(--nh
   <div class="sh-top"><h2 id="csTitle"></h2><button type="button" class="x" id="csClose"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="cs-grid" id="csGrid"></div>
   <div class="cs-eff" id="csEff"><span><span id="csIf"></span><small id="csWo"></small></span><b id="csV"></b></div>
+</section>
+<section class="sheet shdlg" id="shareDlg" role="dialog" aria-modal="true" aria-labelledby="shTitle" hidden>
+  <div class="sh-top"><h2 id="shTitle"></h2><button type="button" class="x" id="shClose"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <img class="sh-pv" id="shPv" alt="">
+  <div class="sh-bt"><button type="button" class="btn-g" id="shGo" disabled></button><button type="button" class="btn-o" id="shDl" hidden></button><button type="button" class="btn-o" id="shTx"></button></div>
+  <p class="sh-note" id="shNote" hidden></p>
 </section>
 <section class="wdlg" id="winDlg" role="dialog" aria-modal="true" aria-labelledby="wdTitle" hidden>
   <div class="wd-ic" id="wdIc"></div>
@@ -700,6 +718,7 @@ html.touring,html.touring body{overflow:hidden}
 .btn-c{align-self:stretch}
 .t-stats{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:12px}
 .btn-c{width:100%;height:48px}
+.t-btns{display:grid;grid-template-columns:1fr 1fr;align-self:stretch}
 .toast{bottom:28px}.copybox{inset:auto 40px 28px auto;width:420px}
 .tbl{overflow-x:auto}
 .head-row,.rows{min-width:760px}
@@ -752,6 +771,9 @@ const APPVER = /*@@VERSION@@*/{ v: 'dev', d: '' };
 const dchipTxt = (c, on) => on ? t().cut + ' ' + cutTxt(c) : t().cut;
 const cutTxt = c => (c > 0 ? '−' : '') + Math.round(c * 100) + (S.lang === 'fr' ? '\u00a0%' : '%');
 const CLOTH = [['#D7263D','#fff'],['#F2F2EE','#111'],['#1F5FBF','#fff'],['#F6D02F','#111'],['#1E8A4C','#fff'],['#141414','#F6D02F'],['#F28C28','#111'],['#F4A6C1','#111'],['#2BB3B1','#111'],['#6B3FA0','#fff'],['#A3A8AE','#6E0B1C'],['#B5D334','#111'],['#7A4A2A','#fff'],['#7B1E3A','#F6D02F'],['#C8B88A','#111'],['#8EC5F0','#7A0F22'],['#22337A','#fff'],['#1F4D2B','#F6D02F'],['#3B5BDB','#fff'],['#D4A017','#111']];
+const ICON_SHARE = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 12v9h14v-9"/></svg>';
+const ICON_CP2 = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>';
+const ICON_DL = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>';
 const ICON_INFO = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.01"/></svg>';
 const ICON_WARN = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17.5v.01"/></svg>';
 const ICON_CP = '<svg class="ci" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>';
@@ -787,7 +809,11 @@ const TX = {
     refundInvalid: "Too many refunded horses: there's nothing left to stake on the others.", refundInvalidSp: "Too many refunded outcomes: there's nothing left to stake on the others.", targetUnreachable: "This target can't be reached with these odds.",
     negativeProfit: 'Warning: the net profit is negative.', credit: 'Crafted by WanaTurf • 2026 • All rights reserved',
     langBtn: 'Language: English. Switch to French', curBtn: c => `Currency: ${c === 'EUR' ? 'euro' : 'pound'}. Switch currency`, themeBtn: d => d ? 'Switch to light mode' : 'Switch to dark mode',
-    copyHead: 'WanaTurf dutching', copyLine: (n, o, s) => sp() ? `${n} @ ${o}: ${s}` : `No. ${n} @ ${o}: ${s}`, copyTotal: 'Total', pct: x => x + '%'
+    copyHead: 'WanaTurf dutching', copyLine: (n, o, s) => sp() ? `${n} @ ${o}: ${s}` : `No. ${n} @ ${o}: ${s}`, copyTotal: 'Total', pct: x => x + '%',
+    shareBtn: 'Share', shareLbl: 'Share my stakes', shareTitle: 'Share my stakes', shareGo: 'Share', copyImg: 'Copy image', dlImg: 'Download', copyTxt: 'Copy text',
+    imgCopied: 'Image copied', imgSaved: 'Image downloaded', pcNote: 'Paste the image into WhatsApp Web, an email or a message.',
+    anyWin: 'whatever the winner', anyWinSp: 'whatever the result', noComm: 'No commission', commDed: r => `${r} commission deducted`, madeWith: 'Calculated with WanaTurf',
+    colNo: 'No.', colSel: 'Selection', colOdds: 'Odds', colStake: 'Stake', fileName: 'wanaturf-stakes'
   },
   fr: {
     how: 'Comment ça marche ?', howSub: 'Revoir la présentation du dutching',
@@ -816,7 +842,11 @@ const TX = {
     refundInvalid: 'Trop de chevaux remboursés : il ne reste rien à miser sur les autres.', refundInvalidSp: 'Trop d’issues remboursées : il ne reste rien à miser sur les autres.', targetUnreachable: 'Ce gain visé est impossible avec ces cotes.',
     negativeProfit: 'Attention : le gain net est négatif.', credit: 'Créé par WanaTurf • 2026 • Tous droits réservés',
     langBtn: 'Langue : français. Passer en anglais', curBtn: c => `Devise : ${c === 'EUR' ? 'euro' : 'livre'}. Changer de devise`, themeBtn: d => d ? 'Passer en mode clair' : 'Passer en mode sombre',
-    copyHead: 'WanaTurf dutching', copyLine: (n, o, s) => sp() ? `${n} à ${o} : ${s}` : `N°${n} à ${o} : ${s}`, copyTotal: 'Total', pct: x => x + ' %'
+    copyHead: 'WanaTurf dutching', copyLine: (n, o, s) => sp() ? `${n} à ${o} : ${s}` : `N°${n} à ${o} : ${s}`, copyTotal: 'Total', pct: x => x + ' %',
+    shareBtn: 'Partager', shareLbl: 'Partager mes mises', shareTitle: 'Partager mes mises', shareGo: 'Partager', copyImg: 'Copier l’image', dlImg: 'Télécharger', copyTxt: 'Copier le texte',
+    imgCopied: 'Image copiée', imgSaved: 'Image téléchargée', pcNote: 'Colle l’image dans WhatsApp Web, un mail ou un message.',
+    anyWin: 'quel que soit le gagnant', anyWinSp: 'quel que soit le résultat', noComm: 'Sans commission', commDed: r => `Commission ${r} déduite`, madeWith: 'Calculé avec WanaTurf',
+    colNo: 'N°', colSel: 'Sélection', colOdds: 'Cote', colStake: 'Mise', fileName: 'wanaturf-mises'
   }
 };
 
@@ -970,6 +1000,7 @@ function applyStatic() {
   $('gear').setAttribute('aria-label', L.settings);
   $('sheetClose').setAttribute('aria-label', L.close);
   $('clearAll').setAttribute('aria-label', L.clearLbl);
+  $('shareBtn').setAttribute('aria-label', L.shareLbl);
   $('ver').textContent = $('ver2').textContent = L.version(APPVER.v, APPVER.d);
   updText();
   installText();
@@ -1119,6 +1150,7 @@ function update() {
   // ticket
   const net = $('tNet'), note = $('tNote');
   lastRes = res;
+  $('shareBtn').disabled = !(res.ok && res.rows.some(o => o.active && !o.invalid));
   $('clearAll').disabled = S.rows.length === defRows() && S.rows.every(r => !r.num && !r.name && !r.odds && !r.cut && !r.refund && !r.manual);
   if (res.ok) {
     const ns = money(sm.net, true);
@@ -1601,6 +1633,183 @@ function openWin() { closeMenus(); fillWin(); $('scrim').hidden = false; $('winD
 function closeWin() { if ($('winDlg').hidden) return; $('winDlg').hidden = true; if ($('sheet').hidden) $('scrim').hidden = true; }
 $('tInfo').addEventListener('click', e => { e.stopPropagation(); openWin(); });
 $('wdOk').addEventListener('click', () => { closeWin(); $('tInfo').focus({ preventScroll: true }); });
+/* ---------- 1.21 : partager les mises (image + texte). Affichage seul : on reprend les montants du ticket, aucun calcul. ----------
+   Téléphone : « Partager » envoie l'image SEULE au menu de partage (iPhone perd l'image ou le texte quand on envoie les deux),
+   « Copier le texte » copie la liste. PC : « Copier l'image », « Télécharger », « Copier le texte ».
+   L'image est dessinée dans un canvas (1080 px de large), dans le thème affiché, avec le logo de l'en-tête. */
+let shFile = null, shText = '', shMode = 'dl', shUrl = '';
+function shareData() {
+  const L = t(), res = lastRes;
+  if (!res || !res.ok) return null;
+  const sm = res.summary, names = ids => ids.map(i => label(S.rows[i], i));
+  const rows = res.rows.filter(o => o.active && !o.invalid).map(o => {
+    const r = S.rows[o.i], raw = String(r.odds == null ? '' : r.odds).trim();
+    const odds = !raw ? '' : DECIMAL_FMT(S.oddsFmt) ? (oddsText(oddsVal(raw), S.oddsFmt) || raw) : raw;
+    const tag = r.refund ? L.refund : (+r.cut > 0 && !noEff.has(r.id) ? L.cut + ' −' + Math.round(r.cut * 100) + (S.lang === 'fr' ? ' %' : '%') : '');
+    return { who: label(r, o.i), odds, stake: money(o.stake), tag };
+  });
+  if (!rows.length) return null;
+  const net = money(sm.net, true);
+  let sub, sub2 = '', loss = false;
+  if (sm.uniform && !sm.lossRows.length) sub = sp() ? L.anyWinSp : L.anyWin;
+  else {
+    sub = L.ifWins('', names(sm.bestRows)).trim();
+    if (sm.lossRows.length) { loss = true; sub2 = L.lossIf(money(-sm.worstGross), names(sm.worstRows)); }
+    else sub2 = L.ifWins(money(sm.worstNet, true), names(sm.worstRows));
+  }
+  const d = new Date(), loc = S.lang === 'fr' ? 'fr-FR' : undefined;
+  return {
+    head: (sp() ? L.volSport : L.volTurf) + ' · ' + (S.mode === 'target' ? L.target : L.fixed),
+    date: d.toLocaleDateString(loc, { day: '2-digit', month: '2-digit', year: 'numeric' }),
+    time: d.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' }),
+    stamp: d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0') + '-' + String(d.getHours()).padStart(2, '0') + String(d.getMinutes()).padStart(2, '0'),
+    net, neg: net.startsWith('−'), sub, sub2, loss, rows,
+    total: money(res.total), ret: money(sm.netReturn), fo: odd3(sm.finalOdds),
+    comm: S.commOn && sm.commission > 0 ? L.commDed(t().pct(dec(String(WTEngine.parseNum(S.rate) || 0)))) : L.noComm
+  };
+}
+function shareText(d) {
+  const L = t(), sep = S.lang === 'fr' ? ' : ' : ': ';
+  const lines = ['WanaTurf · ' + d.head];
+  d.rows.forEach(r => {
+    const who = sp() ? r.who : (S.lang === 'fr' ? 'N°' : 'No. ') + r.who;
+    lines.push(who + (r.odds ? (S.lang === 'fr' ? ' à ' : ' @ ') + r.odds : '') + (r.tag ? ' (' + r.tag + ')' : '') + sep + r.stake);
+  });
+  lines.push(L.totalStake + sep + d.total);
+  lines.push(L.net + sep + d.net + ' ' + d.sub);
+  if (d.sub2) lines.push(d.sub2);
+  return plain(lines.join('\n'));
+}
+function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+function fitText(c, txt, max) { if (c.measureText(txt).width <= max) return txt; let s = txt; while (s.length > 1 && c.measureText(s + '…').width > max) s = s.slice(0, -1); return s + '…'; }
+function logoImg(col) {
+  return new Promise(ok => {
+    const src = document.querySelector('.brand .emblem') || document.querySelector('.emblem');
+    if (!src) return ok(null);
+    const sv = src.cloneNode(true);
+    sv.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); sv.setAttribute('width', '120'); sv.setAttribute('height', '120'); sv.removeAttribute('class');
+    sv.querySelectorAll('[class]').forEach(e => e.removeAttribute('class'));
+    const im = new Image();
+    im.onload = () => ok(im); im.onerror = () => ok(null);
+    im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(sv.outerHTML.replace(/currentColor/g, col));
+  });
+}
+async function drawShare(d) {
+  const cs = getComputedStyle(document.documentElement), v = k => cs.getPropertyValue(k).trim();
+  const C = { card: v('--card'), field: v('--field'), line: v('--line'), ink: v('--ink'), muted: v('--muted'), gink: v('--gink'), pos: v('--pos'), neg: v('--neg'), logo: v('--logo'), word: v('--word') };
+  const BC = "'Barlow Condensed',sans-serif", B = 'Barlow,sans-serif';
+  try { await Promise.all(['700 24px ' + BC, '600 18px ' + BC, '400 12px ' + B, '500 13px ' + B, '600 15px ' + B].map(f => document.fonts.load(f))); } catch (e) {}
+  const logo = await logoImg(C.logo);
+  const W = 360, K = 3, RH = 42, GAP = 6;
+  const boxH = d.sub2 ? 125 : 107, boxY = 68, headY = boxY + boxH + 24, listY = headY + 12;
+  const listH = d.rows.length * RH + (d.rows.length - 1) * GAP, sumY = listY + listH + 14, H = sumY + 82;
+  const cv = document.createElement('canvas'); cv.width = W * K; cv.height = H * K;
+  const c = cv.getContext('2d'); c.scale(K, K); c.textBaseline = 'alphabetic';
+  c.fillStyle = C.card; c.fillRect(0, 0, W, H);
+  const g = c.createLinearGradient(0, 0, W, 0); g.addColorStop(0, '#D3B34C'); g.addColorStop(1, '#F2E3BB'); c.fillStyle = g; c.fillRect(0, 0, W, 5);
+  // en-tête : logo, nom, volet · mode, date
+  if (logo) c.drawImage(logo, 18, 20, 34, 34);
+  c.fillStyle = C.word; c.font = '700 24px ' + BC; c.textAlign = 'left'; c.fillText('WanaTurf', 61, 40);
+  c.fillStyle = C.muted; c.font = '400 11px ' + B; c.fillText(fitText(c, d.head, 190), 61, 55);
+  c.font = '400 12px ' + B; c.textAlign = 'right'; c.fillText(d.date, W - 18, 34); c.fillText(d.time, W - 18, 50);
+  // gain net
+  const tone = d.neg ? C.neg : C.pos;
+  rr(c, 18, boxY, W - 36, boxH, 18); c.fillStyle = C.field; c.fill();
+  c.globalAlpha = .11; c.fillStyle = tone; c.fill(); c.globalAlpha = .32; c.strokeStyle = tone; c.lineWidth = 1; c.stroke(); c.globalAlpha = 1;
+  c.textAlign = 'center'; c.fillStyle = C.muted; c.font = '400 13px ' + B; c.fillText(t().net, W / 2, boxY + 27);
+  c.fillStyle = tone; let fs = 46; c.font = '700 ' + fs + 'px ' + BC; while (c.measureText(d.net).width > W - 70 && fs > 26) { fs -= 2; c.font = '700 ' + fs + 'px ' + BC; } c.fillText(d.net, W / 2, boxY + 75);
+  const line = (txt, y, col, w) => { let f = 13; c.font = w + ' ' + f + 'px ' + B; while (c.measureText(txt).width > W - 64 && f > 10) { f -= .5; c.font = w + ' ' + f + 'px ' + B; } c.fillStyle = col; c.fillText(fitText(c, txt, W - 64), W / 2, y); };
+  line(d.sub, boxY + 96, C.ink, 500);
+  if (d.sub2) line(d.sub2, boxY + 114, d.loss ? C.neg : C.muted, 400);
+  // liste
+  const xO = 236, xS = W - 30;
+  c.fillStyle = C.muted; c.font = '400 11.5px ' + B; c.textAlign = 'left'; c.fillText(sp() ? t().colSel : t().colNo, 30, headY);
+  c.textAlign = 'right'; c.fillText(t().colOdds, xO, headY); c.fillText(t().colStake, xS, headY);
+  d.rows.forEach((r, k) => {
+    const y = listY + k * (RH + GAP), mid = y + RH / 2;
+    rr(c, 18, y, W - 36, RH, 13); c.fillStyle = C.field; c.fill();
+    c.font = '700 23px ' + BC; c.fillStyle = C.gink; c.textAlign = 'right'; c.fillText(r.stake, xS, mid + 8);
+    let ow = 0;
+    if (r.odds) {
+      c.font = '600 18px ' + BC; c.fillStyle = C.muted; c.fillText(r.odds, xO, mid + 6); ow = c.measureText(r.odds).width;
+      c.font = '400 12px ' + B; c.globalAlpha = .75; c.fillText('@ ', xO - ow, mid + 5); ow += c.measureText('@ ').width; c.globalAlpha = 1;
+    }
+    let x = 30; c.textAlign = 'left';
+    if (sp()) {
+      c.font = '600 15px ' + B; c.fillStyle = C.ink; const nm = fitText(c, r.who, xO - ow - 12 - x - (r.tag ? 60 : 0)); c.fillText(nm, x, mid + 5); x += c.measureText(nm).width + 8;
+    } else {
+      const [bg, fg] = clothOf(r.who); c.font = '700 19px ' + BC; const tw = Math.max(32, c.measureText(r.who).width + 12);
+      rr(c, x, mid - 15, tw, 30, 7); c.fillStyle = bg; c.fill(); c.strokeStyle = 'rgba(127,127,127,.35)'; c.lineWidth = 1; c.stroke();
+      c.fillStyle = fg; c.textAlign = 'center'; c.fillText(r.who, x + tw / 2, mid + 7); c.textAlign = 'left'; x += tw + 10;
+    }
+    if (r.tag) { c.font = '400 11.5px ' + B; c.fillStyle = C.muted; c.fillText(fitText(c, r.tag, Math.max(20, xO - ow - 8 - x)), x, mid + 4); }
+  });
+  // bas : mise totale, retour, cote finale
+  c.fillStyle = C.line; c.fillRect(18, sumY, W - 36, 1);
+  [[t().totalStake, d.total, C.gink], [t().ret, d.ret, C.ink], [t().finalOdds, d.fo, C.ink]].forEach(([l, val, col], k) => {
+    const cx = 18 + (W - 36) / 6 * (2 * k + 1); c.textAlign = 'center';
+    c.fillStyle = C.muted; c.font = '400 11px ' + B; c.fillText(l, cx, sumY + 22);
+    c.fillStyle = col; c.font = '700 18px ' + BC; c.fillText(fitText(c, val, (W - 36) / 3 - 4), cx, sumY + 42);
+  });
+  c.fillStyle = C.muted; c.font = '400 10.5px ' + B; c.globalAlpha = .9;
+  c.textAlign = 'left'; c.fillText(d.comm, 18, sumY + 68); c.textAlign = 'right'; c.fillText(t().madeWith, W - 18, sumY + 68); c.globalAlpha = 1;
+  return cv;
+}
+async function openShare() {
+  const d = shareData(); if (!d) return;
+  closeMenus();
+  const L = t(), go = $('shGo');
+  shText = shareText(d); shFile = null;
+  $('shTitle').textContent = L.shareTitle; $('shClose').setAttribute('aria-label', L.close);
+  $('shTx').innerHTML = ICON_CP2 + '<span>' + esc(L.copyTxt) + '</span>';
+  $('shDl').innerHTML = ICON_DL + '<span>' + esc(L.dlImg) + '</span>';
+  $('shPv').removeAttribute('src'); go.disabled = true; go.textContent = '…';
+  $('shDl').hidden = true; $('shNote').hidden = true;
+  $('scrim').hidden = false; $('shareDlg').hidden = false;
+  const cv = await drawShare(d);
+  if ($('shareDlg').hidden) return;
+  if (shUrl) URL.revokeObjectURL(shUrl);
+  const blob = await new Promise(ok => cv.toBlob(ok, 'image/png'));
+  if (!blob || $('shareDlg').hidden) return;
+  shUrl = URL.createObjectURL(blob); $('shPv').src = shUrl; $('shPv').alt = L.shareTitle;
+  shFile = new File([blob], L.fileName + '-' + d.stamp + '.png', { type: 'image/png' });
+  let can = false; try { can = !!(navigator.canShare && navigator.canShare({ files: [shFile] })); } catch (e) {}
+  const clip = !!(window.ClipboardItem && navigator.clipboard && navigator.clipboard.write);
+  shMode = narrow.matches ? (can ? 'share' : 'dl') : (clip ? 'copy' : 'dl');
+  go.innerHTML = (shMode === 'share' ? ICON_SHARE : shMode === 'copy' ? ICON_CP2 : ICON_DL) + '<span>' + esc(shMode === 'share' ? L.shareGo : shMode === 'copy' ? L.copyImg : L.dlImg) + '</span>';
+  go.disabled = false;
+  $('shDl').hidden = shMode !== 'copy';
+  $('shNote').hidden = shMode !== 'copy'; $('shNote').textContent = L.pcNote;
+  go.focus({ preventScroll: true });
+}
+function closeShare() { if ($('shareDlg').hidden) return; $('shareDlg').hidden = true; if ($('sheet').hidden && $('winDlg').hidden && $('cutSheet').hidden) $('scrim').hidden = true; }
+function dlShare() {
+  if (!shFile) return;
+  const a = document.createElement('a'); a.href = shUrl; a.download = shFile.name; document.body.appendChild(a); a.click(); a.remove();
+  closeShare(); toast(t().imgSaved);
+}
+$('shareBtn').addEventListener('click', openShare);
+$('shClose').addEventListener('click', closeShare);
+$('scrim').addEventListener('click', closeShare);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeShare(); });
+$('shGo').addEventListener('click', async () => {
+  if (!shFile) return;
+  if (shMode === 'share') {
+    try { await navigator.share({ files: [shFile] }); closeShare(); }
+    catch (e) { if (e && e.name !== 'AbortError') dlShare(); }
+  } else if (shMode === 'copy') {
+    try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': shFile })]); closeShare(); toast(t().imgCopied); }
+    catch (e) { dlShare(); }
+  } else dlShare();
+});
+$('shDl').addEventListener('click', dlShare);
+$('shTx').addEventListener('click', async () => {
+  const L = t(), txt = shText;
+  closeShare();
+  try { await navigator.clipboard.writeText(txt); toast(L.copied); }
+  catch (e) { $('copyHint').textContent = L.copyBlocked; $('copyText').value = txt; $('copyBox').hidden = false; $('copyText').select(); }
+});
+
 $('scrim').addEventListener('click', closeWin);
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeWin(); });
 $('clearAll').addEventListener('click', () => {
@@ -1802,7 +2011,7 @@ document.addEventListener('focusout', () => { setTimeout(() => { if (!document.a
 /* --nh : hauteur de la barre d'onglets ; --th : ce qui couvre le bas de l'écran (ticket du téléphone + barre) */
 const setTh = () => { const nh = narrow.matches ? $('tabbar').offsetHeight : 0, st = document.documentElement.style; st.setProperty('--nh', nh + 'px'); st.setProperty('--th', (narrow.matches ? $('ticket').offsetHeight : 0) + nh + 'px'); };
 /* Coupon (téléphone) : déplace Mise fixe | Gain visé, le montant et la commission dans le ticket ; les remet en place sur PC */
-const couponParts = [[$('modeSeg'), $('tMode')], [$('amount').closest('.box'), $('tAmt')], [$('rate').closest('.fld'), $('tComm')], [$('clearAll'), $('add').parentNode, true]]
+const couponParts = [[$('modeSeg'), $('tMode')], [$('amount').closest('.box'), $('tAmt')], [$('rate').closest('.fld'), $('tComm')], [$('tBtns'), $('add').parentNode, true]]
   .map(([el, dest, first]) => { const m = document.createComment(''); el.before(m); return { el, dest, first, m }; });
 const placeCoupon = () => couponParts.forEach(({ el, dest, first, m }) => { if (!narrow.matches) m.after(el); else if (first) dest.prepend(el); else dest.appendChild(el); });
 placeCoupon();

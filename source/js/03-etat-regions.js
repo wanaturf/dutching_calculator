@@ -1,5 +1,5 @@
 let uid = 0;
-const newRow = () => ({ id: ++uid, num: '', name: '', odds: '', cut: '', refund: false, manual: false, manualStake: '', showCut: false });
+const newRow = () => ({ id: ++uid, num: '', name: '', odds: '', cut: '', refund: false, manual: false, manualStake: '', showCut: false, floor: false });
 /* Lignes par défaut : Sport 3 (téléphone et PC) ; Turf 7 sur PC, 2 sur téléphone */
 /* Turf sur téléphone : autant de lignes que l'écran en montre sans défiler (2 à 4), avec un espace avant le ticket.
    325 px = en-tête (121) + ticket et barre des volets (214) − écart de la dernière carte (10) ; + 6 px au moins avant le ticket ;

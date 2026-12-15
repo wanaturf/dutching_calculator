@@ -416,8 +416,9 @@ body.typing .t-stats,body.typing .t-note,body.typing .t-rnd{display:none}
 .c-stake{position:relative}
 .c-min{position:absolute;right:0;bottom:-12px;font-size:10.5px;font-weight:600;color:var(--warn);line-height:1;white-space:nowrap}
 .c-min[hidden]{display:none}
+.sel.atmin .c-min{color:var(--muted);font-weight:500}
 /* Sport sur téléphone : « min » prend la place du libellé « Mise » (le brut est juste dessous) */
-@media (max-width:1023px){:root[data-vol=sport] .sel.under .c-stake .lb{visibility:hidden}:root[data-vol=sport] .rows .c-min{top:8px;bottom:auto;font-size:12.5px}}
+@media (max-width:1023px){:root[data-vol=sport] .sel.under .c-stake .lb,:root[data-vol=sport] .sel.atmin .c-stake .lb{visibility:hidden}:root[data-vol=sport] .rows .c-min{top:8px;bottom:auto;font-size:12.5px}}
 /* Téléphone : « coupon » en bas. Mise fixe / Gain visé, le montant et la commission sont dans le ticket, à gauche
    du gain net. Les éléments sont déplacés par placeCoupon() (retour à leur place sur PC). */
 .t-amt,.t-mode,.t-comm{display:none}
@@ -437,6 +438,20 @@ body.typing .t-stats,body.typing .t-note,body.typing .t-rnd{display:none}
 .t-amt .t-lab,.t-comm .lbrow label,.t-info .t-lab{font-size:12px;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .t-amt .box{height:38px;padding:0 10px;border-radius:19px;border-color:var(--tline);gap:3px}
 .t-amt .box input{font-size:21px;min-width:0;text-align:center}
+/* mise verrouillée (1.42) : petite pastille « 🔒 N°1 » à côté de « Mise totale » à la place de la grosse pastille de gauche ;
+   la mise totale prend la place libérée, en grand, et la commission ne touche plus le « € » */
+.t-alab{display:flex;align-items:center;gap:6px}
+.t-alab>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.lockMini:not([hidden]){display:inline-flex;align-items:center;gap:3px;flex:none;max-width:96px;height:20px;margin:-4px 0;padding:0 7px;border-radius:10px;border:1px solid var(--gold);background:color-mix(in srgb,var(--gold) 13%,transparent);color:var(--gink);font:700 11.5px/1 Barlow,sans-serif;white-space:nowrap;overflow:hidden;cursor:pointer}
+.lockMini svg{flex:none;width:11px;height:11px;stroke-width:2.6}
+.lockMini span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+:root.locked .ticket{grid-template-columns:minmax(0,1.15fr) auto minmax(0,1fr);grid-template-areas:"amt comm info" "note note note" "stats stats stats";column-gap:14px}
+:root.locked .t-mode{display:none}
+:root.locked .t-amt{justify-items:start;text-align:left}
+:root.locked .t-amt .lockTot{font-size:min(30px,calc(100cqi / (var(--n,8) * .47)));line-height:38px}
+:root.locked .t-amt{container-type:inline-size;width:100%}
+:root.locked .t-comm .fld{gap:5px 6px}
+:root.locked .t-comm .box{width:58px}
 /* symbole de plus d'un caractère (kr, CHF, HK$) : masqué dans la petite case du ticket, il reste sur tous les montants */
 .t-amt .sym.long{display:none}
 .t-amt .box input::placeholder{color:var(--muted);opacity:.6} /* filigrane « 100 » : le libellé au-dessus suffit */
@@ -476,7 +491,7 @@ body.typing .t-stats,body.typing .t-note,body.typing .t-rnd{display:none}
 :root[data-mode=light] .sels>.top.stuck::before{box-shadow:0 1px 0 var(--line),0 8px 16px rgba(8,17,44,.06)}
 .sel{scroll-margin-top:calc(env(safe-area-inset-top) + 64px)}
 }
-@media (max-width:389px){.ticket{grid-template-columns:auto 72px 76px minmax(0,1fr);column-gap:8px;padding:12px 12px}.t-mode .seg button{padding:0 8px;font-size:12px}.t-amt .box{padding:0 8px}.t-comm .box{padding:0 7px}}
+@media (max-width:389px){.ticket{grid-template-columns:auto 72px 76px minmax(0,1fr);column-gap:8px;padding:12px 12px}.t-mode .seg button{padding:0 8px;font-size:12px}.t-amt .box{padding:0 8px}.t-comm .box{padding:0 7px}:root.locked .ticket{grid-template-columns:minmax(0,1.15fr) auto minmax(0,1fr);column-gap:12px}}
 /* libellé long (PC) ou court (ticket du téléphone), 1.31 ; hors de tout bloc @media (en 1.33 il était pris dans le bloc téléphone : « Gain netGain net » sur PC) */
 @media (max-width:1023px){.lw{display:none!important}}@media (min-width:1024px){.ls{display:none!important}}
 .foot{grid-area:foot;margin:4px 0 0;text-align:center;font-size:13px;color:var(--muted)}
@@ -497,7 +512,7 @@ body.typing .t-stats,body.typing .t-note,body.typing .t-rnd{display:none}
 </style>
 <section class="ticket" id="ticket" aria-labelledby="netLabel">
   <div class="t-mode" id="tMode"></div>
-  <div class="t-amt" id="tAmt"><p class="t-lab" id="tAmtLbl"></p><p class="lockTot" id="lockTot" hidden></p></div>
+  <div class="t-amt" id="tAmt"><p class="t-lab t-alab"><span id="tAmtLbl"></span><button type="button" class="lockMini" id="lockMini" hidden></button></p><p class="lockTot" id="lockTot" hidden></p></div>
   <div class="t-comm" id="tComm"></div>
   <div class="t-info" aria-live="polite">
     <p class="t-lab" id="netLabel"><span class="lw" data-t="net">Net profit</span><span class="ls" data-t="tNet">Net profit</span><button type="button" class="t-ib" id="tInfo" aria-haspopup="dialog" hidden></button></p>
@@ -911,6 +926,9 @@ html.touring,html.touring body{overflow:hidden}
 :root[data-mode=light] .tabbar button[aria-pressed=true]{color:var(--gink)}
 :root[data-mode=light] .tabbar button[aria-pressed=true] .ic{background:var(--sel);color:var(--gink);box-shadow:inset 0 0 0 1.5px var(--gold)}
 @media(min-width:1024px){:root[data-mode=light] .tabbar button[aria-pressed=true]{background:var(--sel);color:#08112C;box-shadow:inset 0 0 0 1.5px var(--gold)}}
+
+/* 1.42 : la petite pastille « 🔒 N°1 » du ticket est réservée au téléphone (PC : encadré « Mise verrouillée ») */
+@media (min-width:1024px){.lockMini:not([hidden]){display:none}}
 </style>
 
 <script>
@@ -923,6 +941,8 @@ html.touring,html.touring body{overflow:hidden}
      staked with an exact amount; its return sets the common return R, the others are staked to match it ((1 - cut) x R / odds),
      refunded ones on the total, and the total stake becomes a result: (locked + R x sum((1 - cut) / odds)) / (1 - sum(1 / refunded odds)).
      The mode, total and target are then ignored;
+   - minimum stake with a locked stake (1.42): input.minStake and row.floor; a flagged row below the minimum is raised to it,
+     nothing else moves (the total grows by the difference, refunded rows follow the total);
    - optional rounding of the stakes (input.step: 0.1, 1, 10…; absent or 0.01 = no change). Returns and profits are then
      worked out from the rounded stakes. Fixed stake: the total is kept (largest remainders); target: each stake to the nearest step. */
 const WTEngine = (() => {
@@ -953,7 +973,8 @@ const WTEngine = (() => {
         refund: !!r.refund && !r.manual,
         cut: (!r.refund && !r.manual) ? (+r.cut || 0) : 0,
         manual: !!r.manual,
-        manualStake: parseNum(r.manualStake) || 0
+        manualStake: parseNum(r.manualStake) || 0,
+        floor: !!r.floor && !r.refund && !r.manual
       };
     });
 
@@ -964,6 +985,8 @@ const WTEngine = (() => {
     const refunds = valid.filter(r => r.refund && r !== manual);
     const others = valid.filter(r => !r.refund && r !== manual);
     const weight = r => 1 - r.cut;
+    const minStake = parseNum(input.minStake) || 0;
+    const floored = r => manual && minStake > 0 && r.floor && !r.refund && r !== manual;
 
     let pRefund = 0; refunds.forEach(r => { pRefund += 1 / r.odds; });
     let W = 0; others.forEach(r => { W += weight(r) / r.odds; });
@@ -976,8 +999,13 @@ const WTEngine = (() => {
       /* mise verrouillée : le retour commun vient de la mise saisie, la mise totale devient un résultat */
       total = 0;
       if (manual.manualStake > 0 && !hasInvalid) {
-        if (pRefund < 1 - 1e-9) total = (manual.manualStake + manual.manualStake * manual.odds * W) / (1 - pRefund);
-        else errors.push('refundInvalid');
+        if (pRefund < 1 - 1e-9) {
+          /* mise au minimum (1.42) : une ligne marquée « floor » sous le minimum est montée au minimum, les autres ne bougent pas ;
+             le surplus s'ajoute à la mise totale (et aux remboursées, calées sur elle) */
+          let extra = 0;
+          if (minStake > 0) others.forEach(r => { if (r.floor) { const s = weight(r) * manual.manualStake * manual.odds / r.odds; if (s < minStake) extra += minStake - s; } });
+          total = (manual.manualStake + manual.manualStake * manual.odds * W + extra) / (1 - pRefund);
+        } else errors.push('refundInvalid');
       }
     } else if (mode === 'target') {
       target = parseNum(input.target) || 0;
@@ -1010,6 +1038,7 @@ const WTEngine = (() => {
             else if (r.refund) { o.stake = total / r.odds; o.ret = total; }
             else if (r.cut) { o.ret = weight(r) * R; o.stake = o.ret / r.odds; }
             else { o.stake = R / r.odds; o.ret = R; }
+            if (floored(r) && o.stake < minStake) { o.stake = minStake; o.ret = o.stake * r.odds; o.floored = true; }
             o.gross = o.ret - total;
           });
         }
@@ -1031,6 +1060,8 @@ const WTEngine = (() => {
         const order = cents.map((c, k) => [c / u - units[k], k]).sort((a, b) => b[0] - a[0] || a[1] - b[1]);
         for (let k = 0; left > 0 && order.length; k = (k + 1) % order.length, left--) units[order[k][1]]++;
       } else units = cents.map(c => Math.round(c / u));
+      /* une mise montée au minimum ne redescend pas sous le minimum en l'arrondissant */
+      act.forEach((r, k) => { if (out[r.i].floored) units[k] = Math.max(units[k], Math.ceil(minStake * 100 / u - 1e-9)); });
       let sum = manual ? manual.manualStake : 0;
       act.forEach((r, k) => { const o = out[r.i]; o.stake = units[k] * u / 100; o.ret = o.stake * r.odds; sum += o.stake; });
       if (manual) { const o = out[manual.i]; o.ret = o.stake * manual.odds; }
@@ -1077,7 +1108,7 @@ if (typeof module !== 'undefined') module.exports = WTEngine;
 <script>
 {
 const KEY = 'wanaturf.v1';
-const APPVER = { v: '1.43', d: '2026-12-15' };
+const APPVER = { v: '1.43', d: '2026-12-16' };
 const dchipTxt = (c, on) => on ? t().cut + ' ' + cutTxt(c) : t().cut;
 const cutTxt = c => (c > 0 ? '−' : '') + Math.round(c * 100) + lc().pct;
 const CLOTH = [['#D7263D','#fff'],['#F2F2EE','#111'],['#1F5FBF','#fff'],['#F6D02F','#111'],['#1E8A4C','#fff'],['#141414','#F6D02F'],['#F28C28','#111'],['#F4A6C1','#111'],['#2BB3B1','#111'],['#6B3FA0','#fff'],['#A3A8AE','#6E0B1C'],['#B5D334','#111'],['#7A4A2A','#fff'],['#7B1E3A','#F6D02F'],['#C8B88A','#111'],['#8EC5F0','#7A0F22'],['#22337A','#fff'],['#1F4D2B','#F6D02F'],['#3B5BDB','#fff'],['#D4A017','#111']];
@@ -1115,7 +1146,7 @@ const TX = {
     settings: 'Settings', language: 'Language', currency: 'Currency', region: 'Region', regionAuto: 'Detected from your phone.', regionHint: 'It sets the language, currency and odds format.', langName: LANG_NAMES, oddsFmtVol: s => s ? 'Odds format (sports)' : 'Odds format (horse racing)',
     minVol: s => 'Minimum stake', rndVol: s => 'Stake rounding', stkVol: s => s ? 'Stakes (sports)' : 'Stakes (horse racing)', accLoc: 'Language, currency and odds', regSub: 'Sets the language, currency and odds', regSubAuto: 'Detected from your phone', noMin: 'No minimum', minSum: v => `Minimum ${v}`, rndSum: v => `rounded to ${v}`,
     minHint: 'Your bookmaker refuses smaller stakes. Leave empty if there is none.', rndHint: 'To the cent, nothing changes. Larger, the profit varies a little with the winner.',
-    minShort: v => `min ${v}`, underOne: (n, v) => sp() ? `Stake on ${n} below your minimum of ${v}` : `Stake on No. ${n} below your minimum of ${v}`, underMany: (k, v) => `${k} stakes below your minimum of ${v}`,
+    minShort: v => `min ${v}`, floorOne: (n, v) => sp() ? `Set ${n} to ${v}` : `Set No. ${n} to ${v}`, floorMany: v => `Set them to ${v}`, atMin: 'at minimum', underOne: (n, v) => sp() ? `Stake on ${n} below your minimum of ${v}` : `Stake on No. ${n} below your minimum of ${v}`, underMany: (k, v) => `${k} stakes below your minimum of ${v}`,
     zeroOne: n => sp() ? `Stake on ${n} rounded to 0` : `Stake on No. ${n} rounded to 0`, zeroMany: k => `${k} stakes rounded to 0`,
     goTo: v => `Switch to ${v}`, goTarget: v => `Aim for ${v}`, rndLine: v => `Stakes rounded to ${v}`, rndRange: (a, b) => ` · profit from ${a} to ${b}`, curEUR: 'Euro', curGBP: 'Pound sterling', curUSD: 'Dollar', curKR: 'Krone (kr)', curCHF: 'Swiss franc', curHKD: 'Hong Kong dollar', theme: 'Appearance', system: 'System', thSys: m => `Follows your phone · ${m ? 'dark' : 'light'} right now`, thFix: m => `Always ${m ? 'dark' : 'light'}, whatever your phone's setting`, light: 'Light', dark: 'Dark', euro: 'Euro', pound: 'Pound',
     subtitle: 'Split your stakes', fixed: 'Fixed stake', target: 'Target profit', tTgt: 'Target profit', totalStake: 'Total stake', targetLbl: 'Target profit (gross)', amtPhS: 'Total stake', amtPhT: 'Gross profit',
@@ -1148,7 +1179,7 @@ const TX = {
     settings: 'Réglages', language: 'Langue', currency: 'Monnaie', region: 'Région', regionAuto: 'Détectée d’après ton téléphone.', regionHint: 'Elle règle la langue, la monnaie et les cotes.', langName: LANG_NAMES, oddsFmtVol: s => s ? 'Format des cotes (Paris sportifs)' : 'Format des cotes (Paris hippiques)',
     minVol: s => 'Mise minimale', rndVol: s => 'Arrondi des mises', stkVol: s => s ? 'Mises (Paris sportifs)' : 'Mises (Paris hippiques)', accLoc: 'Langue, monnaie et cotes', regSub: 'Règle la langue, la monnaie et les cotes', regSubAuto: 'Détectée d’après ton téléphone', noMin: 'Sans minimum', minSum: v => `Minimum ${v}`, rndSum: v => `arrondi ${v}`,
     minHint: 'Ton opérateur refuse les mises plus petites. Laisse vide si tu n’en as pas.', rndHint: 'Au centime, rien ne change. Plus gros, le gain varie un peu selon le gagnant.',
-    minShort: v => `min ${v}`, underOne: (n, v) => sp() ? `Mise sur ${n} sous ton minimum de ${v}` : `Mise du n°${n} sous ton minimum de ${v}`, underMany: (k, v) => `${k} mises sous ton minimum de ${v}`,
+    minShort: v => `min ${v}`, floorOne: (n, v) => sp() ? `Mettre ${n} à ${v}` : `Mettre le n°${n} à ${v}`, floorMany: v => `Les mettre à ${v}`, atMin: 'au minimum', underOne: (n, v) => sp() ? `Mise sur ${n} sous ton minimum de ${v}` : `Mise du n°${n} sous ton minimum de ${v}`, underMany: (k, v) => `${k} mises sous ton minimum de ${v}`,
     zeroOne: n => sp() ? `Mise sur ${n} arrondie à 0` : `Mise du n°${n} arrondie à 0`, zeroMany: k => `${k} mises arrondies à 0`,
     goTo: v => `Passer à ${v}`, goTarget: v => `Viser ${v}`, rndLine: v => `Mises arrondies à ${v}`, rndRange: (a, b) => ` · gain de ${a} à ${b}`, curEUR: 'Euro', curGBP: 'Livre sterling', curUSD: 'Dollar', curKR: 'Couronne (kr)', curCHF: 'Franc suisse', curHKD: 'Dollar de Hong Kong', theme: 'Apparence', system: 'Système', thSys: m => `Suit ton téléphone · ${m ? 'sombre' : 'clair'} en ce moment`, thFix: m => `Toujours ${m ? 'sombre' : 'clair'}, peu importe le réglage du téléphone`, light: 'Clair', dark: 'Sombre', euro: 'Euro', pound: 'Livre',
     subtitle: 'Répartis tes mises', fixed: 'Mise fixe', target: 'Gain visé', tTgt: 'Gain visé', totalStake: 'Mise totale', targetLbl: 'Gain visé (brut)', amtPhS: 'Mise totale', amtPhT: 'Gain brut',
@@ -1181,7 +1212,7 @@ const TX = {
     settings: 'Einstellungen', language: 'Sprache', currency: 'Währung', region: 'Region', regionAuto: 'Von deinem Handy erkannt.', regionHint: 'Sie legt Sprache, Währung und Quotenformat fest.', langName: LANG_NAMES, oddsFmtVol: s => s ? 'Quotenformat (Sportwetten)' : 'Quotenformat (Pferdewetten)',
     minVol: s => 'Mindesteinsatz', rndVol: s => 'Einsätze runden', stkVol: s => s ? 'Einsätze (Sportwetten)' : 'Einsätze (Pferdewetten)', accLoc: 'Sprache, Währung und Quoten', regSub: 'Legt Sprache, Währung und Quoten fest', regSubAuto: 'Von deinem Handy erkannt', noMin: 'Kein Minimum', minSum: v => `Minimum ${v}`, rndSum: v => `gerundet auf ${v}`,
     minHint: 'Dein Wettanbieter lehnt kleinere Einsätze ab. Leer lassen, wenn es keinen gibt.', rndHint: 'Auf den Cent ändert sich nichts. Gröber schwankt der Gewinn je nach Sieger ein wenig.',
-    minShort: v => `min. ${v}`, underOne: (n, v) => sp() ? `Einsatz auf ${n} unter deinem Minimum von ${v}` : `Einsatz auf Nr. ${n} unter deinem Minimum von ${v}`, underMany: (k, v) => `${k} Einsätze unter deinem Minimum von ${v}`,
+    minShort: v => `min. ${v}`, floorOne: (n, v) => sp() ? `${n} auf ${v} setzen` : `Nr. ${n} auf ${v} setzen`, floorMany: v => `Auf ${v} setzen`, atMin: 'auf Minimum', underOne: (n, v) => sp() ? `Einsatz auf ${n} unter deinem Minimum von ${v}` : `Einsatz auf Nr. ${n} unter deinem Minimum von ${v}`, underMany: (k, v) => `${k} Einsätze unter deinem Minimum von ${v}`,
     zeroOne: n => sp() ? `Einsatz auf ${n} auf 0 gerundet` : `Einsatz auf Nr. ${n} auf 0 gerundet`, zeroMany: k => `${k} Einsätze auf 0 gerundet`,
     goTo: v => `Auf ${v} erhöhen`, goTarget: v => `${v} anpeilen`, rndLine: v => `Einsätze auf ${v} gerundet`, rndRange: (a, b) => ` · Gewinn von ${a} bis ${b}`, curEUR: 'Euro', curGBP: 'Pfund Sterling', curUSD: 'Dollar', curKR: 'Krone (kr)', curCHF: 'Schweizer Franken', curHKD: 'Hongkong-Dollar', theme: 'Darstellung', system: 'System', thSys: m => `Folgt deinem Handy · gerade ${m ? 'dunkel' : 'hell'}`, thFix: m => `Immer ${m ? 'dunkel' : 'hell'}, egal wie dein Handy eingestellt ist`, light: 'Hell', dark: 'Dunkel', euro: 'Euro', pound: 'Pfund',
     subtitle: 'Verteile deine Einsätze', fixed: 'Fester Einsatz', target: 'Zielgewinn', tTgt: 'Zielgewinn', totalStake: 'Gesamteinsatz', targetLbl: 'Zielgewinn (brutto)', amtPhS: 'Einsatz', amtPhT: 'Zielgewinn',
@@ -1214,7 +1245,7 @@ const TX = {
     settings: 'Impostazioni', language: 'Lingua', currency: 'Valuta', region: 'Regione', regionAuto: 'Rilevata dal tuo telefono.', regionHint: 'Imposta lingua, valuta e formato delle quote.', langName: LANG_NAMES, oddsFmtVol: s => s ? 'Formato quote (sport)' : 'Formato quote (ippica)',
     minVol: s => 'Puntata minima', rndVol: s => 'Arrotondamento puntate', stkVol: s => s ? 'Puntate (sport)' : 'Puntate (ippica)', accLoc: 'Lingua, valuta e quote', regSub: 'Imposta lingua, valuta e quote', regSubAuto: 'Rilevata dal tuo telefono', noMin: 'Nessun minimo', minSum: v => `Minimo ${v}`, rndSum: v => `arrotondate a ${v}`,
     minHint: 'Il tuo bookmaker rifiuta puntate più piccole. Lascia vuoto se non c’è.', rndHint: 'Al centesimo non cambia nulla. Più grande, il guadagno varia un po’ secondo il vincitore.',
-    minShort: v => `min ${v}`, underOne: (n, v) => sp() ? `Puntata su ${n} sotto il tuo minimo di ${v}` : `Puntata sul n. ${n} sotto il tuo minimo di ${v}`, underMany: (k, v) => `${k} puntate sotto il tuo minimo di ${v}`,
+    minShort: v => `min ${v}`, floorOne: (n, v) => sp() ? `Porta ${n} a ${v}` : `Porta il n. ${n} a ${v}`, floorMany: v => `Portale a ${v}`, atMin: 'al minimo', underOne: (n, v) => sp() ? `Puntata su ${n} sotto il tuo minimo di ${v}` : `Puntata sul n. ${n} sotto il tuo minimo di ${v}`, underMany: (k, v) => `${k} puntate sotto il tuo minimo di ${v}`,
     zeroOne: n => sp() ? `Puntata su ${n} arrotondata a 0` : `Puntata sul n. ${n} arrotondata a 0`, zeroMany: k => `${k} puntate arrotondate a 0`,
     goTo: v => `Passa a ${v}`, goTarget: v => `Punta a ${v}`, rndLine: v => `Puntate arrotondate a ${v}`, rndRange: (a, b) => ` · guadagno da ${a} a ${b}`, curEUR: 'Euro', curGBP: 'Sterlina', curUSD: 'Dollaro', curKR: 'Corona (kr)', curCHF: 'Franco svizzero', curHKD: 'Dollaro di Hong Kong', theme: 'Aspetto', system: 'Sistema', thSys: m => `Segue il telefono · ora ${m ? 'scuro' : 'chiaro'}`, thFix: m => `Sempre ${m ? 'scuro' : 'chiaro'}, qualunque sia l’impostazione del telefono`, light: 'Chiaro', dark: 'Scuro', euro: 'Euro', pound: 'Sterlina',
     subtitle: 'Ripartisci le puntate', fixed: 'Puntata fissa', target: 'Guadagno obiettivo', tTgt: 'Obiettivo', totalStake: 'Puntata totale', targetLbl: 'Guadagno obiettivo (lordo)', amtPhS: 'Puntata', amtPhT: 'Obiettivo',
@@ -1247,7 +1278,7 @@ const TX = {
     settings: 'Ajustes', language: 'Idioma', currency: 'Moneda', region: 'Región', regionAuto: 'Detectada según tu teléfono.', regionHint: 'Ajusta el idioma, la moneda y el formato de cuotas.', langName: LANG_NAMES, oddsFmtVol: s => s ? 'Formato de cuotas (deportes)' : 'Formato de cuotas (hípica)',
     minVol: s => 'Apuesta mínima', rndVol: s => 'Redondeo de apuestas', stkVol: s => s ? 'Apuestas (deportes)' : 'Apuestas (hípica)', accLoc: 'Idioma, moneda y cuotas', regSub: 'Ajusta el idioma, la moneda y las cuotas', regSubAuto: 'Detectada según tu teléfono', noMin: 'Sin mínimo', minSum: v => `Mínimo ${v}`, rndSum: v => `redondeo a ${v}`,
     minHint: 'Tu casa de apuestas rechaza importes menores. Déjalo vacío si no tiene.', rndHint: 'Al céntimo no cambia nada. Más grande, la ganancia varía un poco según el ganador.',
-    minShort: v => `mín. ${v}`, underOne: (n, v) => sp() ? `Apuesta a ${n} por debajo de tu mínimo de ${v}` : `Apuesta al n.º ${n} por debajo de tu mínimo de ${v}`, underMany: (k, v) => `${k} apuestas por debajo de tu mínimo de ${v}`,
+    minShort: v => `mín. ${v}`, floorOne: (n, v) => sp() ? `Poner ${n} a ${v}` : `Poner el n.º ${n} a ${v}`, floorMany: v => `Ponerlas a ${v}`, atMin: 'al mínimo', underOne: (n, v) => sp() ? `Apuesta a ${n} por debajo de tu mínimo de ${v}` : `Apuesta al n.º ${n} por debajo de tu mínimo de ${v}`, underMany: (k, v) => `${k} apuestas por debajo de tu mínimo de ${v}`,
     zeroOne: n => sp() ? `Apuesta a ${n} redondeada a 0` : `Apuesta al n.º ${n} redondeada a 0`, zeroMany: k => `${k} apuestas redondeadas a 0`,
     goTo: v => `Pasar a ${v}`, goTarget: v => `Buscar ${v}`, rndLine: v => `Apuestas redondeadas a ${v}`, rndRange: (a, b) => ` · ganancia de ${a} a ${b}`, curEUR: 'Euro', curGBP: 'Libra esterlina', curUSD: 'Dólar', curKR: 'Corona (kr)', curCHF: 'Franco suizo', curHKD: 'Dólar de Hong Kong', theme: 'Apariencia', system: 'Sistema', thSys: m => `Sigue a tu teléfono · ahora ${m ? 'oscuro' : 'claro'}`, thFix: m => `Siempre ${m ? 'oscuro' : 'claro'}, sin importar el ajuste del teléfono`, light: 'Claro', dark: 'Oscuro', euro: 'Euro', pound: 'Libra',
     subtitle: 'Reparte tus apuestas', fixed: 'Apuesta fija', target: 'Ganancia objetivo', tTgt: 'Objetivo', totalStake: 'Apuesta total', targetLbl: 'Ganancia objetivo (bruta)', amtPhS: 'Apuesta', amtPhT: 'Objetivo',
@@ -1280,7 +1311,7 @@ const TX = {
     settings: 'Inställningar', language: 'Språk', currency: 'Valuta', region: 'Region', regionAuto: 'Hämtad från din telefon.', regionHint: 'Den styr språk, valuta och oddsformat.', langName: LANG_NAMES, oddsFmtVol: s => s ? 'Oddsformat (sport)' : 'Oddsformat (hästspel)',
     minVol: s => 'Minsta insats', rndVol: s => 'Avrundning av insatser', stkVol: s => s ? 'Insatser (sport)' : 'Insatser (hästspel)', accLoc: 'Språk, valuta och odds', regSub: 'Styr språk, valuta och odds', regSubAuto: 'Hämtad från din telefon', noMin: 'Ingen minsta insats', minSum: v => `Minst ${v}`, rndSum: v => `avrundat till ${v}`,
     minHint: 'Ditt spelbolag godtar inte mindre insatser. Lämna tomt om det inte finns någon gräns.', rndHint: 'På öret ändras ingenting. Större avrundning gör att vinsten varierar lite med vinnaren.',
-    minShort: v => `min ${v}`, underOne: (n, v) => sp() ? `Insatsen på ${n} är under din minsta insats på ${v}` : `Insatsen på nr ${n} är under din minsta insats på ${v}`, underMany: (k, v) => `${k} insatser under din minsta insats på ${v}`,
+    minShort: v => `min ${v}`, floorOne: (n, v) => sp() ? `Sätt ${n} till ${v}` : `Sätt nr ${n} till ${v}`, floorMany: v => `Sätt dem till ${v}`, atMin: 'på minsta', underOne: (n, v) => sp() ? `Insatsen på ${n} är under din minsta insats på ${v}` : `Insatsen på nr ${n} är under din minsta insats på ${v}`, underMany: (k, v) => `${k} insatser under din minsta insats på ${v}`,
     zeroOne: n => sp() ? `Insatsen på ${n} avrundad till 0` : `Insatsen på nr ${n} avrundad till 0`, zeroMany: k => `${k} insatser avrundade till 0`,
     goTo: v => `Ändra till ${v}`, goTarget: v => `Sikta på ${v}`, rndLine: v => `Insatser avrundade till ${v}`, rndRange: (a, b) => ` · vinst från ${a} till ${b}`, curEUR: 'Euro', curGBP: 'Brittiskt pund', curUSD: 'Dollar', curKR: 'Krona (kr)', curCHF: 'Schweizisk franc', curHKD: 'Hongkongdollar', theme: 'Utseende', system: 'System', thSys: m => `Följer din telefon · ${m ? 'mörkt' : 'ljust'} just nu`, thFix: m => `Alltid ${m ? 'mörkt' : 'ljust'}, oavsett telefonens inställning`, light: 'Ljust', dark: 'Mörkt', euro: 'Euro', pound: 'Pund',
     subtitle: 'Fördela dina insatser', fixed: 'Fast insats', target: 'Målvinst', tTgt: 'Målvinst', totalStake: 'Total insats', targetLbl: 'Målvinst (brutto)', amtPhS: 'Total insats', amtPhT: 'Bruttovinst',
@@ -1313,7 +1344,7 @@ const TX = {
     settings: 'Innstillinger', language: 'Språk', currency: 'Valuta', region: 'Region', regionAuto: 'Hentet fra telefonen din.', regionHint: 'Den styrer språk, valuta og oddsformat.', langName: LANG_NAMES, oddsFmtVol: s => s ? 'Oddsformat (sport)' : 'Oddsformat (hestespill)',
     minVol: s => 'Minste innsats', rndVol: s => 'Avrunding av innsatser', stkVol: s => s ? 'Innsatser (sport)' : 'Innsatser (hestespill)', accLoc: 'Språk, valuta og odds', regSub: 'Styrer språk, valuta og odds', regSubAuto: 'Hentet fra telefonen din', noMin: 'Ingen minste innsats', minSum: v => `Minst ${v}`, rndSum: v => `avrundet til ${v}`,
     minHint: 'Spillselskapet ditt godtar ikke mindre innsatser. La stå tomt hvis det ikke finnes en grense.', rndHint: 'På øret endres ingenting. Større avrunding gjør at gevinsten varierer litt med vinneren.',
-    minShort: v => `min ${v}`, underOne: (n, v) => sp() ? `Innsatsen på ${n} er under din minste innsats på ${v}` : `Innsatsen på nr. ${n} er under din minste innsats på ${v}`, underMany: (k, v) => `${k} innsatser under din minste innsats på ${v}`,
+    minShort: v => `min ${v}`, floorOne: (n, v) => sp() ? `Sett ${n} til ${v}` : `Sett nr. ${n} til ${v}`, floorMany: v => `Sett dem til ${v}`, atMin: 'på minste', underOne: (n, v) => sp() ? `Innsatsen på ${n} er under din minste innsats på ${v}` : `Innsatsen på nr. ${n} er under din minste innsats på ${v}`, underMany: (k, v) => `${k} innsatser under din minste innsats på ${v}`,
     zeroOne: n => sp() ? `Innsatsen på ${n} avrundet til 0` : `Innsatsen på nr. ${n} avrundet til 0`, zeroMany: k => `${k} innsatser avrundet til 0`,
     goTo: v => `Endre til ${v}`, goTarget: v => `Sikt mot ${v}`, rndLine: v => `Innsatser avrundet til ${v}`, rndRange: (a, b) => ` · gevinst fra ${a} til ${b}`, curEUR: 'Euro', curGBP: 'Britisk pund', curUSD: 'Dollar', curKR: 'Krone (kr)', curCHF: 'Sveitsisk franc', curHKD: 'Hongkongdollar', theme: 'Utseende', system: 'System', thSys: m => `Følger telefonen · ${m ? 'mørkt' : 'lyst'} akkurat nå`, thFix: m => `Alltid ${m ? 'mørkt' : 'lyst'}, uansett telefonens innstilling`, light: 'Lyst', dark: 'Mørkt', euro: 'Euro', pound: 'Pund',
     subtitle: 'Fordel innsatsene', fixed: 'Fast innsats', target: 'Målgevinst', tTgt: 'Målgevinst', totalStake: 'Total innsats', targetLbl: 'Målgevinst (brutto)', amtPhS: 'Total innsats', amtPhT: 'Målgevinst',
@@ -1346,7 +1377,7 @@ const TX = {
     settings: '設定', language: '語言', currency: '貨幣', region: '地區', regionAuto: '按你的手機偵測。', regionHint: '用於設定語言、貨幣及賠率格式。', langName: LANG_NAMES, oddsFmtVol: s => s ? '賠率格式（體育）' : '賠率格式（賽馬）',
     minVol: s => '最低注碼', rndVol: s => '注碼調整單位', stkVol: s => s ? '注碼（體育）' : '注碼（賽馬）', accLoc: '語言、貨幣及賠率', regSub: '設定語言、貨幣及賠率', regSubAuto: '按你的手機偵測', noMin: '沒有最低注碼', minSum: v => `最低 ${v}`, rndSum: v => `以 ${v} 為單位`,
     minHint: '你的投注商不接受較小的注碼。如沒有限制，請留空。', rndHint: '以一仙為單位時沒有分別。單位較大時，盈利會因勝出者而略有不同。',
-    minShort: v => `最低 ${v}`, underOne: (n, v) => sp() ? `${n} 的注碼低於你的最低注碼 ${v}` : `${n}號的注碼低於你的最低注碼 ${v}`, underMany: (k, v) => `${k} 注低於你的最低注碼 ${v}`,
+    minShort: v => `最低 ${v}`, floorOne: (n, v) => sp() ? `將 ${n} 調至 ${v}` : `將${n}號調至 ${v}`, floorMany: v => `全部調至 ${v}`, atMin: '已調至最低', underOne: (n, v) => sp() ? `${n} 的注碼低於你的最低注碼 ${v}` : `${n}號的注碼低於你的最低注碼 ${v}`, underMany: (k, v) => `${k} 注低於你的最低注碼 ${v}`,
     zeroOne: n => sp() ? `${n} 的注碼調整後為 0` : `${n}號的注碼調整後為 0`, zeroMany: k => `${k} 注調整後為 0`,
     goTo: v => `改為 ${v}`, goTarget: v => `目標 ${v}`, rndLine: v => `注碼以 ${v} 為單位`, rndRange: (a, b) => ` · 盈利 ${a} 至 ${b}`, curEUR: '歐元', curGBP: '英鎊', curUSD: '美元', curKR: '克朗（kr）', curCHF: '瑞士法郎', curHKD: '港元', theme: '外觀', system: '系統', thSys: m => `跟隨手機 · 現為${m ? '深色' : '淺色'}`, thFix: m => `一律${m ? '深色' : '淺色'}，不受手機設定影響`, light: '淺色', dark: '深色', euro: '歐元', pound: '英鎊',
     subtitle: '分配你的注碼', fixed: '固定注碼', target: '目標盈利', tTgt: '目標盈利', totalStake: '總注碼', targetLbl: '目標盈利（未扣佣金）', amtPhS: '總注碼', amtPhT: '毛盈利',
@@ -1377,7 +1408,7 @@ const TX = {
 };
 
 let uid = 0;
-const newRow = () => ({ id: ++uid, num: '', name: '', odds: '', cut: '', refund: false, manual: false, manualStake: '', showCut: false });
+const newRow = () => ({ id: ++uid, num: '', name: '', odds: '', cut: '', refund: false, manual: false, manualStake: '', showCut: false, floor: false });
 /* Lignes par défaut : Sport 3 (téléphone et PC) ; Turf 7 sur PC, 2 sur téléphone */
 /* Turf sur téléphone : autant de lignes que l'écran en montre sans défiler (2 à 4), avec un espace avant le ticket.
    325 px = en-tête (121) + ticket et barre des volets (214) − écart de la dernière carte (10) ; + 6 px au moins avant le ticket ;
@@ -1672,6 +1703,8 @@ function renderRows(focusId, focusSel) {
 function renderAll() { applyStatic(); renderRows(); update(); }
 
 /* plus petite mise totale (ou gain visé) qui met toutes les mises au minimum ; null si impossible (mise à la main trop petite) */
+/* ligne envoyée au moteur ; floor (1.42) : « mettre au minimum », seulement avec une mise verrouillée */
+const engRow = r => ({ odds: oddsEng(r), cut: r.cut, refund: r.refund, manual: r.manual, manualStake: r.manualStake, floor: !!r.floor });
 function minFix(res, under, mn) {
   if (!mn || !res.ok) return null;
   const rows = S.rows.map(r => ({ odds: oddsEng(r), cut: r.cut, refund: r.refund, manual: r.manual, manualStake: r.manualStake }));
@@ -1696,6 +1729,14 @@ function paintMin(res, under, mn) {
   if (!under.size) { minGo = null; return; }
   const ids = [...under], n = label(S.rows[ids[0]], ids[0]);
   $('tMinTxt').innerHTML = ICON_WARN + ' ' + esc(mn ? (ids.length > 1 ? L.underMany(ids.length, amt(mn)) : L.underOne(n, amt(mn))) : (ids.length > 1 ? L.zeroMany(ids.length) : L.zeroOne(n)));
+  /* mise verrouillée (1.42, choix d'Arnaud) : la mise verrouillée ne bouge pas ; le bouton monte seulement les mises trop basses au minimum */
+  if (res.locked) {
+    const fl = mn ? ids.filter(i => !S.rows[i].refund && !S.rows[i].manual) : [];
+    minGo = fl.length ? { floor: fl } : null;
+    btn.hidden = !minGo;
+    if (minGo) btn.textContent = fl.length > 1 ? L.floorMany(amt(mn)) : L.floorOne(label(S.rows[fl[0]], fl[0]), amt(mn));
+    return;
+  }
   minGo = minFix(res, under, mn);
   btn.hidden = minGo === null;
   if (minGo !== null) btn.textContent = S.mode === 'target' ? L.goTarget(amt(minGo)) : L.goTo(amt(minGo));
@@ -1705,17 +1746,18 @@ function update() {
   const L = t();
   const res = WTEngine.compute({
     mode: S.mode, total: S.total, target: S.target, commissionOn: S.commOn, commissionRate: S.rate, step: stepVal(),
-    rows: S.rows.map(r => ({ odds: oddsEng(r), cut: r.cut, refund: r.refund, manual: r.manual, manualStake: r.manualStake }))
+    minStake: minVal(), rows: S.rows.map(engRow)
   });
   last = res;
   /* mise verrouillée (1.37) : la mise totale devient un résultat ; Mise fixe | Gain visé et le montant laissent la place au verrou */
   const lki = S.rows.findIndex(r => r.manual && oddsVal(r.odds) > 0), locked = lki >= 0;
   document.documentElement.classList.toggle('locked', locked);
-  $('lockTag').hidden = !locked; $('lockTot').hidden = !locked;
+  $('lockTag').hidden = !locked; $('lockTot').hidden = !locked; $('lockMini').hidden = !locked;
   if (locked) {
     const lr = S.rows[lki], lw = sp() ? label(lr, lki) : L.no + ' ' + label(lr, lki), ls = WTEngine.parseNum(lr.manualStake);
     $('lockTag').innerHTML = ICON_LOCK + '<span class="lw">' + esc(L.lockOn(lw)) + (ls > 0 ? ' : <b>' + esc(money(ls)) + '</b>' : '') + '</span><b class="ls">' + esc(L.lockShort) + '</b><span class="ls">' + esc(lw) + '</span>';
-    $('lockTot').textContent = res.ok ? money(res.total) : '—';
+    $('lockTot').textContent = res.ok ? money(res.total) : '—'; $('lockTot').style.setProperty('--n', $('lockTot').textContent.length);
+    $('lockMini').innerHTML = ICON_LOCK + '<span>' + esc(sp() ? label(lr, lki) : L.no + label(lr, lki)) + '</span>'; $('lockMini').setAttribute('aria-label', L.lockOn(lw));
     $('tAmtLbl').textContent = L.totalStat;
   } else $('tAmtLbl').textContent = S.mode === 'target' ? L.amtPhT : L.amtPhS;
   // Décote sans effet : avec moins de 2 sélections « normales » (cote saisie, ni remboursée ni mise à la main),
@@ -1724,7 +1766,14 @@ function update() {
   const plain = S.rows.filter(r => oddsVal(r.odds) > 0 && !r.refund && !r.manual);
   noEff = new Set(plain.length < (locked ? 1 : 2) ? plain.map(r => r.id) : []);
   rowsEl.querySelectorAll('.sel[data-id]').forEach(art => { const r = S.rows.find(x => x.id === +art.dataset.id); if (r) paintCut(art, r); });
-  const sm = res.summary;
+  /* mise au minimum (1.42, choix d'Arnaud) : le ticket montre en grand le gain des autres sélections (le cas commun),
+     pas celui du cheval monté au minimum ; la ligne grise et la fenêtre ⓘ donnent le gain plus fort. Affichage seul. */
+  let sm = res.summary;
+  if (res.ok && res.rows.some(o => o.floored) && !sm.uniform && !sm.lossRows.length) {
+    const wc = S.commOn && sm.worstGross > 0 ? sm.worstGross * res.rate : 0;
+    sm = Object.assign({}, sm, { net: sm.worstNet, worstNet: sm.net, worstGross: sm.gross, worstRows: sm.bestRows, bestRows: sm.worstRows,
+      commission: wc, netReturn: res.total + sm.worstGross - wc, finalOdds: (res.total + sm.worstGross) / res.total });
+  }
   /* mise minimale (1.10) : alerte seulement, aucun montant ne change. Une mise arrondie à 0 est signalée aussi. */
   const mn = minVal(), under = new Set();
   if (res.ok) res.rows.forEach((o, i) => { if (o.active && (o.stake < mn - 1e-9 || (res.rounded && o.stake < 0.005))) under.add(i); });
@@ -1749,7 +1798,9 @@ function update() {
     if (loss) lossEl.innerHTML = ICON_WARN + '<span>' + esc(L.lossLine(n, money(-o.gross))) + '</span>';
     const und = under.has(i), mEl = el.querySelector('[data-o="min"]');
     el.classList.toggle('under', und);
-    if (mEl) { mEl.hidden = !und || !mn; mEl.textContent = und && mn ? L.minShort(amt(mn)) : ''; }
+    const atMin = !und && res.ok && o.floored;
+    el.classList.toggle('atmin', atMin);
+    if (mEl) { mEl.hidden = !(und && mn) && !atMin; mEl.textContent = und && mn ? L.minShort(amt(mn)) : atMin ? L.atMin : ''; }
     el.classList.toggle('bad', o.invalid);
     el.querySelector('.odds').setAttribute('aria-invalid', o.invalid);
     const err = el.querySelector('[data-o="err"]');
@@ -2075,16 +2126,16 @@ $('rowMenu').addEventListener('click', e => {
   const id = menuRow, i = S.rows.findIndex(r => r.id === id), r = S.rows[i];
   closeMenus();
   if (b.dataset.act === 'manual') {
-    if (r.manual) { r.manual = false; renderRows(); }
+    if (r.manual) { r.manual = false; S.rows.forEach(x => { x.floor = false; }); renderRows(); }
     else {
       const o = last && last.ok && last.rows[i].active ? last.rows[i].stake : null;
-      S.rows.forEach(x => { x.manual = false; });
+      S.rows.forEach(x => { x.manual = false; x.floor = false; });
       r.manual = true; r.refund = false; r.cut = ''; r.showCut = false;
       r.manualStake = o !== null ? dec(o.toFixed(2)) : '';
       renderRows(id, '.man');
     }
   } else if (b.dataset.act === 'clear') {
-    Object.assign(r, { num: '', name: '', odds: '', cut: '', refund: false, manual: false, manualStake: '', showCut: false });
+    Object.assign(r, { num: '', name: '', odds: '', cut: '', refund: false, manual: false, manualStake: '', showCut: false, floor: false });
     renderRows();
   } else if (b.dataset.act === 'remove' && S.rows.length > 2) {
     removeRow(i);
@@ -2619,6 +2670,7 @@ function setVol(v) {
   closeMenus(); applyStatic(); renderRows(); update(); fitBlankRows();
 }
 $('tabbar').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setVol(b.dataset.vol); });
+$('lockMini').addEventListener('click', () => $('lockTag').click());
 $('lockTag').addEventListener('click', () => { const r = S.rows.find(x => x.manual), el = r && document.querySelector(`.sel[data-id="${r.id}"] .man`); if (el) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.focus(); } });
 $('modeSeg').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
@@ -2630,6 +2682,7 @@ $('minStake').addEventListener('input', e => { S.minStake = e.target.value; upda
 $('minStake').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
 $('tMinBtn').addEventListener('click', () => {
   if (minGo === null) return;
+  if (minGo.floor) { minGo.floor.forEach(i => { S.rows[i].floor = true; }); update(); return; }
   const v = dec(Number.isInteger(minGo) ? String(minGo) : minGo.toFixed(2));
   if (S.mode === 'target') S.target = v; else S.total = v;
   applyStatic(); update();
@@ -2656,7 +2709,7 @@ function fillCut() {
   /* gain brut de ce cheval s'il gagne, avec et sans décote (le moteur n'est pas modifié, on le rappelle seulement) */
   const gross = c => {
     const res = WTEngine.compute({ mode: S.mode, total: S.total, target: S.target, commissionOn: S.commOn, commissionRate: S.rate, step: stepVal(),
-      rows: S.rows.map(x => ({ odds: oddsEng(x), cut: x === r ? c : x.cut, refund: x.refund, manual: x.manual, manualStake: x.manualStake })) });
+      minStake: minVal(), rows: S.rows.map(x => Object.assign(engRow(x), { cut: x === r ? c : x.cut })) });
     return res.ok && res.rows[i].active ? money(res.rows[i].gross, true) : '–';
   };
   const now = gross(r.cut), wo = gross('');

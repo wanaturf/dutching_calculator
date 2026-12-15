@@ -34,8 +34,9 @@ body.typing .t-stats,body.typing .t-note,body.typing .t-rnd{display:none}
 .c-stake{position:relative}
 .c-min{position:absolute;right:0;bottom:-12px;font-size:10.5px;font-weight:600;color:var(--warn);line-height:1;white-space:nowrap}
 .c-min[hidden]{display:none}
+.sel.atmin .c-min{color:var(--muted);font-weight:500}
 /* Sport sur téléphone : « min » prend la place du libellé « Mise » (le brut est juste dessous) */
-@media (max-width:1023px){:root[data-vol=sport] .sel.under .c-stake .lb{visibility:hidden}:root[data-vol=sport] .rows .c-min{top:8px;bottom:auto;font-size:12.5px}}
+@media (max-width:1023px){:root[data-vol=sport] .sel.under .c-stake .lb,:root[data-vol=sport] .sel.atmin .c-stake .lb{visibility:hidden}:root[data-vol=sport] .rows .c-min{top:8px;bottom:auto;font-size:12.5px}}
 /* Téléphone : « coupon » en bas. Mise fixe / Gain visé, le montant et la commission sont dans le ticket, à gauche
    du gain net. Les éléments sont déplacés par placeCoupon() (retour à leur place sur PC). */
 .t-amt,.t-mode,.t-comm{display:none}
@@ -55,6 +56,20 @@ body.typing .t-stats,body.typing .t-note,body.typing .t-rnd{display:none}
 .t-amt .t-lab,.t-comm .lbrow label,.t-info .t-lab{font-size:12px;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .t-amt .box{height:38px;padding:0 10px;border-radius:19px;border-color:var(--tline);gap:3px}
 .t-amt .box input{font-size:21px;min-width:0;text-align:center}
+/* mise verrouillée (1.42) : petite pastille « 🔒 N°1 » à côté de « Mise totale » à la place de la grosse pastille de gauche ;
+   la mise totale prend la place libérée, en grand, et la commission ne touche plus le « € » */
+.t-alab{display:flex;align-items:center;gap:6px}
+.t-alab>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.lockMini:not([hidden]){display:inline-flex;align-items:center;gap:3px;flex:none;max-width:96px;height:20px;margin:-4px 0;padding:0 7px;border-radius:10px;border:1px solid var(--gold);background:color-mix(in srgb,var(--gold) 13%,transparent);color:var(--gink);font:700 11.5px/1 Barlow,sans-serif;white-space:nowrap;overflow:hidden;cursor:pointer}
+.lockMini svg{flex:none;width:11px;height:11px;stroke-width:2.6}
+.lockMini span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+:root.locked .ticket{grid-template-columns:minmax(0,1.15fr) auto minmax(0,1fr);grid-template-areas:"amt comm info" "note note note" "stats stats stats";column-gap:14px}
+:root.locked .t-mode{display:none}
+:root.locked .t-amt{justify-items:start;text-align:left}
+:root.locked .t-amt .lockTot{font-size:min(30px,calc(100cqi / (var(--n,8) * .47)));line-height:38px}
+:root.locked .t-amt{container-type:inline-size;width:100%}
+:root.locked .t-comm .fld{gap:5px 6px}
+:root.locked .t-comm .box{width:58px}
 /* symbole de plus d'un caractère (kr, CHF, HK$) : masqué dans la petite case du ticket, il reste sur tous les montants */
 .t-amt .sym.long{display:none}
 .t-amt .box input::placeholder{color:var(--muted);opacity:.6} /* filigrane « 100 » : le libellé au-dessus suffit */
@@ -94,7 +109,7 @@ body.typing .t-stats,body.typing .t-note,body.typing .t-rnd{display:none}
 :root[data-mode=light] .sels>.top.stuck::before{box-shadow:0 1px 0 var(--line),0 8px 16px rgba(8,17,44,.06)}
 .sel{scroll-margin-top:calc(env(safe-area-inset-top) + 64px)}
 }
-@media (max-width:389px){.ticket{grid-template-columns:auto 72px 76px minmax(0,1fr);column-gap:8px;padding:12px 12px}.t-mode .seg button{padding:0 8px;font-size:12px}.t-amt .box{padding:0 8px}.t-comm .box{padding:0 7px}}
+@media (max-width:389px){.ticket{grid-template-columns:auto 72px 76px minmax(0,1fr);column-gap:8px;padding:12px 12px}.t-mode .seg button{padding:0 8px;font-size:12px}.t-amt .box{padding:0 8px}.t-comm .box{padding:0 7px}:root.locked .ticket{grid-template-columns:minmax(0,1.15fr) auto minmax(0,1fr);column-gap:12px}}
 /* libellé long (PC) ou court (ticket du téléphone), 1.31 ; hors de tout bloc @media (en 1.33 il était pris dans le bloc téléphone : « Gain netGain net » sur PC) */
 @media (max-width:1023px){.lw{display:none!important}}@media (min-width:1024px){.ls{display:none!important}}
 .foot{grid-area:foot;margin:4px 0 0;text-align:center;font-size:13px;color:var(--muted)}

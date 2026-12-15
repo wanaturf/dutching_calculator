@@ -108,6 +108,8 @@ function renderRows(focusId, focusSel) {
 function renderAll() { applyStatic(); renderRows(); update(); }
 
 /* plus petite mise totale (ou gain visé) qui met toutes les mises au minimum ; null si impossible (mise à la main trop petite) */
+/* ligne envoyée au moteur ; floor (1.42) : « mettre au minimum », seulement avec une mise verrouillée */
+const engRow = r => ({ odds: oddsEng(r), cut: r.cut, refund: r.refund, manual: r.manual, manualStake: r.manualStake, floor: !!r.floor });
 function minFix(res, under, mn) {
   if (!mn || !res.ok) return null;
   const rows = S.rows.map(r => ({ odds: oddsEng(r), cut: r.cut, refund: r.refund, manual: r.manual, manualStake: r.manualStake }));
@@ -132,6 +134,14 @@ function paintMin(res, under, mn) {
   if (!under.size) { minGo = null; return; }
   const ids = [...under], n = label(S.rows[ids[0]], ids[0]);
   $('tMinTxt').innerHTML = ICON_WARN + ' ' + esc(mn ? (ids.length > 1 ? L.underMany(ids.length, amt(mn)) : L.underOne(n, amt(mn))) : (ids.length > 1 ? L.zeroMany(ids.length) : L.zeroOne(n)));
+  /* mise verrouillée (1.42, choix d'Arnaud) : la mise verrouillée ne bouge pas ; le bouton monte seulement les mises trop basses au minimum */
+  if (res.locked) {
+    const fl = mn ? ids.filter(i => !S.rows[i].refund && !S.rows[i].manual) : [];
+    minGo = fl.length ? { floor: fl } : null;
+    btn.hidden = !minGo;
+    if (minGo) btn.textContent = fl.length > 1 ? L.floorMany(amt(mn)) : L.floorOne(label(S.rows[fl[0]], fl[0]), amt(mn));
+    return;
+  }
   minGo = minFix(res, under, mn);
   btn.hidden = minGo === null;
   if (minGo !== null) btn.textContent = S.mode === 'target' ? L.goTarget(amt(minGo)) : L.goTo(amt(minGo));
@@ -141,17 +151,18 @@ function update() {
   const L = t();
   const res = WTEngine.compute({
     mode: S.mode, total: S.total, target: S.target, commissionOn: S.commOn, commissionRate: S.rate, step: stepVal(),
-    rows: S.rows.map(r => ({ odds: oddsEng(r), cut: r.cut, refund: r.refund, manual: r.manual, manualStake: r.manualStake }))
+    minStake: minVal(), rows: S.rows.map(engRow)
   });
   last = res;
   /* mise verrouillée (1.37) : la mise totale devient un résultat ; Mise fixe | Gain visé et le montant laissent la place au verrou */
   const lki = S.rows.findIndex(r => r.manual && oddsVal(r.odds) > 0), locked = lki >= 0;
   document.documentElement.classList.toggle('locked', locked);
-  $('lockTag').hidden = !locked; $('lockTot').hidden = !locked;
+  $('lockTag').hidden = !locked; $('lockTot').hidden = !locked; $('lockMini').hidden = !locked;
   if (locked) {
     const lr = S.rows[lki], lw = sp() ? label(lr, lki) : L.no + ' ' + label(lr, lki), ls = WTEngine.parseNum(lr.manualStake);
     $('lockTag').innerHTML = ICON_LOCK + '<span class="lw">' + esc(L.lockOn(lw)) + (ls > 0 ? ' : <b>' + esc(money(ls)) + '</b>' : '') + '</span><b class="ls">' + esc(L.lockShort) + '</b><span class="ls">' + esc(lw) + '</span>';
-    $('lockTot').textContent = res.ok ? money(res.total) : '—';
+    $('lockTot').textContent = res.ok ? money(res.total) : '—'; $('lockTot').style.setProperty('--n', $('lockTot').textContent.length);
+    $('lockMini').innerHTML = ICON_LOCK + '<span>' + esc(sp() ? label(lr, lki) : L.no + label(lr, lki)) + '</span>'; $('lockMini').setAttribute('aria-label', L.lockOn(lw));
     $('tAmtLbl').textContent = L.totalStat;
   } else $('tAmtLbl').textContent = S.mode === 'target' ? L.amtPhT : L.amtPhS;
   // Décote sans effet : avec moins de 2 sélections « normales » (cote saisie, ni remboursée ni mise à la main),
@@ -160,7 +171,14 @@ function update() {
   const plain = S.rows.filter(r => oddsVal(r.odds) > 0 && !r.refund && !r.manual);
   noEff = new Set(plain.length < (locked ? 1 : 2) ? plain.map(r => r.id) : []);
   rowsEl.querySelectorAll('.sel[data-id]').forEach(art => { const r = S.rows.find(x => x.id === +art.dataset.id); if (r) paintCut(art, r); });
-  const sm = res.summary;
+  /* mise au minimum (1.42, choix d'Arnaud) : le ticket montre en grand le gain des autres sélections (le cas commun),
+     pas celui du cheval monté au minimum ; la ligne grise et la fenêtre ⓘ donnent le gain plus fort. Affichage seul. */
+  let sm = res.summary;
+  if (res.ok && res.rows.some(o => o.floored) && !sm.uniform && !sm.lossRows.length) {
+    const wc = S.commOn && sm.worstGross > 0 ? sm.worstGross * res.rate : 0;
+    sm = Object.assign({}, sm, { net: sm.worstNet, worstNet: sm.net, worstGross: sm.gross, worstRows: sm.bestRows, bestRows: sm.worstRows,
+      commission: wc, netReturn: res.total + sm.worstGross - wc, finalOdds: (res.total + sm.worstGross) / res.total });
+  }
   /* mise minimale (1.10) : alerte seulement, aucun montant ne change. Une mise arrondie à 0 est signalée aussi. */
   const mn = minVal(), under = new Set();
   if (res.ok) res.rows.forEach((o, i) => { if (o.active && (o.stake < mn - 1e-9 || (res.rounded && o.stake < 0.005))) under.add(i); });
@@ -185,7 +203,9 @@ function update() {
     if (loss) lossEl.innerHTML = ICON_WARN + '<span>' + esc(L.lossLine(n, money(-o.gross))) + '</span>';
     const und = under.has(i), mEl = el.querySelector('[data-o="min"]');
     el.classList.toggle('under', und);
-    if (mEl) { mEl.hidden = !und || !mn; mEl.textContent = und && mn ? L.minShort(amt(mn)) : ''; }
+    const atMin = !und && res.ok && o.floored;
+    el.classList.toggle('atmin', atMin);
+    if (mEl) { mEl.hidden = !(und && mn) && !atMin; mEl.textContent = und && mn ? L.minShort(amt(mn)) : atMin ? L.atMin : ''; }
     el.classList.toggle('bad', o.invalid);
     el.querySelector('.odds').setAttribute('aria-invalid', o.invalid);
     const err = el.querySelector('[data-o="err"]');

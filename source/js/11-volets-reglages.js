@@ -21,6 +21,7 @@ function setVol(v) {
   closeMenus(); applyStatic(); renderRows(); update(); fitBlankRows();
 }
 $('tabbar').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setVol(b.dataset.vol); });
+$('lockMini').addEventListener('click', () => $('lockTag').click());
 $('lockTag').addEventListener('click', () => { const r = S.rows.find(x => x.manual), el = r && document.querySelector(`.sel[data-id="${r.id}"] .man`); if (el) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.focus(); } });
 $('modeSeg').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
@@ -32,6 +33,7 @@ $('minStake').addEventListener('input', e => { S.minStake = e.target.value; upda
 $('minStake').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
 $('tMinBtn').addEventListener('click', () => {
   if (minGo === null) return;
+  if (minGo.floor) { minGo.floor.forEach(i => { S.rows[i].floor = true; }); update(); return; }
   const v = dec(Number.isInteger(minGo) ? String(minGo) : minGo.toFixed(2));
   if (S.mode === 'target') S.target = v; else S.total = v;
   applyStatic(); update();
@@ -58,7 +60,7 @@ function fillCut() {
   /* gain brut de ce cheval s'il gagne, avec et sans décote (le moteur n'est pas modifié, on le rappelle seulement) */
   const gross = c => {
     const res = WTEngine.compute({ mode: S.mode, total: S.total, target: S.target, commissionOn: S.commOn, commissionRate: S.rate, step: stepVal(),
-      rows: S.rows.map(x => ({ odds: oddsEng(x), cut: x === r ? c : x.cut, refund: x.refund, manual: x.manual, manualStake: x.manualStake })) });
+      minStake: minVal(), rows: S.rows.map(x => Object.assign(engRow(x), { cut: x === r ? c : x.cut })) });
     return res.ok && res.rows[i].active ? money(res.rows[i].gross, true) : '–';
   };
   const now = gross(r.cut), wo = gross('');

@@ -1,4 +1,4 @@
-"""Vérifie la mise verrouillée (1.37, remplace la mise à la main) dans WTEngine.compute.
+"""Vérifie la mise verrouillée (1.37, remplace la mise à la main) et la mise au minimum (1.42) dans WTEngine.compute.
 
 Une ligne verrouillée fixe le retour commun R = mise × cote ; les autres sont calées dessus
 ((1 − décote) × R / cote), les remboursées sur la mise totale, et la mise totale devient un résultat.
@@ -26,6 +26,12 @@ check('décote', { rows: [L('4', '20'), { odds: '5', cut: '0.3' }, { odds: '10' 
 check('arrondi au 1', { step: '1', rows: [L('3', '10'), { odds: '7' }, { odds: '9' }] }, { ok: true, total: 17, stakes: [10, 4, 3] });
 check('mise vide', { rows: [L('4', ''), { odds: '5' }] }, { ok: false });
 check('cote vide = pas de verrou', { rows: [L('', '20'), { odds: '5' }, { odds: '5' }] }, { ok: true, total: 100, stakes: [null, 50, 50] });
+// mise au minimum (1.42, choix d'Arnaud) : seule la mise trop basse monte au minimum, la mise verrouillée ne bouge pas
+check("minimum : capture d'Arnaud", { minStake: '5', rows: [L('5', '50'), { odds: '6' }, { odds: '9' }, { odds: '100', floor: true }] }, { ok: true, total: 124.44, stakes: [50, 41.67, 27.78, 5] });
+check('minimum non demandé', { minStake: '5', rows: [L('5', '50'), { odds: '6' }, { odds: '9' }, { odds: '100' }] }, { ok: true, total: 121.94, stakes: [50, 41.67, 27.78, 2.5] });
+check('minimum sans verrou ignoré', { minStake: '5', rows: [{ odds: '2' }, { odds: '100', floor: true }] }, { ok: true, total: 100, stakes: [98.04, 1.96] });
+check('minimum et remboursé', { minStake: '5', rows: [L('4', '20'), { odds: '5', refund: true }, { odds: '50', floor: true }] }, { ok: true, total: 31.25, stakes: [20, 6.25, 5] });
+check('minimum et arrondi au 1', { minStake: '2,4', step: '1', rows: [L('3', '10'), { odds: '7' }, { odds: '40', floor: true }] }, { ok: true, total: 17, stakes: [10, 4, 3] });
 const r = E.compute({ mode: 'stake', total: '100', rows: [L('4', '20'), { odds: '5' }] });
 if (!r.locked) { fails++; out.push({ nom: 'drapeau locked', ok: false }); }
 console.log(JSON.stringify({ cas: out.length, echecs: fails })); out.filter(o => !o.ok).forEach(o => console.log(JSON.stringify(o)));

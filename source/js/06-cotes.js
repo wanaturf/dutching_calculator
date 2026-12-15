@@ -162,16 +162,16 @@ $('rowMenu').addEventListener('click', e => {
   const id = menuRow, i = S.rows.findIndex(r => r.id === id), r = S.rows[i];
   closeMenus();
   if (b.dataset.act === 'manual') {
-    if (r.manual) { r.manual = false; renderRows(); }
+    if (r.manual) { r.manual = false; S.rows.forEach(x => { x.floor = false; }); renderRows(); }
     else {
       const o = last && last.ok && last.rows[i].active ? last.rows[i].stake : null;
-      S.rows.forEach(x => { x.manual = false; });
+      S.rows.forEach(x => { x.manual = false; x.floor = false; });
       r.manual = true; r.refund = false; r.cut = ''; r.showCut = false;
       r.manualStake = o !== null ? dec(o.toFixed(2)) : '';
       renderRows(id, '.man');
     }
   } else if (b.dataset.act === 'clear') {
-    Object.assign(r, { num: '', name: '', odds: '', cut: '', refund: false, manual: false, manualStake: '', showCut: false });
+    Object.assign(r, { num: '', name: '', odds: '', cut: '', refund: false, manual: false, manualStake: '', showCut: false, floor: false });
     renderRows();
   } else if (b.dataset.act === 'remove' && S.rows.length > 2) {
     removeRow(i);

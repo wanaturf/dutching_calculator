@@ -199,6 +199,7 @@ html.turn body{overflow:hidden}
 /* Téléphone : glisser une carte vers la gauche la supprime (fond rouge « Supprimer » derrière la carte, 3 s pour annuler) */
 @media (max-width:1023px){.rows{position:relative}.rows .sel{position:relative;z-index:1;touch-action:pan-y}.rows.swiping{overflow-x:clip}.rows .sel.swiping{transition:none}.rows .sel.swipe-back{transition:transform .2s ease}.rows .sel.swipe-out{transition:transform .18s ease-in,opacity .18s ease-in}}
 .swipe-bg{position:absolute;left:0;right:0;z-index:0;display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:0 22px;border-radius:18px;background:#C62828;color:#fff;font-weight:700;font-size:15px;pointer-events:none}
+.swipe-bg.right{justify-content:flex-start;background:#D3B34C;color:#1A1405}:root[data-mode=light] .swipe-bg.right{background:#8F6F1A;color:#fff}
 .swipe-bg.locked{padding:0 14px;background:var(--field);color:var(--muted);font-weight:500;font-size:13px}
 .cloth{position:relative;display:block;width:40px;height:52px;border-radius:8px;box-shadow:inset 0 0 0 1px var(--ring)}
 .cloth::after{content:"";position:absolute;inset:4px;border:1px dashed currentColor;opacity:.38;border-radius:5px;pointer-events:none}
@@ -901,7 +902,7 @@ if (typeof module !== 'undefined') module.exports = WTEngine;
 <script>
 {
 const KEY = 'wanaturf.v1';
-const APPVER = { v: '1.15', d: '2026-12-15' };
+const APPVER = { v: '1.16', d: '2026-12-15' };
 const dchipTxt = (c, on) => on ? t().cut + ' ' + cutTxt(c) : t().cut;
 const cutTxt = c => (c > 0 ? '−' : '') + Math.round(c * 100) + (S.lang === 'fr' ? '\u00a0%' : '%');
 const CLOTH = [['#D7263D','#fff'],['#F2F2EE','#111'],['#1F5FBF','#fff'],['#F6D02F','#111'],['#1E8A4C','#fff'],['#141414','#F6D02F'],['#F28C28','#111'],['#F4A6C1','#111'],['#2BB3B1','#111'],['#6B3FA0','#fff'],['#A3A8AE','#6E0B1C'],['#B5D334','#111'],['#7A4A2A','#fff'],['#7B1E3A','#F6D02F'],['#C8B88A','#111'],['#8EC5F0','#7A0F22'],['#22337A','#fff'],['#1F4D2B','#F6D02F'],['#3B5BDB','#fff'],['#D4A017','#111']];
@@ -930,7 +931,7 @@ const TX = {
     clearBtn: 'Clear', volTurf: 'Horse racing', volSport: 'Sports', volNav: 'Bet type', namePh: 'e.g. PSG', outcome: 'Outcome', clearLbl: 'Clear all selections', cleared: 'Selections cleared', undo: 'Undo',
     instTitle: 'Install WanaTurf', instAndroid: 'Add it to your home screen. It also works offline.', instIOS: 'Tap Share', instIOS2: '(or “···” then Share), then “Add to Home Screen”.', instGo: 'Install', instClose: 'Not now', no: 'No.', odds: 'Odds', chance: 'Chance', cut: 'Cut', cutHead: 'Profit cut',
     winTitle: 'Your profit depends on the winner', lossTitle: 'Watch out: you could lose', winCol: 'If this wins', winColSp: 'Result', winNet: 'Net profit', gotIt: 'Got it', infoBtn: 'Profit for each winner',
-    stake: 'Stake', ret: 'Return', gross: 'Gross', refund: 'Refund', runner: 'Runner number', options: n => sp() ? `Options: ${n}` : `Options for No. ${n}`,
+    stake: 'Stake', ret: 'Return', gross: 'Gross', refund: 'Refund', refundOff: 'Undo refund', runner: 'Runner number', options: n => sp() ? `Options: ${n}` : `Options for No. ${n}`,
     manualOn: 'Set stake manually', manualOff: 'Back to automatic stake', clear: 'Clear', remove: 'Remove', removed: 'Row removed', keepTwo: 'At least 2 rows',
     lossLine: (n, v) => sp() ? `If the result is ${n}: loss of ${v}` : `If No. ${n} wins: loss of ${v}`, net: 'Net profit', finalOdds: 'Final odds', commStat: 'Commission', totalStat: 'Total stake',
     copy: 'Copy stakes', copied: 'Stakes copied', copyBlocked: 'Copying is blocked here: select the text and copy it.', close: 'Close',
@@ -959,7 +960,7 @@ const TX = {
     clearBtn: 'Vider', volTurf: 'Paris hippiques', volSport: 'Paris sportifs', volNav: 'Type de pari', namePh: 'Ex. : PSG', outcome: 'Issue', clearLbl: 'Vider toutes les sélections', cleared: 'Sélections vidées', undo: 'Annuler',
     instTitle: 'Installer WanaTurf', instAndroid: 'Ajoute-la à ton écran d’accueil. Elle marche aussi hors connexion.', instIOS: 'Touche Partager', instIOS2: '(ou « ··· » puis Partager), puis « Sur l’écran d’accueil ».', instGo: 'Installer', instClose: 'Plus tard', no: 'N°', odds: 'Cote', chance: 'Chance', cut: 'Décote', cutHead: 'Décote',
     winTitle: 'Ton gain dépend du gagnant', lossTitle: 'Attention : perte possible', winCol: 'S’il gagne', winColSp: 'Résultat', winNet: 'Gain net', gotIt: 'Compris', infoBtn: 'Gain selon le gagnant',
-    stake: 'Mise', ret: 'Retour', gross: 'Brut', refund: 'Remboursé', runner: 'Numéro du partant', options: n => sp() ? `Options : ${n}` : `Options du n°${n}`,
+    stake: 'Mise', ret: 'Retour', gross: 'Brut', refund: 'Remboursé', refundOff: 'Retirer Remboursé', runner: 'Numéro du partant', options: n => sp() ? `Options : ${n}` : `Options du n°${n}`,
     manualOn: 'Saisir la mise à la main', manualOff: 'Revenir au calcul automatique', clear: 'Vider', remove: 'Supprimer', removed: 'Ligne supprimée', keepTwo: 'Au moins 2 lignes',
     lossLine: (n, v) => sp() ? `Si le résultat est ${n} : perte de ${v}` : `Si le n°${n} gagne : perte de ${v}`, net: 'Gain net', finalOdds: 'Cote finale', commStat: 'Commission', totalStat: 'Mise totale',
     copy: 'Copier les mises', copied: 'Mises copiées', copyBlocked: 'La copie est bloquée ici : sélectionne le texte et copie-le.', close: 'Fermer',
@@ -1366,13 +1367,7 @@ rowsEl.addEventListener('click', e => {
   const dc = e.target.closest('.dchip');
   if (dc) { if (!dc.disabled) openCut(id); return; }
   const rf = e.target.closest('.cut');
-  if (rf && !rf.disabled) {
-    r.refund = !r.refund;
-    if (r.refund) r.cut = '';
-    paintCut(art, r);
-    update();
-    return;
-  }
+  if (rf && !rf.disabled) { toggleRefund(art, r); return; }
   const cp = e.target.closest('.cp');
   if (cp) { copyStake(S.rows.findIndex(x => x.id === id)); return; }
   const kb = e.target.closest('.kb');
@@ -1380,6 +1375,12 @@ rowsEl.addEventListener('click', e => {
 });
 
 /* steppers: tap = one step, hold = repeat */
+function toggleRefund(art, r) {
+  r.refund = !r.refund;
+  if (r.refund) r.cut = '';
+  paintCut(art, r);
+  update();
+}
 function paintCut(art, r) {
   const v = +r.cut || 0, cv = art.querySelector('.cv'), ne = noEff.has(r.id);
   if (!cv) return;
@@ -1573,9 +1574,13 @@ $('rowMenu').addEventListener('click', e => {
   update();
 });
 
-/* swipe to delete (phones): drag a card to the left; past 35 % of its width (or a quick flick) it is removed, with « Annuler » for 3 s.
-   As in the ⋮ menu, the list keeps at least 2 rows: the card then only moves a little and comes back. */
+/* swipe (phones), on both volets.
+   Left: past 35 % of its width (or a quick flick) the row is removed, with « Annuler » for 3 s.
+     As in the ⋮ menu, the list keeps at least 2 rows: the card then only moves a little and comes back.
+   Right: past 25 % (or a quick flick) « Remboursé » is switched on or off (green background), and the card comes back.
+     Not with a manual stake (the Remboursé chip is disabled then): the card only moves a little. */
 const ICON_BIN = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>';
+const ICON_REFUND = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>';
 let sw = null, swEat = false;
 function swipeReset(art, bg, back) {
   setTimeout(() => rowsEl.classList.remove('swiping'), back ? 220 : 0);
@@ -1593,24 +1598,32 @@ rowsEl.addEventListener('pointermove', e => {
   const dx = e.clientX - sw.x, dy = e.clientY - sw.y;
   if (!sw.on) {
     if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { sw = null; return; }
-    if (dx > -12 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
-    sw.on = true;
+    if (Math.abs(dx) < 12 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    sw.on = true; sw.dir = dx < 0 ? -1 : 1;
     clearHold(); closeMenus();
     if (document.activeElement && sw.art.contains(document.activeElement)) document.activeElement.blur();
     try { sw.art.setPointerCapture(sw.pid); } catch (err) { /* ignore */ }
     const L = t(), bg = sw.bg = document.createElement('div');
-    sw.lock = S.rows.length <= 2;
-    bg.className = 'swipe-bg' + (sw.lock ? ' locked' : '');
-    bg.innerHTML = sw.lock ? '<span>' + esc(L.keepTwo) + '</span>' : ICON_BIN + '<span>' + esc(L.remove) + '</span>';
+    const r = S.rows.find(x => x.id === sw.id);
+    if (sw.dir < 0) {
+      sw.lock = S.rows.length <= 2;
+      bg.className = 'swipe-bg' + (sw.lock ? ' locked' : '');
+      bg.innerHTML = sw.lock ? '<span>' + esc(L.keepTwo) + '</span>' : ICON_BIN + '<span>' + esc(L.remove) + '</span>';
+    } else {
+      sw.lock = !r || r.manual;
+      bg.className = 'swipe-bg right' + (sw.lock ? ' locked' : '');
+      bg.innerHTML = ICON_REFUND + '<span>' + esc(r && r.refund ? L.refundOff : L.refund) + '</span>';
+    }
     bg.style.top = sw.art.offsetTop + 'px'; bg.style.height = sw.art.offsetHeight + 'px';
     rowsEl.appendChild(bg);
     sw.art.classList.add('swiping'); rowsEl.classList.add('swiping');
   }
   const w = sw.art.offsetWidth;
-  sw.dx = Math.min(0, sw.lock ? Math.max(-w * 0.42, dx * 0.6) : dx);
+  if (sw.dir < 0) sw.dx = Math.min(0, sw.lock ? Math.max(-w * 0.42, dx * 0.6) : dx);
+  else sw.dx = Math.max(0, sw.lock ? Math.min(w * 0.2, dx * 0.4) : Math.min(w * 0.6, dx));
   sw.art.style.transform = `translateX(${sw.dx}px)`;
   if (sw.lock) return;
-  sw.bg.style.opacity = String(Math.min(1, 0.35 + -sw.dx / (w * 0.35) * 0.65));
+  sw.bg.style.opacity = String(Math.min(1, 0.35 + Math.abs(sw.dx) / (w * (sw.dir < 0 ? 0.35 : 0.25)) * 0.65));
 });
 function swipeEnd(e, cancel) {
   if (!sw || e.pointerId !== sw.pid) return;
@@ -1618,7 +1631,12 @@ function swipeEnd(e, cancel) {
   if (!s.on) return;
   swEat = true; setTimeout(() => { swEat = false; }, 350);
   s.art.classList.remove('swiping');
-  const w = s.art.offsetWidth, fast = -s.dx / Math.max(1, e.timeStamp - s.t) > 0.6 && -s.dx > 50;
+  const w = s.art.offsetWidth, fast = Math.abs(s.dx) / Math.max(1, e.timeStamp - s.t) > 0.6 && Math.abs(s.dx) > 50;
+  if (s.dir > 0) {
+    const r = S.rows.find(x => x.id === s.id);
+    if (!cancel && !s.lock && r && (s.dx > w * 0.25 || fast)) toggleRefund(s.art, r);
+    swipeReset(s.art, s.bg, true); return;
+  }
   if (cancel || s.lock || !(-s.dx > w * 0.35 || fast)) { swipeReset(s.art, s.bg, true); return; }
   s.art.classList.add('swipe-out');
   s.art.style.transform = `translateX(${-w - 30}px)`; s.art.style.opacity = '0';

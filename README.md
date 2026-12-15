@@ -19,7 +19,7 @@ Version actuelle : **1.7 du 14/12/2026**. © WanaTurf, tous droits réservés.
 | Dossier | Contenu |
 |---|---|
 | `site/` | **Le site prêt à publier.** C'est ce dossier que Cloudflare met en ligne. |
-| `source/` | Les sources : `app.html` (interface), `engine.js` (calculs), polices, icônes. |
+| `source/` | Les sources : `app.html` (squelette de la page), `css/`, `html/` et `js/` (morceaux de l'interface, rassemblés par le build), `engine.js` (calculs), polices, icônes. |
 | `outils/` | `build.py` fabrique `site/` à partir de `source/`. `icones.py` régénère les icônes. |
 | `tests/` | `test_equivalence.py` compare les calculs avec l'ancienne calculatrice. |
 | `reference/` | L'ancienne calculatrice (version Gemini), qui sert de référence aux tests. |
@@ -40,7 +40,7 @@ Important : une appli installée reste liée à son adresse. Si l'adresse change
 
 ## Modifier et republier
 
-1. Modifie `source/app.html` ou `source/engine.js`.
+1. Modifie le morceau voulu dans `source/css/`, `source/html/` ou `source/js/` (ou `source/app.html`, `source/engine.js`).
 2. Dans `outils/build.py`, change `VERSION` et `DATE`.
 3. Lance `python outils/build.py` (Python 3 suffit, rien à installer).
 4. Ouvre `apercu.html` dans ton navigateur pour vérifier.

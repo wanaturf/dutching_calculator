@@ -15,11 +15,15 @@ Joins le zip du projet à une nouvelle conversation, puis colle ce texte :
 
 ## Architecture technique
 
-- **Un seul fichier d'interface** : `source/app.html` contient le HTML, le CSS et le JavaScript. Quatre repères y sont remplacés par `outils/build.py` :
-  - `/*@@ENGINE@@*/` : le contenu de `source/engine.js` ;
-  - `<!--@@HEAD@@-->` : polices et liens PWA (locaux pour `site/`, Google Fonts pour `apercu.html`) ;
-  - `/*@@PWA@@*/false` : `true` dans `site/` (installation, service worker, vérification des mises à jour) ;
-  - `/*@@VERSION@@*/{ v: 'dev', d: '' }` : la version et la date.
+- **Interface découpée en morceaux, rassemblés en une seule page** (depuis le 16/12/2026) : `source/app.html` n'est plus que le squelette de la page (en-tête, ordre des morceaux). Chaque ligne `/*@@INCLUDE css/x.css@@*/` (dans un `<style>` ou dans le `<script>`) ou `<!--@@INCLUDE html/x.html@@-->` y est remplacée par `outils/build.py` par le contenu du fichier nommé. Le site produit reste une seule page `site/index.html`, identique à l'ancienne. Le build refuse un fichier de `css/`, `html/` ou `js/` oublié ou inclus deux fois.
+  - `source/css/` : `base.css` (couleurs des thèmes, polices), `page.css` (cadre, en-tête), `avis.css` (installation, mise à jour), `montants.css` (mise totale, gain visé, commission), `selections.css` et `cartes-telephone.css` (liste, cartes, tapis de selle, pastilles Sport), `ticket.css`, `volets.css`, `reglages.css`, `fenetres.css` (gain selon le gagnant, partage), `decote.css`, `dictee.css`, `jeu-responsable.css`, `presentation.css`, `pc.css` (tout ce qui est à 1024 px et plus). L'ordre des `<style>` dans `app.html` compte (une règle plus bas l'emporte).
+  - `source/html/` : `lancement.html` (écran de lancement, « Tourne ton téléphone »), `en-tete.html`, `avis.html`, `montants.html`, `selections.html`, `ticket.html` (avec le pied de page), `decote-partage.html`, `panneaux.html` (dictée, gain selon le gagnant, Réglages, Régions, Jeu responsable), `presentation.html`.
+  - `source/js/` : les morceaux d'un même script, numérotés dans l'ordre d'exécution, mis bout à bout dans un seul bloc `{ … }` (ils partagent toutes leurs variables ; un morceau ne peut utiliser une constante définie dans un morceau suivant qu'à l'intérieur d'une fonction appelée plus tard) : `01-constantes`, `02-langues-textes` (`LC`, `TX`), `03-etat-regions` (`S`, `load`, `save`, régions, aide au jeu responsable), `04-theme-affichage` (`applyStatic`, `rowHTML`, `update`), `05-menus-evenements`, `06-cotes` (formats 5/2 et +150, − et +), `07-glisser-supprimer`, `08-ranger`, `09-fenetre-gain`, `10-partage`, `11-volets-reglages`, `12-ecran` (copie, champs, clavier, coupon, barre cachée), `13-demarrage` (installation, mises à jour, écran de lancement, premier affichage), `14-presentation`, `15-dictee`.
+  - Les quatre repères ci-dessous sont ensuite remplacés par `outils/build.py` (ils peuvent se trouver dans un morceau) :
+    - `/*@@ENGINE@@*/` : le contenu de `source/engine.js` ;
+    - `<!--@@HEAD@@-->` : polices et liens PWA (locaux pour `site/`, Google Fonts pour `apercu.html`) ;
+    - `/*@@PWA@@*/false` : `true` dans `site/` (installation, service worker, vérification des mises à jour) ;
+    - `/*@@VERSION@@*/{ v: 'dev', d: '' }` : la version et la date.
 - **Moteur de calcul** : `WTEngine.compute(input)` dans `engine.js`, fonction pure.
   - Entrée : `mode` (`'stake'` ou `'target'`), `total`, `target`, `commissionOn`, `commissionRate`, `rows` (chaque ligne : `odds`, `cut` de `''` à `'0.9'`, `refund`, `manual`, `manualStake`). Les nombres peuvent être saisis avec une virgule.
   - Sortie : `ok`, `mode`, `total`, `target`, `coverage`, `rate`, `errors` (`oddsRange`, `manualTooHigh`, `refundInvalid`, `targetUnreachable`, `negativeProfit`), `rows` (`stake`, `ret`, `gross`, `net`, `chance`, `invalid`, `active`) et `summary` (`finalReturn`, `gross`, `commission`, `net`, `netReturn`, `finalOdds`, `worstGross`, `worstNet`, `uniform`, `bestRows`, `worstRows`, `lossRows`, `sumStakes`).

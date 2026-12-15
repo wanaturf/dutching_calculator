@@ -191,6 +191,11 @@ html.turn body{overflow:hidden}
 @media (max-width:1023px){.rows{position:relative}.rows .sel{position:relative;z-index:1;touch-action:pan-y}.rows.swiping{overflow-x:clip}.rows .sel.swiping{transition:none}.rows .sel.swipe-back{transition:transform .2s ease}.rows .sel.swipe-out{transition:transform .18s ease-in,opacity .18s ease-in}}
 .swipe-bg{position:absolute;left:0;right:0;z-index:0;display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:0 22px;border-radius:18px;background:#C62828;color:#fff;font-weight:700;font-size:15px;pointer-events:none}
 .swipe-bg.right{justify-content:flex-start;background:#D3B34C;color:#1A1405}:root[data-mode=light] .swipe-bg.right{background:#8F6F1A;color:#fff}
+/* indice des gestes (premiers lancements) : la 1re carte glisse seule à gauche puis à droite, flèche animée */
+.rows .sel.swipe-hint{transition:transform .5s cubic-bezier(.3,.75,.3,1)}
+.swipe-bg.hint{animation:swIn .25s ease-out}
+.sw-arr{display:inline-flex;animation:swL .9s ease-in-out infinite}.swipe-bg.right .sw-arr{animation-name:swR}
+@keyframes swIn{from{opacity:0}}@keyframes swL{50%{transform:translateX(-7px)}}@keyframes swR{50%{transform:translateX(7px)}}
 .swipe-bg.locked{padding:0 14px;background:var(--field);color:var(--muted);font-weight:500;font-size:13px}
 .cloth{position:relative;display:block;width:40px;height:52px;border-radius:8px;box-shadow:inset 0 0 0 1px var(--ring)}
 .cloth::after{content:"";position:absolute;inset:4px;border:1px dashed currentColor;opacity:.38;border-radius:5px;pointer-events:none}
@@ -897,7 +902,7 @@ if (typeof module !== 'undefined') module.exports = WTEngine;
 <script>
 {
 const KEY = 'wanaturf.v1';
-const APPVER = { v: '1.17', d: '2026-12-15' };
+const APPVER = { v: '1.18', d: '2026-12-15' };
 const dchipTxt = (c, on) => on ? t().cut + ' ' + cutTxt(c) : t().cut;
 const cutTxt = c => (c > 0 ? '−' : '') + Math.round(c * 100) + (S.lang === 'fr' ? '\u00a0%' : '%');
 const CLOTH = [['#D7263D','#fff'],['#F2F2EE','#111'],['#1F5FBF','#fff'],['#F6D02F','#111'],['#1E8A4C','#fff'],['#141414','#F6D02F'],['#F28C28','#111'],['#F4A6C1','#111'],['#2BB3B1','#111'],['#6B3FA0','#fff'],['#A3A8AE','#6E0B1C'],['#B5D334','#111'],['#7A4A2A','#fff'],['#7B1E3A','#F6D02F'],['#C8B88A','#111'],['#8EC5F0','#7A0F22'],['#22337A','#fff'],['#1F4D2B','#F6D02F'],['#3B5BDB','#fff'],['#D4A017','#111']];
@@ -1607,6 +1612,7 @@ rowsEl.addEventListener('pointermove', e => {
     if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { sw = null; return; }
     if (Math.abs(dx) < 12 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
     sw.on = true; sw.dir = dx < 0 ? -1 : 1;
+    hintSet(2);  // geste trouvé : plus d'indice
     clearHold(); closeMenus();
     if (document.activeElement && sw.art.contains(document.activeElement)) document.activeElement.blur();
     try { sw.art.setPointerCapture(sw.pid); } catch (err) { /* ignore */ }
@@ -1654,6 +1660,46 @@ function swipeEnd(e, cancel) {
     removeRow(i);
   }, 190);
 }
+/* Swipe hint: on the first two launches (phones), the first card slides alone to the left (red « Supprimer », bin, arrow ←)
+   then to the right (gold « Remboursé », arrow →), then comes back. Nothing is removed or changed.
+   Stops for good once the user has swiped a card. Any touch stops it at once. Key 'wanaturf.swipehint' = launches shown. */
+const HINT_KEY = 'wanaturf.swipehint';
+const ICON_AL = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>';
+const ICON_AR = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+let hintRun = null, hintDone = false;
+const hintCount = () => { try { return +localStorage.getItem(HINT_KEY) || 0; } catch (e) { return 2; } };
+const hintSet = n => { try { localStorage.setItem(HINT_KEY, String(n)); } catch (e) {} };
+function swipeHint() {
+  if (hintDone || hintRun || sw || !narrow.matches || tourOn() || hintCount() >= 2) return;
+  if (!$('sheet').hidden || !$('rowMenu').hidden || (document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName))) return;
+  const art = rowsEl.querySelector('.sel'); if (!art) return;
+  const rc = art.getBoundingClientRect(); if (rc.top < 0 || rc.bottom > window.innerHeight) return;
+  hintDone = true; hintSet(hintCount() + 1);
+  const L = t(), d = Math.round(art.offsetWidth * 0.46), run = hintRun = { art, bg: null, timers: [] };
+  const bgOf = dir => {
+    if (run.bg) run.bg.remove();
+    const bg = run.bg = document.createElement('div');
+    bg.className = 'swipe-bg hint' + (dir > 0 ? ' right' : '');
+    bg.innerHTML = dir < 0 ? `<span class="sw-arr">${ICON_AL}</span>${ICON_BIN}<span>${esc(L.remove)}</span>` : `${ICON_REFUND}<span>${esc(L.refund)}</span><span class="sw-arr">${ICON_AR}</span>`;
+    bg.style.top = art.offsetTop + 'px'; bg.style.height = art.offsetHeight + 'px';
+    rowsEl.appendChild(bg);
+  };
+  const at = (ms, fn) => run.timers.push(setTimeout(fn, ms));
+  art.classList.add('swipe-hint'); rowsEl.classList.add('swiping');
+  at(0, () => { bgOf(-1); art.style.transform = `translateX(${-d}px)`; });
+  at(1700, () => { art.style.transform = ''; });
+  at(2250, () => { bgOf(1); art.style.transform = `translateX(${d}px)`; });
+  at(3950, () => { art.style.transform = ''; });
+  at(4500, endHint);
+}
+function endHint() {
+  const r = hintRun; if (!r) return;
+  hintRun = null; r.timers.forEach(clearTimeout);
+  r.art.style.transform = ''; r.art.classList.remove('swipe-hint');
+  if (r.bg) r.bg.remove();
+  rowsEl.classList.remove('swiping');
+}
+document.addEventListener('pointerdown', endHint, true);
 /* Remove row i (menu ⋮ or swipe), with « Annuler » for 3 s.
    Turf: the other horses keep their number. A horse with no number typed shows its position (placeholder),
    so before removing we write that number in, otherwise the horses below would be renumbered. */
@@ -2030,6 +2076,7 @@ if (splash) {
   splash.addEventListener('click', drop);
   setTimeout(drop, document.documentElement.classList.contains('nosplash') ? 0 : 3500);
 }
+setTimeout(swipeHint, splash && !document.documentElement.classList.contains('nosplash') ? 4300 : 1200);
 
 /* Liste Turf encore vide sur téléphone : nombre de lignes ajusté à la hauteur réelle de l'écran. Sert quand la liste a été
    créée dans le navigateur avec la barre d'adresse (3 lignes) puis ouverte dans l'appli installée, qui a plus de hauteur.
@@ -2144,6 +2191,7 @@ function closeTour() {
   $('tour').hidden = true; document.documentElement.classList.remove('touring');
   try { localStorage.setItem(TOUR_KEY, '1'); } catch (e) {}
   if (tourFrom) tourFrom.focus({ preventScroll: true });
+  else setTimeout(swipeHint, 900);  // premier lancement : l'indice des gestes vient après la présentation
 }
 /* « Essayer avec l'exemple » : remplit la liste du volet affiché (100 en mise fixe, sans commission), avec « Annuler » pendant 3 s */
 function tourTry() {

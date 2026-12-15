@@ -27,7 +27,7 @@ with sync_playwright() as p:
         pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('console', lambda m: m.type == 'error' and errs.append(m.text))
         pg.goto(URL)
         if init is not None:
-            pg.evaluate("s=>{localStorage.clear();localStorage.setItem('wanaturf.install',String(Date.now()));localStorage.setItem('wanaturf.tour','1');if(s)localStorage.setItem('wanaturf.v1',JSON.stringify(s))}", init)
+            pg.evaluate("s=>{localStorage.clear();localStorage.setItem('wanaturf.install',String(Date.now()));localStorage.setItem('wanaturf.tour','1');localStorage.setItem('wanaturf.swipehint','2');if(s)localStorage.setItem('wanaturf.v1',JSON.stringify(s))}", init)
             pg.reload()
         pg.wait_for_timeout(300); pg.evaluate("document.getElementById('splash')&&document.getElementById('splash').remove()")
         return ctx, pg, errs

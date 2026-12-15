@@ -18,7 +18,7 @@ with sync_playwright() as p:
         ctx = b.new_context(locale=locale, viewport={'width': w, 'height': 844}, color_scheme=scheme)
         pg = ctx.new_page(); errs = []
         pg.on('pageerror', lambda e: errs.append(str(e)))
-        init = "localStorage.setItem('wanaturf.install', String(Date.now()));localStorage.setItem('wanaturf.tour','1');"
+        init = "localStorage.setItem('wanaturf.install', String(Date.now()));localStorage.setItem('wanaturf.tour','1');localStorage.setItem('wanaturf.swipehint','2');"
         if store: init += "if(!sessionStorage.getItem('x')){sessionStorage.setItem('x',1);localStorage.setItem('wanaturf.v1', %r);}" % store
         pg.add_init_script(init)
         pg.goto(f'http://127.0.0.1:{port}/index.html'); pg.wait_for_timeout(300)

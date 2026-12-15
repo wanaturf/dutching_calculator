@@ -309,6 +309,7 @@ html.nosplash #splash{display:none}
 .t-note{grid-area:note;margin:-2px 0 0;font-size:13px;line-height:1.3;color:var(--tmuted);display:flex;gap:6px;align-items:center}
 .t-note.neg{color:var(--tneg);font-weight:600}
 .t-note:empty{display:none}
+.t-ib{display:none}
 .t-stats{grid-area:stats;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:2px;padding-top:8px;border-top:1px solid var(--tline)}
 .t-stats p{margin:0}
 .t-stats .t-lab{font-size:12px}
@@ -347,6 +348,14 @@ body.typing .t-stats,body.typing .t-note{display:none}
 .t-comm .box{grid-area:box;height:38px;padding:0 9px;border-radius:19px;border-color:var(--tline);gap:2px}
 .t-comm .box input{font-size:19px;min-width:0;text-align:right}
 .t-info{text-align:center;min-width:0;container-type:inline-size;align-self:start;display:grid;gap:5px}
+/* Phrase « … si le n°3 ou le n°5 gagne » : icône ⓘ (ou ⚠ rouge si perte) à côté de « Gain net », la phrase s'ouvre en bulle au-dessus du ticket. */
+.t-info .t-lab{display:flex;align-items:center;justify-content:center;gap:3px}
+.t-info .t-lab span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.t-ib:not([hidden]){display:inline-grid;place-items:center;flex:none;width:16px;height:16px;margin:-8px -4px;padding:8px 4px;box-sizing:content-box;border:0;background:none;color:var(--tmuted)}
+.t-ib.neg{color:var(--tneg)}
+.t-ib svg{width:15px;height:15px}
+.t-note{grid-area:auto;position:absolute;right:12px;bottom:calc(100% + 8px);max-width:min(320px,calc(100% - 24px));margin:0;padding:10px 12px;border-radius:14px;background:var(--tbg);border:1px solid var(--tline);box-shadow:0 8px 24px rgba(0,0,0,.3);font-size:14px;color:var(--tink)}
+.t-note:not(.open){display:none}
 .t-net{white-space:nowrap;height:38px;display:flex;align-items:center;justify-content:center;font-size:min(32px,calc(100cqi / (var(--n,8) * .47)))}
 .t-stats{text-align:center}
 .t-stats>div{min-width:0}
@@ -371,7 +380,7 @@ body.typing .t-stats,body.typing .t-note{display:none}
   <div class="t-amt" id="tAmt"><p class="t-lab" id="tAmtLbl"></p></div>
   <div class="t-comm" id="tComm"></div>
   <div class="t-info" aria-live="polite">
-    <p class="t-lab" id="netLabel" data-t="net">Net profit</p>
+    <p class="t-lab" id="netLabel"><span data-t="net">Net profit</span><button type="button" class="t-ib" id="tInfo" aria-controls="tNote" aria-expanded="false" hidden></button></p>
     <p class="t-net" id="tNet">—</p>
   </div>
   <p class="t-note" id="tNote" aria-live="polite"></p>
@@ -615,9 +624,10 @@ if (typeof module !== 'undefined') module.exports = WTEngine;
 <script>
 {
 const KEY = 'wanaturf.v1';
-const APPVER = { v: '1.8.1', d: '2026-12-14' };
+const APPVER = { v: '1.8.2', d: '2026-12-15' };
 const cutTxt = c => (c > 0 ? '−' : '') + Math.round(c * 100) + (S.lang === 'fr' ? '\u00a0%' : '%');
 const CLOTH = [['#D7263D','#fff'],['#F2F2EE','#111'],['#1F5FBF','#fff'],['#F6D02F','#111'],['#1E8A4C','#fff'],['#141414','#F6D02F'],['#F28C28','#111'],['#F4A6C1','#111'],['#2BB3B1','#111'],['#6B3FA0','#fff'],['#A3A8AE','#6E0B1C'],['#B5D334','#111'],['#7A4A2A','#fff'],['#7B1E3A','#F6D02F'],['#C8B88A','#111'],['#8EC5F0','#7A0F22'],['#22337A','#fff'],['#1F4D2B','#F6D02F'],['#3B5BDB','#fff'],['#D4A017','#111']];
+const ICON_INFO = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.01"/></svg>';
 const ICON_WARN = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17.5v.01"/></svg>';
 const ICON_CP = '<svg class="ci" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>';
 const ICON_DOTS = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="19" r="1.7"/></svg>';
@@ -639,7 +649,7 @@ const TX = {
     manualOn: 'Set stake manually', manualOff: 'Back to automatic stake', clear: 'Clear', remove: 'Remove', removed: 'Row removed', keepTwo: 'At least 2 rows',
     lossLine: (n, v) => sp() ? `If the result is ${n}: loss of ${v}` : `If No. ${n} wins: loss of ${v}`, net: 'Net profit', finalOdds: 'Final odds', commStat: 'Commission', totalStat: 'Total stake',
     copy: 'Copy stakes', copied: 'Stakes copied', copyBlocked: 'Copying is blocked here: select the text and copy it.', close: 'Close',
-    ifWins: (v, ns) => sp() ? `${v} if the result is ${joinWith(ns, ' or ')}` : `${v} if No. ${joinWith(ns, ' or ')} wins`, lossIf: (v, ns) => sp() ? `Loss of ${v} if the result is ${joinWith(ns, ' or ')}` : `Loss of ${v} if No. ${joinWith(ns, ' or ')} wins`,
+    ifWins: (v, ns) => sp() ? `${v} if the result is ${joinWith(ns, ' or ')}` : `${v} if ${joinWith(ns.map(n => 'No. ' + n), ' or ')} wins`, lossIf: (v, ns) => sp() ? `Loss of ${v} if the result is ${joinWith(ns, ' or ')}` : `Loss of ${v} if ${joinWith(ns.map(n => 'No. ' + n), ' or ')} wins`,
     hintOdds: 'Enter the odds to see your stakes', hintStake: 'Enter a total stake', hintTarget: 'Enter a target profit', targetTotal: 'Total stake to bet',
     oddsRange: 'Odds must be between 1.01 and 1000.', manualTooHigh: 'The manual stake is higher than the total stake.',
     refundInvalid: "Too many refunded horses: there's nothing left to stake on the others.", refundInvalidSp: "Too many refunded outcomes: there's nothing left to stake on the others.", targetUnreachable: "This target can't be reached with these odds.",
@@ -661,7 +671,7 @@ const TX = {
     manualOn: 'Saisir la mise à la main', manualOff: 'Revenir au calcul automatique', clear: 'Vider', remove: 'Supprimer', removed: 'Ligne supprimée', keepTwo: 'Au moins 2 lignes',
     lossLine: (n, v) => sp() ? `Si le résultat est ${n} : perte de ${v}` : `Si le n°${n} gagne : perte de ${v}`, net: 'Gain net', finalOdds: 'Cote finale', commStat: 'Commission', totalStat: 'Mise totale',
     copy: 'Copier les mises', copied: 'Mises copiées', copyBlocked: 'La copie est bloquée ici : sélectionne le texte et copie-le.', close: 'Fermer',
-    ifWins: (v, ns) => sp() ? `${v} si le résultat est ${joinWith(ns, ' ou ')}` : `${v} si le n°${joinWith(ns, ' ou ')} gagne`, lossIf: (v, ns) => sp() ? `Perte de ${v} si le résultat est ${joinWith(ns, ' ou ')}` : `Perte de ${v} si le n°${joinWith(ns, ' ou ')} gagne`,
+    ifWins: (v, ns) => sp() ? `${v} si le résultat est ${joinWith(ns, ' ou ')}` : `${v} si ${joinWith(ns.map(n => 'le n°' + n), ' ou ')} gagne`, lossIf: (v, ns) => sp() ? `Perte de ${v} si le résultat est ${joinWith(ns, ' ou ')}` : `Perte de ${v} si ${joinWith(ns.map(n => 'le n°' + n), ' ou ')} gagne`,
     hintOdds: 'Saisis les cotes pour voir tes mises', hintStake: 'Saisis une mise totale', hintTarget: 'Saisis un gain visé', targetTotal: 'Mise totale à jouer',
     oddsRange: 'La cote doit être comprise entre 1,01 et 1000.', manualTooHigh: 'La mise saisie à la main dépasse la mise totale.',
     refundInvalid: 'Trop de chevaux remboursés : il ne reste rien à miser sur les autres.', refundInvalidSp: 'Trop d’issues remboursées : il ne reste rien à miser sur les autres.', targetUnreachable: 'Ce gain visé est impossible avec ces cotes.',
@@ -856,7 +866,7 @@ function update() {
   if (S.mode === 'target' && res.ok) { $('amountHintLbl').textContent = L.targetTotal; $('amountHintVal').textContent = money(res.total); }
 
   // ticket
-  const net = $('tNet'), note = $('tNote');
+  const net = $('tNet'), note = $('tNote'), open = note.classList.contains('open');
   $('clearAll').disabled = S.rows.length === defRows() && S.rows.every(r => !r.num && !r.name && !r.odds && !r.cut && !r.refund && !r.manual);
   if (res.ok) {
     const ns = money(sm.net, true);
@@ -871,11 +881,13 @@ function update() {
       note.className = 't-note';
       note.textContent = L.ifWins(money(sm.worstNet, true), names(sm.worstRows));
     } else { note.className = 't-note'; note.textContent = ''; }
+    setInfo(open);
   } else {
     net.textContent = money(0); net.style.setProperty('--n', net.textContent.length);
     net.className = 't-net none';
     note.className = 't-note';
     note.textContent = '';
+    setInfo(false);
   }
   const stats = S.mode === 'target'
     ? [[L.totalStat, res.ok ? money(res.total) : '—'], [L.ret, res.ok ? money(sm.netReturn) : '—'], [L.finalOdds, res.ok ? odd3(sm.finalOdds) : '—']]
@@ -1132,6 +1144,19 @@ function addRow(focus) {
   if (!focus) { const el = document.querySelector(`.sel[data-id="${r.id}"]`); if (el) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
 }
 $('add').addEventListener('click', () => addRow(false));
+// Icône à côté de « Gain net » (téléphone) : ⓘ ou ⚠ si perte ; un toucher ouvre ou ferme la phrase en bulle.
+function setInfo(open) {
+  const note = $('tNote'), ib = $('tInfo'), neg = note.classList.contains('neg'), has = !!note.textContent;
+  ib.hidden = !has;
+  ib.className = 't-ib' + (neg ? ' neg' : '');
+  ib.innerHTML = neg ? ICON_WARN : ICON_INFO;
+  ib.setAttribute('aria-label', note.textContent);
+  note.classList.toggle('open', has && open);
+  ib.setAttribute('aria-expanded', String(has && open));
+}
+$('tInfo').addEventListener('click', e => { e.stopPropagation(); setInfo(!$('tNote').classList.contains('open')); });
+document.addEventListener('click', e => { if (!e.target.closest('#tNote')) setInfo(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') setInfo(false); });
 $('clearAll').addEventListener('click', () => {
   const before = JSON.stringify(S.rows);
   S.rows = freshRows();

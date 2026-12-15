@@ -199,7 +199,38 @@ html.locked #modeSeg,html.locked .fld.grow,html.locked #tAmt .box{display:none}
 .menu button:hover:not(:disabled){background:var(--field)}
 .menu button:disabled{opacity:.4;cursor:not-allowed}
 .menu .danger{color:var(--neg)}
-#rowMenu{position:fixed}
+#rowMenu,#sortMenu{position:fixed}
+/* 1.34 : ranger les lignes. Pastille « Trier » à côté du titre (téléphone) ou bouton à côté d'« Ajouter » (PC, déplacé par placeSort) */
+.trow{display:flex;align-items:center;gap:8px}
+.sortpill{position:relative;flex:none;display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 10px 0 8px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;font-size:13px}
+.sortpill::after{content:'';position:absolute;inset:-8px -4px}
+.sortpill svg{color:var(--gink)}
+.sortpill[aria-expanded=true]{box-shadow:inset 0 0 0 1px var(--gold);border-color:var(--gold)}
+#sortMenu .mh{padding:6px 12px 4px;font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.03em;text-transform:uppercase}
+#sortMenu button{display:flex;align-items:baseline;gap:10px}
+#sortMenu small{color:var(--muted);font-size:13px}
+/* appui long (téléphone) ou poignée (PC) : la carte se soulève, contour doré ; emplacement en pointillés */
+.rows.dragging{position:relative}
+.rows.dragging .sel:not(.drag){transition:transform .18s ease}
+.rows .sel.lift{position:relative;z-index:6;border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 18px 38px rgba(0,0,0,.45)}
+:root[data-mode=light] .rows .sel.lift{box-shadow:0 0 0 1px var(--gold),0 18px 38px rgba(8,17,44,.22)}
+.rows .sel.drag{transition:none}
+.drag-ph{position:absolute;left:0;right:0;z-index:0;border:2px dashed var(--gold);border-radius:18px;opacity:.55;pointer-events:none}
+.mv-lbl{position:absolute;z-index:7;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:20px;background:var(--ink);color:var(--bg);font-weight:700;font-size:14px;white-space:nowrap;box-shadow:0 8px 22px rgba(0,0,0,.3);pointer-events:none;animation:swIn .25s ease-out}
+.rows .sel{-webkit-touch-callout:none}
+body.dragging{-webkit-user-select:none;user-select:none;cursor:grabbing}
+.grip{display:none}
+@media (min-width:1024px){
+.tbl{padding-left:20px;margin-left:-20px}
+.rows .sel{position:relative}
+.grip{position:absolute;left:-20px;top:50%;transform:translateY(-50%);display:flex;align-items:center;justify-content:center;width:20px;height:36px;padding:0;border:0;border-radius:6px;background:none;color:var(--muted);cursor:grab;opacity:.7}
+.grip:hover,.grip:focus-visible{opacity:1;color:var(--gink)}
+.rows .sel.lift{background:var(--card);border-radius:12px}
+.rows .sel.lift .grip{opacity:1;color:var(--gink)}
+.drag-ph{border-radius:12px}
+.sels .acts .sortpill{height:44px;padding:0 18px 0 16px;border-radius:22px;border-color:var(--gold);background:none;color:var(--gink);font-size:15px;gap:8px}
+.sels .acts .sortpill svg{width:18px;height:18px}
+}
 .rows{display:grid;gap:10px}
 .sel.head-row{display:none}
 .sel{display:grid;grid-template-columns:40px 150px minmax(0,1fr) 22px;grid-template-areas:"no odds stake menu" "no odds gross menu" "cut cut cut cut";gap:2px 8px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:18px;background:var(--card)}
@@ -332,7 +363,7 @@ html.locked #modeSeg,html.locked .fld.grow,html.locked #tAmt .box{display:none}
 </style>
 <section class="sels" aria-labelledby="selTitle">
   <div class="top">
-    <div><h2 id="selTitle" data-t="selections">Selections</h2><p id="cover"></p></div>
+    <div><div class="trow"><h2 id="selTitle" data-t="selections">Selections</h2><button type="button" class="sortpill" id="sortBtn" aria-haspopup="menu" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 20V4M3 8l4-4 4 4M17 4v16M13 16l4 4 4-4"/></svg><span data-t="sortBtn">Sort</span></button></div><p id="cover"></p></div>
     <div class="acts">
       <button type="button" class="btn-o" id="add"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-t="add">Add</span></button>
     </div>
@@ -418,7 +449,6 @@ body.typing .t-stats,body.typing .t-note,body.typing .t-rnd{display:none}
 .t-info .t-lab{display:flex;align-items:center;justify-content:center;gap:3px}
 .t-info .t-lab span{min-width:0;overflow:hidden;text-overflow:ellipsis}
 /* libellé long (PC) ou court (ticket du téléphone), 1.31 */
-
 .t-ib:not([hidden]){display:inline-grid;place-items:center;flex:none;width:18px;height:18px;margin:-8px -4px;padding:8px 4px;box-sizing:content-box;border:0;background:none;color:var(--tpos)}
 .t-ib.neg{color:var(--tneg)}
 .t-ib svg{width:17px;height:17px;stroke-width:2.4}
@@ -443,6 +473,8 @@ body.typing .t-stats,body.typing .t-note,body.typing .t-rnd{display:none}
 .sel{scroll-margin-top:calc(env(safe-area-inset-top) + 64px)}
 }
 @media (max-width:389px){.ticket{grid-template-columns:auto 72px 76px minmax(0,1fr);column-gap:8px;padding:12px 12px}.t-mode .seg button{padding:0 8px;font-size:12px}.t-amt .box{padding:0 8px}.t-comm .box{padding:0 7px}}
+/* libellé long (PC) ou court (ticket du téléphone), 1.31 ; hors de tout bloc @media (en 1.33 il était pris dans le bloc téléphone : « Gain netGain net » sur PC) */
+@media (max-width:1023px){.lw{display:none!important}}@media (min-width:1024px){.ls{display:none!important}}
 .foot{grid-area:foot;margin:4px 0 0;text-align:center;font-size:13px;color:var(--muted)}
 .foot p{margin:0}
 @media (max-width:1023px){.foot{display:none}}
@@ -453,7 +485,6 @@ body.typing .t-stats,body.typing .t-note,body.typing .t-rnd{display:none}
 .toast span:only-child{padding-right:10px}
 .copybox{position:fixed;z-index:60;inset:auto 16px calc(var(--th,190px) + 14px);max-width:600px;margin:0 auto;padding:14px;border-radius:16px;background:var(--card);border:1px solid var(--line);box-shadow:0 14px 34px rgba(0,0,0,.35);display:grid;gap:10px}
 .copybox textarea{width:100%;min-height:130px;border-radius:12px;border:1px solid var(--line);background:var(--field);color:var(--ink);padding:10px;font:16px/1.4 Barlow,sans-serif}
-@media (max-width:1023px){.lw{display:none!important}}@media (min-width:1024px){.ls{display:none!important}}
 </style>
 <section class="ticket" id="ticket" aria-labelledby="netLabel">
   <div class="t-mode" id="tMode"></div>
@@ -513,6 +544,7 @@ body.navhide .toast,body.navhide .copybox{bottom:calc(var(--th,190px) - var(--nh
 </style>
 </div>
 
+<div class="menu" id="sortMenu" role="menu" hidden></div>
 <div class="menu" id="rowMenu" role="menu" hidden><button type="button" role="menuitem" data-act="manual"></button><button type="button" role="menuitem" data-act="clear"></button><button type="button" role="menuitem" data-act="remove" class="danger"></button></div>
 <style>
 .scrim{position:fixed;z-index:65;inset:0;background:rgba(4,8,20,.55)}
@@ -969,7 +1001,7 @@ if (typeof module !== 'undefined') module.exports = WTEngine;
 <script>
 {
 const KEY = 'wanaturf.v1';
-const APPVER = { v: '1.33', d: '2026-12-15' };
+const APPVER = { v: '1.34', d: '2026-12-15' };
 const dchipTxt = (c, on) => on ? t().cut + ' ' + cutTxt(c) : t().cut;
 const cutTxt = c => (c > 0 ? '−' : '') + Math.round(c * 100) + lc().pct;
 const CLOTH = [['#D7263D','#fff'],['#F2F2EE','#111'],['#1F5FBF','#fff'],['#F6D02F','#111'],['#1E8A4C','#fff'],['#141414','#F6D02F'],['#F28C28','#111'],['#F4A6C1','#111'],['#2BB3B1','#111'],['#6B3FA0','#fff'],['#A3A8AE','#6E0B1C'],['#B5D334','#111'],['#7A4A2A','#fff'],['#7B1E3A','#F6D02F'],['#C8B88A','#111'],['#8EC5F0','#7A0F22'],['#22337A','#fff'],['#1F4D2B','#F6D02F'],['#3B5BDB','#fff'],['#D4A017','#111']];
@@ -1020,7 +1052,7 @@ const TX = {
     instTitle: 'Install WanaTurf', instAndroid: 'Add it to your home screen. It also works offline.', instIOS: 'Tap Share', instIOS2: '(or “···” then Share), then “Add to Home Screen”.', instGo: 'Install', instClose: 'Not now', no: 'No.', odds: 'Odds', chance: 'Chance', cut: 'Cut', cutHead: 'Profit cut',
     winTitle: 'Your profit depends on the winner', lossTitle: 'Watch out: you could lose', winCol: 'If this horse wins', winColSp: 'If this is the result', winNet: 'Net profit', gotIt: 'Got it', infoBtn: 'Profit for each winner',
     stake: 'Stake', ret: 'Return', gross: 'Gross', refund: 'Refund', refundOff: 'Undo refund', runner: 'Runner number', options: n => sp() ? `Options: ${n}` : `Options for No. ${n}`,
-    lockShort: 'Locked', lockOn: n => 'Locked stake · ' + n, lockTot: 'Total stake to bet', manualOn: 'Lock this stake', manualOff: 'Unlock the stake', clear: 'Clear', remove: 'Remove', removed: 'Row removed', keepTwo: 'At least 2 rows',
+    lockShort: 'Locked', lockOn: n => 'Locked stake · ' + n, lockTot: 'Total stake to bet', manualOn: 'Lock this stake', manualOff: 'Unlock the stake', clear: 'Clear', remove: 'Remove', removed: 'Row removed', keepTwo: 'At least 2 rows', sortBtn: 'Sort', sortBy: 'Sort by', sOdds: 'Odds', sOddsH: 'favourite first', sNum: 'Number', sNumH: '1, 2, 3…', sName: 'Name', sNameH: 'A → Z', sStake: 'Stake', sStakeH: 'biggest first', sorted: k => `Sorted by ${k.toLowerCase()}`, moveRow: 'Move', hintMove: 'Long press, then drag to reorder',
     lossLine: (n, v) => sp() ? `If the result is ${n}: loss of ${v}` : `If No. ${n} wins: loss of ${v}`, net: 'Net profit', tNet: 'Net profit', finalOdds: 'Final odds', commStat: 'Commission', totalStat: 'Total stake',
     copy: 'Copy stakes', copied: 'Stakes copied', copyBlocked: 'Copying is blocked here: select the text and copy it.', close: 'Close',
     ifWins: (v, ns) => sp() ? `${v} if the result is ${joinWith(ns, ' or ')}` : `${v} if ${joinWith(ns.map(n => 'No. ' + n), ' or ')} wins`, lossIf: (v, ns) => sp() ? `Loss of ${v} if the result is ${joinWith(ns, ' or ')}` : `Loss of ${v} if ${joinWith(ns.map(n => 'No. ' + n), ' or ')} wins`,
@@ -1053,7 +1085,7 @@ const TX = {
     instTitle: 'Installer WanaTurf', instAndroid: 'Ajoute-la à ton écran d’accueil. Elle marche aussi hors connexion.', instIOS: 'Touche Partager', instIOS2: '(ou « ··· » puis Partager), puis « Sur l’écran d’accueil ».', instGo: 'Installer', instClose: 'Plus tard', no: 'N°', odds: 'Cote', chance: 'Chance', cut: 'Décote', cutHead: 'Décote',
     winTitle: 'Ton gain dépend du gagnant', lossTitle: 'Attention : perte possible', winCol: 'Si ce cheval gagne', winColSp: 'Si c’est le résultat', winNet: 'Gain net', gotIt: 'Compris', infoBtn: 'Gain selon le gagnant',
     stake: 'Mise', ret: 'Retour', gross: 'Brut', refund: 'Remboursé', refundOff: 'Retirer Remboursé', runner: 'Numéro du partant', options: n => sp() ? `Options : ${n}` : `Options du n°${n}`,
-    lockShort: 'Verrouillée', lockOn: n => 'Mise verrouillée · ' + n, lockTot: 'Mise totale à jouer', manualOn: 'Verrouiller la mise', manualOff: 'Déverrouiller la mise', clear: 'Vider', remove: 'Supprimer', removed: 'Ligne supprimée', keepTwo: 'Au moins 2 lignes',
+    lockShort: 'Verrouillée', lockOn: n => 'Mise verrouillée · ' + n, lockTot: 'Mise totale à jouer', manualOn: 'Verrouiller la mise', manualOff: 'Déverrouiller la mise', clear: 'Vider', remove: 'Supprimer', removed: 'Ligne supprimée', keepTwo: 'Au moins 2 lignes', sortBtn: 'Trier', sortBy: 'Trier par', sOdds: 'Cote', sOddsH: 'favori d’abord', sNum: 'Numéro', sNumH: '1, 2, 3…', sName: 'Nom', sNameH: 'A → Z', sStake: 'Mise', sStakeH: 'plus grosse d’abord', sorted: k => `Trié par ${k.toLowerCase()}`, moveRow: 'Déplacer', hintMove: 'Appui long, puis glisse pour ranger',
     lossLine: (n, v) => sp() ? `Si le résultat est ${n} : perte de ${v}` : `Si le n°${n} gagne : perte de ${v}`, net: 'Gain net', tNet: 'Gain net', finalOdds: 'Cote finale', commStat: 'Commission', totalStat: 'Mise totale',
     copy: 'Copier les mises', copied: 'Mises copiées', copyBlocked: 'La copie est bloquée ici : sélectionne le texte et copie-le.', close: 'Fermer',
     ifWins: (v, ns) => sp() ? `${v} si le résultat est ${joinWith(ns, ' ou ')}` : `${v} si ${joinWith(ns.map(n => 'le n°' + n), ' ou ')} gagne`, lossIf: (v, ns) => sp() ? `Perte de ${v} si le résultat est ${joinWith(ns, ' ou ')}` : `Perte de ${v} si ${joinWith(ns.map(n => 'le n°' + n), ' ou ')} gagne`,
@@ -1086,7 +1118,7 @@ const TX = {
     instTitle: 'WanaTurf installieren', instAndroid: 'Leg sie auf deinen Startbildschirm. Sie funktioniert auch offline.', instIOS: 'Tippe auf Teilen', instIOS2: '(oder „···“ und dann Teilen), dann auf „Zum Home-Bildschirm“.', instGo: 'Installieren', instClose: 'Später', no: 'Nr.', odds: 'Quote', chance: 'Chance', cut: 'Abzug', cutHead: 'Abzug',
     winTitle: 'Dein Gewinn hängt vom Sieger ab', lossTitle: 'Achtung: Verlust möglich', winCol: 'Wenn dieses Pferd gewinnt', winColSp: 'Wenn das das Ergebnis ist', winNet: 'Nettogewinn', gotIt: 'Verstanden', infoBtn: 'Gewinn je nach Sieger',
     stake: 'Einsatz', ret: 'Auszahlung', gross: 'Brutto', refund: 'Erstattet', refundOff: 'Erstattung aufheben', runner: 'Startnummer', options: n => sp() ? `Optionen: ${n}` : `Optionen für Nr. ${n}`,
-    lockShort: 'Fest', lockOn: n => 'Fester Einsatz · ' + n, lockTot: 'Gesamteinsatz', manualOn: 'Einsatz festlegen', manualOff: 'Einsatz freigeben', clear: 'Leeren', remove: 'Löschen', removed: 'Zeile gelöscht', keepTwo: 'Mindestens 2 Zeilen',
+    lockShort: 'Fest', lockOn: n => 'Fester Einsatz · ' + n, lockTot: 'Gesamteinsatz', manualOn: 'Einsatz festlegen', manualOff: 'Einsatz freigeben', clear: 'Leeren', remove: 'Löschen', removed: 'Zeile gelöscht', keepTwo: 'Mindestens 2 Zeilen', sortBtn: 'Sortieren', sortBy: 'Sortieren nach', sOdds: 'Quote', sOddsH: 'Favorit zuerst', sNum: 'Nummer', sNumH: '1, 2, 3…', sName: 'Name', sNameH: 'A → Z', sStake: 'Einsatz', sStakeH: 'größter zuerst', sorted: k => `Nach ${k} sortiert`, moveRow: 'Verschieben', hintMove: 'Lange drücken, dann ziehen zum Ordnen',
     lossLine: (n, v) => sp() ? `Wenn das Ergebnis ${n} ist: ${v} Verlust` : `Wenn Nr. ${n} gewinnt: ${v} Verlust`, net: 'Nettogewinn', tNet: 'Reingewinn', finalOdds: 'Gesamtquote', commStat: 'Provision', totalStat: 'Gesamteinsatz',
     copy: 'Einsätze kopieren', copied: 'Einsätze kopiert', copyBlocked: 'Kopieren ist hier gesperrt: markiere den Text und kopiere ihn.', close: 'Schließen',
     ifWins: (v, ns) => sp() ? `${v}, wenn das Ergebnis ${joinWith(ns, ' oder ')} ist` : `${v}, wenn ${joinWith(ns.map(n => 'Nr. ' + n), ' oder ')} gewinnt`, lossIf: (v, ns) => sp() ? `${v} Verlust, wenn das Ergebnis ${joinWith(ns, ' oder ')} ist` : `${v} Verlust, wenn ${joinWith(ns.map(n => 'Nr. ' + n), ' oder ')} gewinnt`,
@@ -1119,7 +1151,7 @@ const TX = {
     instTitle: 'Installa WanaTurf', instAndroid: 'Aggiungila alla schermata Home. Funziona anche offline.', instIOS: 'Tocca Condividi', instIOS2: '(o «···» e poi Condividi), poi «Aggiungi alla schermata Home».', instGo: 'Installa', instClose: 'Più tardi', no: 'N.', odds: 'Quota', chance: 'Prob.', cut: 'Riduzione', cutHead: 'Riduzione',
     winTitle: 'Il tuo guadagno dipende dal vincitore', lossTitle: 'Attenzione: possibile perdita', winCol: 'Se vince questo cavallo', winColSp: 'Se è questo il risultato', winNet: 'Guadagno netto', gotIt: 'Ho capito', infoBtn: 'Guadagno secondo il vincitore',
     stake: 'Puntata', ret: 'Vincita', gross: 'Lordo', refund: 'Rimborsato', refundOff: 'Togli Rimborsato', runner: 'Numero del cavallo', options: n => sp() ? `Opzioni: ${n}` : `Opzioni del n. ${n}`,
-    lockShort: 'Bloccata', lockOn: n => 'Puntata bloccata · ' + n, lockTot: 'Puntata totale da giocare', manualOn: 'Blocca la puntata', manualOff: 'Sblocca la puntata', clear: 'Svuota', remove: 'Elimina', removed: 'Riga eliminata', keepTwo: 'Almeno 2 righe',
+    lockShort: 'Bloccata', lockOn: n => 'Puntata bloccata · ' + n, lockTot: 'Puntata totale da giocare', manualOn: 'Blocca la puntata', manualOff: 'Sblocca la puntata', clear: 'Svuota', remove: 'Elimina', removed: 'Riga eliminata', keepTwo: 'Almeno 2 righe', sortBtn: 'Ordina', sortBy: 'Ordina per', sOdds: 'Quota', sOddsH: 'favorito prima', sNum: 'Numero', sNumH: '1, 2, 3…', sName: 'Nome', sNameH: 'A → Z', sStake: 'Puntata', sStakeH: 'la più alta prima', sorted: k => `Ordinato per ${k.toLowerCase()}`, moveRow: 'Sposta', hintMove: 'Tieni premuto, poi trascina per riordinare',
     lossLine: (n, v) => sp() ? `Se il risultato è ${n}: perdita di ${v}` : `Se vince il n. ${n}: perdita di ${v}`, net: 'Guadagno netto', tNet: 'Netto', finalOdds: 'Quota finale', commStat: 'Commissione', totalStat: 'Puntata totale',
     copy: 'Copia le puntate', copied: 'Puntate copiate', copyBlocked: 'Qui la copia è bloccata: seleziona il testo e copialo.', close: 'Chiudi',
     ifWins: (v, ns) => sp() ? `${v} se il risultato è ${joinWith(ns, ' o ')}` : `${v} se vince ${joinWith(ns.map(n => 'il n. ' + n), ' o ')}`, lossIf: (v, ns) => sp() ? `Perdita di ${v} se il risultato è ${joinWith(ns, ' o ')}` : `Perdita di ${v} se vince ${joinWith(ns.map(n => 'il n. ' + n), ' o ')}`,
@@ -1152,7 +1184,7 @@ const TX = {
     instTitle: 'Instalar WanaTurf', instAndroid: 'Añádela a tu pantalla de inicio. También funciona sin conexión.', instIOS: 'Toca Compartir', instIOS2: '(o «···» y luego Compartir) y después «Añadir a pantalla de inicio».', instGo: 'Instalar', instClose: 'Más tarde', no: 'N.º', odds: 'Cuota', chance: 'Prob.', cut: 'Reducción', cutHead: 'Reducción',
     winTitle: 'Tu ganancia depende del ganador', lossTitle: 'Atención: posible pérdida', winCol: 'Si gana este caballo', winColSp: 'Si es este el resultado', winNet: 'Ganancia neta', gotIt: 'Entendido', infoBtn: 'Ganancia según el ganador',
     stake: 'Apuesta', ret: 'Retorno', gross: 'Bruto', refund: 'Reembolsado', refundOff: 'Quitar Reembolsado', runner: 'Número del caballo', options: n => sp() ? `Opciones: ${n}` : `Opciones del n.º ${n}`,
-    lockShort: 'Bloqueada', lockOn: n => 'Apuesta bloqueada · ' + n, lockTot: 'Apuesta total a jugar', manualOn: 'Bloquear la apuesta', manualOff: 'Desbloquear la apuesta', clear: 'Vaciar', remove: 'Eliminar', removed: 'Línea eliminada', keepTwo: 'Al menos 2 líneas',
+    lockShort: 'Bloqueada', lockOn: n => 'Apuesta bloqueada · ' + n, lockTot: 'Apuesta total a jugar', manualOn: 'Bloquear la apuesta', manualOff: 'Desbloquear la apuesta', clear: 'Vaciar', remove: 'Eliminar', removed: 'Línea eliminada', keepTwo: 'Al menos 2 líneas', sortBtn: 'Ordenar', sortBy: 'Ordenar por', sOdds: 'Cuota', sOddsH: 'favorito primero', sNum: 'Número', sNumH: '1, 2, 3…', sName: 'Nombre', sNameH: 'A → Z', sStake: 'Apuesta', sStakeH: 'la mayor primero', sorted: k => `Ordenado por ${k.toLowerCase()}`, moveRow: 'Mover', hintMove: 'Mantén pulsado y arrastra para ordenar',
     lossLine: (n, v) => sp() ? `Si el resultado es ${n}: pérdida de ${v}` : `Si gana el n.º ${n}: pérdida de ${v}`, net: 'Ganancia neta', tNet: 'Neto', finalOdds: 'Cuota final', commStat: 'Comisión', totalStat: 'Apuesta total',
     copy: 'Copiar apuestas', copied: 'Apuestas copiadas', copyBlocked: 'Aquí no se puede copiar: selecciona el texto y cópialo.', close: 'Cerrar',
     ifWins: (v, ns) => sp() ? `${v} si el resultado es ${joinWith(ns, ' o ')}` : `${v} si gana ${joinWith(ns.map(n => 'el n.º ' + n), ' o ')}`, lossIf: (v, ns) => sp() ? `Pérdida de ${v} si el resultado es ${joinWith(ns, ' o ')}` : `Pérdida de ${v} si gana ${joinWith(ns.map(n => 'el n.º ' + n), ' o ')}`,
@@ -1185,7 +1217,7 @@ const TX = {
     instTitle: 'Installera WanaTurf', instAndroid: 'Lägg den på hemskärmen. Den fungerar även offline.', instIOS: 'Tryck på Dela', instIOS2: '(eller ”···” och sedan Dela), sedan ”Lägg till på hemskärmen”.', instGo: 'Installera', instClose: 'Inte nu', no: 'Nr', odds: 'Odds', chance: 'Chans', cut: 'Avdrag', cutHead: 'Avdrag',
     winTitle: 'Din vinst beror på vinnaren', lossTitle: 'Obs! Du kan förlora', winCol: 'Om den här hästen vinner', winColSp: 'Om det blir resultatet', winNet: 'Nettovinst', gotIt: 'Uppfattat', infoBtn: 'Vinst för varje vinnare',
     stake: 'Insats', ret: 'Utdelning', gross: 'Brutto', refund: 'Återbetald', refundOff: 'Ta bort Återbetald', runner: 'Startnummer', options: n => sp() ? `Alternativ: ${n}` : `Alternativ för nr ${n}`,
-    lockShort: 'Låst', lockOn: n => 'Låst insats · ' + n, lockTot: 'Total insats att spela', manualOn: 'Lås insatsen', manualOff: 'Lås upp insatsen', clear: 'Töm', remove: 'Ta bort', removed: 'Rad borttagen', keepTwo: 'Minst 2 rader',
+    lockShort: 'Låst', lockOn: n => 'Låst insats · ' + n, lockTot: 'Total insats att spela', manualOn: 'Lås insatsen', manualOff: 'Lås upp insatsen', clear: 'Töm', remove: 'Ta bort', removed: 'Rad borttagen', keepTwo: 'Minst 2 rader', sortBtn: 'Sortera', sortBy: 'Sortera efter', sOdds: 'Odds', sOddsH: 'favorit först', sNum: 'Nummer', sNumH: '1, 2, 3…', sName: 'Namn', sNameH: 'A → Ö', sStake: 'Insats', sStakeH: 'störst först', sorted: k => `Sorterat efter ${k.toLowerCase()}`, moveRow: 'Flytta', hintMove: 'Håll in och dra för att ordna',
     lossLine: (n, v) => sp() ? `Om resultatet blir ${n}: förlust på ${v}` : `Om nr ${n} vinner: förlust på ${v}`, net: 'Nettovinst', tNet: 'Nettovinst', finalOdds: 'Slutodds', commStat: 'Provision', totalStat: 'Total insats',
     copy: 'Kopiera insatser', copied: 'Insatser kopierade', copyBlocked: 'Kopiering är blockerad här: markera texten och kopiera den.', close: 'Stäng',
     ifWins: (v, ns) => sp() ? `${v} om resultatet blir ${joinWith(ns, ' eller ')}` : `${v} om ${joinWith(ns.map(n => 'nr ' + n), ' eller ')} vinner`, lossIf: (v, ns) => sp() ? `Förlust på ${v} om resultatet blir ${joinWith(ns, ' eller ')}` : `Förlust på ${v} om ${joinWith(ns.map(n => 'nr ' + n), ' eller ')} vinner`,
@@ -1218,7 +1250,7 @@ const TX = {
     instTitle: 'Installer WanaTurf', instAndroid: 'Legg den på startskjermen. Den fungerer også uten nett.', instIOS: 'Trykk på Del', instIOS2: '(eller «···» og så Del), deretter «Legg til på Hjem-skjerm».', instGo: 'Installer', instClose: 'Ikke nå', no: 'Nr.', odds: 'Odds', chance: 'Sjanse', cut: 'Fradrag', cutHead: 'Fradrag',
     winTitle: 'Gevinsten din avhenger av vinneren', lossTitle: 'Obs: mulig tap', winCol: 'Hvis denne hesten vinner', winColSp: 'Hvis det blir resultatet', winNet: 'Nettogevinst', gotIt: 'Skjønner', infoBtn: 'Gevinst for hver vinner',
     stake: 'Innsats', ret: 'Utbetaling', gross: 'Brutto', refund: 'Refundert', refundOff: 'Fjern Refundert', runner: 'Startnummer', options: n => sp() ? `Valg: ${n}` : `Valg for nr. ${n}`,
-    lockShort: 'Låst', lockOn: n => 'Låst innsats · ' + n, lockTot: 'Total innsats å spille', manualOn: 'Lås innsatsen', manualOff: 'Lås opp innsatsen', clear: 'Tøm', remove: 'Slett', removed: 'Rad slettet', keepTwo: 'Minst 2 rader',
+    lockShort: 'Låst', lockOn: n => 'Låst innsats · ' + n, lockTot: 'Total innsats å spille', manualOn: 'Lås innsatsen', manualOff: 'Lås opp innsatsen', clear: 'Tøm', remove: 'Slett', removed: 'Rad slettet', keepTwo: 'Minst 2 rader', sortBtn: 'Sorter', sortBy: 'Sorter etter', sOdds: 'Odds', sOddsH: 'favoritt først', sNum: 'Nummer', sNumH: '1, 2, 3…', sName: 'Navn', sNameH: 'A → Å', sStake: 'Innsats', sStakeH: 'størst først', sorted: k => `Sortert etter ${k.toLowerCase()}`, moveRow: 'Flytt', hintMove: 'Hold inne og dra for å ordne',
     lossLine: (n, v) => sp() ? `Hvis resultatet blir ${n}: tap på ${v}` : `Hvis nr. ${n} vinner: tap på ${v}`, net: 'Nettogevinst', tNet: 'Nettogevinst', finalOdds: 'Sluttodds', commStat: 'Provisjon', totalStat: 'Total innsats',
     copy: 'Kopier innsatser', copied: 'Innsatser kopiert', copyBlocked: 'Kopiering er blokkert her: merk teksten og kopier den.', close: 'Lukk',
     ifWins: (v, ns) => sp() ? `${v} hvis resultatet blir ${joinWith(ns, ' eller ')}` : `${v} hvis ${joinWith(ns.map(n => 'nr. ' + n), ' eller ')} vinner`, lossIf: (v, ns) => sp() ? `Tap på ${v} hvis resultatet blir ${joinWith(ns, ' eller ')}` : `Tap på ${v} hvis ${joinWith(ns.map(n => 'nr. ' + n), ' eller ')} vinner`,
@@ -1251,7 +1283,7 @@ const TX = {
     instTitle: '安裝 WanaTurf', instAndroid: '加至主畫面，離線亦可使用。', instIOS: '按「分享」', instIOS2: '（或「···」再按「分享」），然後選「加至主畫面」。', instGo: '安裝', instClose: '稍後', no: '號碼', odds: '賠率', chance: '機會', cut: '扣減', cutHead: '扣減',
     winTitle: '你的盈利視乎勝出者', lossTitle: '注意：可能出現虧損', winCol: '如此馬勝出', winColSp: '如賽果為此', winNet: '淨盈利', gotIt: '明白', infoBtn: '各勝出者的盈利',
     stake: '注碼', ret: '派彩', gross: '毛利', refund: '退款', refundOff: '取消退款', runner: '馬匹號碼', options: n => sp() ? `選項：${n}` : `${n}號的選項`,
-    lockShort: '已鎖定', lockOn: n => '鎖定注碼 · ' + n, lockTot: '需投注總額', manualOn: '鎖定注碼', manualOff: '解除鎖定', clear: '清除', remove: '刪除', removed: '已刪除', keepTwo: '最少保留 2 行',
+    lockShort: '已鎖定', lockOn: n => '鎖定注碼 · ' + n, lockTot: '需投注總額', manualOn: '鎖定注碼', manualOff: '解除鎖定', clear: '清除', remove: '刪除', removed: '已刪除', keepTwo: '最少保留 2 行', sortBtn: '排序', sortBy: '排序方式', sOdds: '賠率', sOddsH: '大熱門先', sNum: '號碼', sNumH: '1、2、3…', sName: '名稱', sNameH: 'A → Z', sStake: '注碼', sStakeH: '最大先', sorted: k => `已按${k}排序`, moveRow: '移動', hintMove: '長按後拖動即可排序',
     lossLine: (n, v) => sp() ? `如賽果為 ${n}：虧損 ${v}` : `如 ${n}號勝出：虧損 ${v}`, net: '淨盈利', tNet: '淨盈利', finalOdds: '最終賠率', commStat: '佣金', totalStat: '總注碼',
     copy: '複製注碼', copied: '已複製注碼', copyBlocked: '此處無法複製：請選取文字後再複製。', close: '關閉',
     ifWins: (v, ns) => sp() ? `如賽果為 ${joinWith(ns, ' 或 ')}：${v}` : `如 ${joinWith(ns.map(n => n + '號'), ' 或 ')} 勝出：${v}`, lossIf: (v, ns) => sp() ? `如賽果為 ${joinWith(ns, ' 或 ')}：虧損 ${v}` : `如 ${joinWith(ns.map(n => n + '號'), ' 或 ')} 勝出：虧損 ${v}`,
@@ -1475,6 +1507,8 @@ function initials(name) {
   if (ws.length === 2 && !num(ws[0]) && !num(ws[1])) return (ws[0][0] + ws[1].slice(0, 2)).toUpperCase();
   return ws.map(x => num(x) ? x : x[0]).join('').slice(0, 3).toUpperCase();
 }
+/* couleur de la pastille Sport : selon la place de la ligne, ou celle qu'elle avait avant d'être déplacée (r.ci, 1.34) */
+const colOf = (r, i) => SPORT_COL[(r.ci != null ? r.ci : i) % SPORT_COL.length];
 const sBadgeCls = name => { const n = initials(name).length; return n === 1 ? ' l1' : n >= 4 ? ' l4' : ''; };
 function rowHTML(r, i) {
   const L = t(), n = label(r, i), [bg, fg] = clothOf(n), who = sp() ? n : L.no + ' ' + n;
@@ -1487,7 +1521,7 @@ function rowHTML(r, i) {
   const dOn = cv > 0 && !r.refund && !noEff.has(r.id);
   const chip = `<button type="button" class="cut rchip" data-cut="refund" aria-pressed="${r.refund}"${r.manual ? ' disabled' : ''}>${L.refund}</button><button type="button" class="dchip${dOn ? ' on' : ''}" aria-haspopup="dialog" aria-label="${esc(L.cutHead + ' ' + who)}"${noEff.has(r.id) || r.manual || r.refund ? ' disabled' : ''}>${dchipTxt(cv, dOn)}</button>`;
   return `<article class="sel${r.showCut || cv > 0 ? ' cut-on' : ''}" data-id="${r.id}">
-${S.vol === 'sport' ? `<span class="c-no badge${sBadgeCls(r.name, i)}" aria-hidden="true" style="--bc:${SPORT_COL[i % SPORT_COL.length]}">${esc(initials(r.name))}</span><div class="c-nrow"><label class="c-name"><input class="nm" value="${esc(r.name)}" placeholder="${esc(L.namePh)}" maxlength="30" autocomplete="off" enterkeyhint="${i === S.rows.length - 1 ? 'done' : 'next'}" aria-label="${esc(L.outcome + ' ' + (i + 1))}"></label></div>` : `<label class="cloth c-no" style="background:${bg};color:${fg}" title="${esc(L.runner)}"><input class="n" value="${esc(r.num)}" placeholder="${i + 1}" inputmode="numeric" maxlength="2" autocomplete="off" enterkeyhint="${i === S.rows.length - 1 ? 'done' : 'next'}" aria-label="${esc(L.runner)}"></label>`}
+${S.vol === 'sport' ? `<span class="c-no badge${sBadgeCls(r.name, i)}" aria-hidden="true" style="--bc:${colOf(r, i)}">${esc(initials(r.name))}</span><div class="c-nrow"><label class="c-name"><input class="nm" value="${esc(r.name)}" placeholder="${esc(L.namePh)}" maxlength="30" autocomplete="off" enterkeyhint="${i === S.rows.length - 1 ? 'done' : 'next'}" aria-label="${esc(L.outcome + ' ' + (i + 1))}"></label></div>` : `<label class="cloth c-no" style="background:${bg};color:${fg}" title="${esc(L.runner)}"><input class="n" value="${esc(r.num)}" placeholder="${i + 1}" inputmode="numeric" maxlength="2" autocomplete="off" enterkeyhint="${i === S.rows.length - 1 ? 'done' : 'next'}" aria-label="${esc(L.runner)}"></label>`}
 <div class="c-odds"><div class="c-oh"><label class="lb" for="o${r.id}">${L.odds}</label></div><div class="ost"><button type="button" class="ob" data-k="odds" data-d="-1" aria-label="${esc(L.oddsDown)}"${dMinus ? ' disabled' : ''}>−</button><input id="o${r.id}" class="odds${String(r.odds || '').length > 4 ? ' long' : ''}" value="${esc(r.odds)}" placeholder="${esc(L.odds)}" inputmode="decimal" enterkeyhint="${i === S.rows.length - 1 ? 'done' : 'next'}" autocomplete="off" aria-label="${esc(L.odds + ' ' + who)}"><button type="button" class="ob" data-k="odds" data-d="1" aria-label="${esc(L.oddsUp)}"${dPlus ? ' disabled' : ''}>+</button></div></div>
 <div class="c-chance"><span class="v" data-o="chance">–</span></div>
 <div class="c-stake"><span class="lb">${r.manual ? L.lockShort : L.stake + ' ' + ICON_CP}</span>${stake}<span class="c-min" data-o="min" hidden></span></div>
@@ -1495,6 +1529,7 @@ ${S.vol === 'sport' ? `<span class="c-no badge${sBadgeCls(r.name, i)}" aria-hidd
 <div class="c-gross"><span class="lb">${L.gross}</span><span class="v" data-o="gross">–</span></div>
 <div class="c-chip">${chip}</div>
 <div class="c-menu"><button type="button" class="kb" aria-haspopup="menu" aria-label="${esc(L.options(n))}">${ICON_DOTS}</button></div>
+<button type="button" class="grip" aria-label="${esc(L.moveRow + ' ' + who)}" title="${esc(L.moveRow)}"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.8"/><circle cx="15" cy="6" r="1.8"/><circle cx="9" cy="12" r="1.8"/><circle cx="15" cy="12" r="1.8"/><circle cx="9" cy="18" r="1.8"/><circle cx="15" cy="18" r="1.8"/></svg></button>
 <div class="c-cut" role="group" aria-label="${esc(L.cutHead + ' ' + who)}"><span class="lb">${L.cut}</span>${cutGroup}</div>
 <div class="c-loss" data-o="loss" hidden></div>
 <p class="c-err" data-o="err" hidden></p>
@@ -1654,6 +1689,7 @@ function update() {
 let menuRow = null;
 function closeMenus() {
   $('rowMenu').hidden = true;
+  $('sortMenu').hidden = true; $('sortBtn').setAttribute('aria-expanded', 'false');
   document.querySelectorAll('.kb[aria-expanded=true]').forEach(b => b.setAttribute('aria-expanded', 'false'));
   menuRow = null;
 }
@@ -2013,6 +2049,7 @@ function swipeEnd(e, cancel) {
 const HINT_KEY = 'wanaturf.swipehint';
 const ICON_AL = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>';
 const ICON_AR = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+const ICON_UD = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/></svg>';
 let hintRun = null, hintDone = false;
 const hintCount = () => { try { return +localStorage.getItem(HINT_KEY) || 0; } catch (e) { return 2; } };
 const hintSet = n => { try { localStorage.setItem(HINT_KEY, String(n)); } catch (e) {} };
@@ -2037,13 +2074,26 @@ function swipeHint() {
   at(1700, () => { art.style.transform = ''; });
   at(2250, () => { bgOf(1); art.style.transform = `translateX(${d}px)`; });
   at(3950, () => { art.style.transform = ''; });
-  at(4500, endHint);
+  // 3e temps (1.34) : la carte se soulève et descend, bulle « Appui long, puis glisse pour ranger », emplacement en pointillés
+  at(4500, () => {
+    if (run.bg) { run.bg.remove(); run.bg = null; }
+    const sh = Math.round(art.offsetHeight * 0.55), ph = run.ph = document.createElement('div'), lb = run.lb = document.createElement('div');
+    ph.className = 'drag-ph'; ph.style.top = art.offsetTop + 'px'; ph.style.height = art.offsetHeight + 'px';
+    lb.className = 'mv-lbl'; lb.style.top = (art.offsetTop + Math.max(0, (sh - 36) / 2)) + 'px';
+    lb.innerHTML = ICON_UD + '<span>' + esc(L.hintMove) + '</span>';
+    rowsEl.append(ph, lb);
+    art.classList.add('lift'); art.style.transform = `translateY(${sh}px) scale(1.03)`;
+  });
+  at(6700, () => { art.style.transform = ''; });
+  at(7200, endHint);
 }
 function endHint() {
   const r = hintRun; if (!r) return;
   hintRun = null; r.timers.forEach(clearTimeout);
-  r.art.style.transform = ''; r.art.classList.remove('swipe-hint');
+  r.art.style.transform = ''; r.art.classList.remove('swipe-hint', 'lift');
   if (r.bg) r.bg.remove();
+  if (r.ph) r.ph.remove();
+  if (r.lb) r.lb.remove();
   rowsEl.classList.remove('swiping');
 }
 document.addEventListener('pointerdown', endHint, true);
@@ -2063,12 +2113,142 @@ rowsEl.addEventListener('click', e => { if (swEat) { e.stopPropagation(); e.prev
 
 function addRow(focus) {
   const r = newRow();
+  if (S.vol === 'sport' && S.rows.some(x => x.ci != null)) {  // lignes déjà déplacées : la nouvelle prend une couleur libre
+    const used = new Set(S.rows.map((x, k) => (x.ci != null ? x.ci : k) % SPORT_COL.length));
+    r.ci = [...Array(SPORT_COL.length).keys()].find(k => !used.has(k)); if (r.ci === undefined) r.ci = S.rows.length;
+  }
   S.rows.push(r);
   renderRows(focus ? r.id : null);
   update();
   if (!focus) { const el = document.querySelector(`.sel[data-id="${r.id}"]`); if (el) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
 }
 $('add').addEventListener('click', () => addRow(false));
+/* ---------- 1.34 : ranger les lignes. Changer l'ordre ne change aucun montant (chaque ligne garde sa cote et ses options).
+   « Trier » : par cote (favori d'abord), par numéro (Turf) ou nom (Sport), par mise (plus grosse d'abord), « Annuler » 3 s.
+   Téléphone : appui long (0,45 s, doigt immobile) sur une carte, puis glisser. Un mouvement avant reste un défilement ou un glissement
+   gauche/droite (Supprimer / Remboursé). PC : poignée ⠿ à gauche de chaque ligne (souris), ou flèches haut/bas sur la poignée. ---------- */
+// Avant de changer l'ordre : en Turf, un cheval sans numéro saisi garde celui qu'il affiche ; en Sport, chaque pastille garde sa couleur.
+function pinOrder() {
+  S.rows.forEach((r, k) => { if (S.vol !== 'sport') { if (!r.num) r.num = String(k + 1); } else if (r.ci == null) r.ci = k; });
+}
+function openSortMenu() {
+  const was = !$('sortMenu').hidden; closeMenus(); if (was) return;
+  const L = t(), m = $('sortMenu'), btn = $('sortBtn');
+  const items = [['odds', L.sOdds, L.sOddsH], S.vol === 'sport' ? ['name', L.sName, L.sNameH] : ['num', L.sNum, L.sNumH], ['stake', L.sStake, L.sStakeH]];
+  m.innerHTML = `<div class="mh" aria-hidden="true">${esc(L.sortBy)}</div>` + items.map(([k, a, b]) => `<button type="button" role="menuitem" data-sort="${k}" data-lab="${esc(a)}">${esc(a)} <small>${esc(b)}</small></button>`).join('');
+  m.hidden = false;
+  const b = btn.getBoundingClientRect(), mw = m.offsetWidth;
+  m.style.top = (b.bottom + 6) + 'px';
+  m.style.left = Math.max(8, Math.min(window.innerWidth - mw - 8, narrow.matches ? b.left : b.right - mw)) + 'px';
+  btn.setAttribute('aria-expanded', 'true');
+  m.querySelector('button').focus({ preventScroll: true });
+}
+$('sortBtn').addEventListener('click', e => { e.stopPropagation(); openSortMenu(); });
+$('sortMenu').addEventListener('click', e => { const b = e.target.closest('[data-sort]'); if (b) sortRows(b.dataset.sort, b.dataset.lab); });
+function sortRows(kind, lab) {
+  closeMenus();
+  const before = JSON.stringify(S.rows), vol = S.vol, res = last && last.ok ? last : null;
+  pinOrder();
+  const num = x => { const v = WTEngine.parseNum(x); return isFinite(v) && v > 0 ? v : Infinity; };
+  const key = (r, k) => kind === 'odds' ? num(oddsEng(r))
+    : kind === 'stake' ? (res && res.rows[k] && res.rows[k].active ? -res.rows[k].stake : Infinity)
+    : kind === 'num' ? num(r.num) : null;
+  const coll = new Intl.Collator(lc().tag, { numeric: true, sensitivity: 'base' });
+  const list = S.rows.map((r, k) => ({ r, k, v: key(r, k), n: (r.name || '').trim() }));
+  list.sort((a, b) => {
+    if (kind === 'name') return (!a.n - !b.n) || coll.compare(a.n, b.n) || a.k - b.k;
+    return a.v === b.v ? a.k - b.k : a.v === Infinity ? 1 : b.v === Infinity ? -1 : a.v - b.v;
+  });
+  S.rows = list.map(x => x.r);
+  renderRows(); update();
+  toast(t().sorted(lab), () => { if (S.vol !== vol) return; S.rows = JSON.parse(before).map(r => Object.assign(r, { id: ++uid })); renderRows(); update(); });
+}
+function moveRow(from, to) {
+  if (to < 0 || to >= S.rows.length || to === from) return false;
+  pinOrder();
+  const [r] = S.rows.splice(from, 1); S.rows.splice(to, 0, r);
+  renderRows(); update();
+  return true;
+}
+let lp = null, drag = null;
+function startDrag(art, y, pid) {
+  closeMenus(); clearHold(); endHint();
+  if (sw) { if (sw.bg) swipeReset(sw.art, sw.bg, true); sw = null; }
+  if (document.activeElement && art.contains(document.activeElement)) document.activeElement.blur();
+  rowsEl.classList.add('dragging');
+  const cards = [...rowsEl.querySelectorAll('.sel')], from = cards.indexOf(art); if (from < 0) return;
+  const tops = cards.map(c => c.offsetTop), hs = cards.map(c => c.offsetHeight), h = hs[from];
+  const gap = cards.length > 1 ? tops[1] - tops[0] - hs[0] : 0;
+  const ph = document.createElement('div'); ph.className = 'drag-ph'; ph.style.height = h + 'px'; ph.style.top = tops[from] + 'px';
+  rowsEl.appendChild(ph);
+  drag = { art, cards, from, to: from, tops, hs, h, step: h + gap, y0: y + window.scrollY, cy: y, pid, ph, raf: 0 };
+  art.classList.add('lift', 'drag'); document.body.classList.add('dragging');
+  try { art.setPointerCapture(pid); } catch (e) { /* ignore */ }
+  if (navigator.vibrate) try { navigator.vibrate(12); } catch (e) { /* ignore */ }
+  dragLayout();
+  const tick = () => {
+    if (!drag) return;
+    const top = narrow.matches ? rowsEl.closest('.sels').querySelector('.top').getBoundingClientRect().bottom + 12 : 40;
+    const bot = window.innerHeight - (narrow.matches ? parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--th')) || 0 : 0) - 12;
+    const d = drag.cy < top ? drag.cy - top : drag.cy > bot ? drag.cy - bot : 0;
+    if (d) { window.scrollBy(0, Math.max(-16, Math.min(16, d / 3))); dragLayout(); }
+    drag.raf = requestAnimationFrame(tick);
+  };
+  drag.raf = requestAnimationFrame(tick);
+}
+function dragLayout() {
+  const d = drag, n = d.cards.length;
+  let dy = d.cy + window.scrollY - d.y0;
+  dy = Math.max(d.tops[0] - d.tops[d.from], Math.min(d.tops[n - 1] + d.hs[n - 1] - d.h - d.tops[d.from], dy));
+  d.art.style.transform = `translateY(${dy}px)` + (narrow.matches ? ' scale(1.03)' : '');
+  const c = d.tops[d.from] + dy + d.h / 2;
+  let to = 0;
+  d.cards.forEach((el, k) => { if (k !== d.from && c > d.tops[k] + d.hs[k] / 2) to++; });
+  d.to = to;
+  d.cards.forEach((el, k) => {
+    if (k === d.from) return;
+    el.style.transform = k < d.from && k >= to ? `translateY(${d.step}px)` : k > d.from && k <= to ? `translateY(${-d.step}px)` : '';
+  });
+  d.ph.style.top = (to <= d.from ? d.tops[to] : d.tops[to] + d.hs[to] - d.h) + 'px';
+}
+function endDrag(cancel) {
+  const d = drag; if (!d) return;
+  drag = null; cancelAnimationFrame(d.raf);
+  swEat = true; setTimeout(() => { swEat = false; }, 350);
+  d.cards.forEach(el => { el.style.transform = ''; });
+  d.art.classList.remove('lift', 'drag'); d.ph.remove();
+  rowsEl.classList.remove('dragging'); document.body.classList.remove('dragging');
+  if (!cancel) moveRow(d.from, d.to);
+}
+const lpStop = () => { if (lp) { clearTimeout(lp.t); lp = null; } };
+rowsEl.addEventListener('pointerdown', e => {
+  if (drag) return;
+  const g = e.target.closest('.grip');
+  if (g) { if (narrow.matches || (e.pointerType === 'mouse' && e.button !== 0)) return; e.preventDefault(); g.focus({ preventScroll: true }); startDrag(g.closest('.sel'), e.clientY, e.pointerId); return; }
+  if (e.pointerType === 'mouse' || !narrow.matches) return;
+  const art = e.target.closest('.sel');
+  if (!art || e.target.closest('.ob,.kb,.man') || (e.target.matches('input') && document.activeElement === e.target)) return;
+  lpStop();
+  const l = lp = { art, x: e.clientX, y: e.clientY, pid: e.pointerId };
+  l.t = setTimeout(() => { if (lp !== l) return; lp = null; if (sw && sw.on) return; startDrag(l.art, l.y, l.pid); }, 450);
+});
+rowsEl.addEventListener('pointermove', e => {
+  if (drag) { if (e.pointerId === drag.pid) { drag.cy = e.clientY; dragLayout(); } return; }
+  if (lp && e.pointerId === lp.pid && Math.hypot(e.clientX - lp.x, e.clientY - lp.y) > 8) lpStop();
+});
+document.addEventListener('pointerup', e => { lpStop(); if (drag && e.pointerId === drag.pid) endDrag(false); });
+document.addEventListener('pointercancel', e => { lpStop(); if (drag && e.pointerId === drag.pid) endDrag(true); });
+// pendant le déplacement, le doigt ne fait plus défiler la page ; au lâcher, pas de toucher sur ce qui est dessous (champ, pastille)
+rowsEl.addEventListener('touchmove', e => { if (drag && e.cancelable) e.preventDefault(); }, { passive: false });
+rowsEl.addEventListener('touchend', e => { if ((drag || swEat) && e.cancelable) e.preventDefault(); }, { passive: false });
+rowsEl.addEventListener('contextmenu', e => { if (drag || lp) e.preventDefault(); });
+rowsEl.addEventListener('keydown', e => {
+  const g = e.target.closest('.grip'); if (!g || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
+  e.preventDefault();
+  const id = g.closest('.sel').dataset.id, i = S.rows.findIndex(r => r.id === +id);
+  if (moveRow(i, i + (e.key === 'ArrowUp' ? -1 : 1))) { const ng = rowsEl.querySelector(`.sel[data-id="${id}"] .grip`); if (ng) ng.focus(); }
+});
+
 // Icône à côté de « Gain net » (téléphone) : ⓘ verte, ou ⚠ rouge si perte ; un toucher ouvre la fenêtre
 // « gain selon le gagnant » : titre, phrase du ticket et gain net de chaque sélection (affichage seul, aucun calcul).
 let lastRes = null;
@@ -2115,7 +2295,7 @@ function shareData() {
     const r = S.rows[o.i], raw = String(r.odds == null ? '' : r.odds).trim();
     const odds = !raw ? '' : DECIMAL_FMT(S.oddsFmt) ? (oddsText(oddsVal(raw), S.oddsFmt) || raw) : raw;
     const tag = r.refund ? L.refund : (+r.cut > 0 && !noEff.has(r.id) ? L.cut + ' −' + Math.round(r.cut * 100) + lc().pct : '');
-    return { who: label(r, o.i), odds, stake: money(o.stake), tag, bc: SPORT_COL[o.i % SPORT_COL.length] };
+    return { who: label(r, o.i), odds, stake: money(o.stake), tag, bc: colOf(r, o.i) };
   });
   if (!rows.length) return null;
   const net = money(sm.net, true);
@@ -2294,7 +2474,7 @@ $('clearAll').addEventListener('click', () => {
 document.addEventListener('click', e => { if (!e.target.closest('.menu')) closeMenus(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenus(); });
 window.addEventListener('resize', closeMenus);
-window.addEventListener('scroll', () => { if (!$('rowMenu').hidden) closeMenus(); }, { passive: true });
+window.addEventListener('scroll', () => { if (!$('rowMenu').hidden || !$('sortMenu').hidden) closeMenus(); }, { passive: true });
 
 function setVol(v) {
   if (S.vol === v) return;
@@ -2499,6 +2679,12 @@ const couponParts = [[$('lockTag'), $('tMode')], [$('modeSeg'), $('tMode')], [$(
 const placeCoupon = () => couponParts.forEach(({ el, dest, first, m }) => { if (!narrow.matches) m.after(el); else if (first) dest.prepend(el); else dest.appendChild(el); });
 placeCoupon();
 narrow.addEventListener('change', () => { placeCoupon(); applyStatic(); });
+// bouton « Trier » (1.34) : à côté du titre sur téléphone, à côté d'« Ajouter » sur PC
+const sortSpot = document.createComment('');
+$('sortBtn').before(sortSpot);
+const placeSort = () => { if (narrow.matches) sortSpot.after($('sortBtn')); else $('add').before($('sortBtn')); };
+placeSort();
+narrow.addEventListener('change', placeSort);
 const slipObs = new ResizeObserver(setTh);
 slipObs.observe($('ticket')); slipObs.observe($('tabbar'));
 narrow.addEventListener('change', setTh);

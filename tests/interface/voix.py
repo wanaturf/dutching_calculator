@@ -41,6 +41,28 @@ CASES = [
   ('傑志 2.10，和局 3.40，東方 3.60，投注 50', 'sport', 'hundredth', [('傑志', '2,10'), ('和局', '3,40'), ('東方', '3,60')], 50, None, 'zh'),
   ('number 2 at 3.5 number 4 at 6 stake 1,000', 'turf', 'tenth', [('2', '3,5'), ('4', '6')], 1000, None),
 ]
+# 1.43 : remboursé, décote, mode, commission. (phrase, volet, format, langue, résultat attendu : sous-ensemble)
+CASES2 = [
+  ('numéro 3 à 4,5 numéro 5 à 6 remboursé numéro 7 à 8 décote 30 mise fixe 100 commission 5', 'turf', 'tenth', 'fr',
+   {'rows': [('3', '4,5', None, None), ('5', '6', True, None), ('7', '8', None, 0.3)], 'mode': 'stake', 'total': 100, 'comm': {'on': True, 'rate': 5}}),
+  ('numéro 3 décote de 20 % à 4,5 numéro 5 remboursé à 6 gain visé 50 sans commission', 'turf', 'tenth', 'fr',
+   {'rows': [('3', '4,5', None, 0.2), ('5', '6', True, None)], 'mode': 'target', 'target': 50, 'comm': {'on': False}}),
+  ('numéro 3 à 4,5, 30 pour cent de décote, numéro 6 non partant à 9', 'turf', 'tenth', 'fr',
+   {'rows': [('3', '4,5', None, 0.3), ('6', '9', True, None)]}),
+  ('numéro 5 remboursé', 'turf', 'tenth', 'fr', {'rows': [('5', '', True, None)], 'mode': None, 'comm': None}),
+  ('numéro 4 sans décote, numéro 2 pas remboursé', 'turf', 'tenth', 'fr', {'rows': [('4', '', None, 0), ('2', '', False, None)]}),
+  ('gain visé 80', 'turf', 'tenth', 'fr', {'rows': [], 'mode': 'target', 'target': 80}),
+  ('mise fixe', 'turf', 'tenth', 'fr', {'rows': [], 'mode': 'stake', 'total': None}),
+  ('commission 2,5', 'turf', 'tenth', 'fr', {'rows': [], 'comm': {'on': True, 'rate': 2.5}}),
+  ('number 3 at 5 to 2 non-runner, number 7 at 9 to 4 cut 40, target 50, no commission', 'turf', 'frac', 'en',
+   {'rows': [('3', '5/2', True, None), ('7', '9/4', None, 0.4)], 'mode': 'target', 'target': 50, 'comm': {'on': False}}),
+  ('PSG 2,10 nul 3,40 remboursé Marseille 3,60 décote 50 mise 20', 'sport', 'hundredth', 'fr',
+   {'rows': [('PSG', '2,10', None, None), ('Nul', '3,40', True, None), ('Marseille', '3,60', None, 0.5)], 'total': 20}),
+  ('Marseille remboursé', 'sport', 'hundredth', 'fr', {'rows': [('Marseille', '', True, None)]}),
+  ('Nummer 3 auf 4,5 erstattet, Nummer 7 auf 12 Abzug 30, Provision 5', 'turf', 'tenth', 'de',
+   {'rows': [('3', '4,5', True, None), ('7', '12', None, 0.3)], 'comm': {'on': True, 'rate': 5}}),
+  ('numéro 3 à 4,5 décote 95', 'turf', 'tenth', 'fr', {'rows': [('3', '4,5', None, None)]}),
+]
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=os.environ.get('CHROME_PATH', '/opt/pw-browsers/chromium'))
     def page(locale='fr-FR', w=390, h=844, scheme='dark', store=None):
@@ -55,6 +77,7 @@ with sync_playwright() as p:
         pg._errs = errs
         return pg
     pg = page()
+    shots = sys.argv[2] if len(sys.argv) > 2 else None
     for c in CASES:
         txt, vol, fmt, rows, tot, tgt = c[:6]
         lang = c[6] if len(c) > 6 else 'en' if any(w in txt for w in ('number', 'stake', 'draw', 'Lakers', 'target')) else 'fr'
@@ -62,8 +85,29 @@ with sync_playwright() as p:
         got = [(x['lab'], x['odds']) for x in r['rows']]
         ok = got == rows and r['total'] == tot and r['target'] == tgt
         check(f'« {txt} » ({vol}, {fmt})', ok, json.dumps(r, ensure_ascii=False))
+    for txt, vol, fmt, lang, exp in CASES2:
+        r = pg.evaluate("([t, v, f, l]) => window.__parseVoice(t, { vol: v, fmt: f, lang: l })", [txt, vol, fmt, lang])
+        got = {'rows': [(x['lab'], x['odds'], x.get('refund'), x.get('cut')) for x in r['rows']]}
+        for k in exp:
+            if k != 'rows': got[k] = r.get(k)
+        ok = all((got[k] == exp[k]) if k != 'rows' else (got['rows'] == [tuple(x) for x in exp['rows']]) for k in exp)
+        check(f'« {txt} »', ok, json.dumps(r, ensure_ascii=False))
+    # phrase sans cote : modifie la liste à l'écran, ne la remplace pas
+    pg2 = page(w=390)
+    pg2.evaluate("document.querySelector('#tabbar button[data-vol=turf]').click()"); pg2.wait_for_timeout(100)
+    pg2.click('#voiceBtn'); pg2.wait_for_timeout(150)
+    pg2.fill('#vcText', 'numéro 3 à 4,5, numéro 5 à 6, numéro 7 à 8, mise 100'); pg2.wait_for_timeout(80); pg2.click('#vcGo'); pg2.wait_for_timeout(250)
+    pg2.click('#voiceBtn'); pg2.wait_for_timeout(150)
+    pg2.fill('#vcText', 'numéro 5 remboursé, numéro 7 décote 30, numéro 9 remboursé, gain visé 40, commission 3'); pg2.wait_for_timeout(80)
+    if shots: pg2.screenshot(path=f'{shots}/modif-390.png')
+    miss = pg2.text_content('#vcMiss')
+    check('n°9 signalé absent', 'N°' in miss or 'n°' in miss or '9' in miss, miss)
+    pg2.click('#vcGo'); pg2.wait_for_timeout(250)
+    st = pg2.evaluate("() => { const s = JSON.parse(localStorage.getItem('wanaturf.v1')); const v = s.vols[s.vol]; return { rows: v.rows.map(r => [r.num, r.odds, r.refund, r.cut]), mode: v.mode, target: v.target, total: v.total, commOn: v.commOn, rate: v.rate }; }")
+    check('lignes modifiées sans perdre la liste', st['rows'] == [['3', '4,5', False, ''], ['5', '6', True, ''], ['7', '8', False, '0.3']] and st['mode'] == 'target' and st['target'] == '40' and st['total'] == '100' and st['commOn'] is True and st['rate'] == '3', st)
+    if shots: pg2.screenshot(path=f'{shots}/modif-apres-390.png')
+    check('sans erreur (modification)', not pg2._errs, pg2._errs)
     # panneau : sans reconnaissance vocale (Chromium sans micro) on tape la phrase, puis « Remplir la liste »
-    shots = sys.argv[2] if len(sys.argv) > 2 else None
     for w, h, scheme in ((360, 740, 'dark'), (390, 844, 'light'), (1024, 768, 'dark'), (1440, 900, 'light')):
         pg = page(w=w, h=h, scheme=scheme)
         pg.evaluate("document.querySelector('#tabbar button[data-vol=turf]').click()"); pg.wait_for_timeout(100)

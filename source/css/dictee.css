@@ -21,3 +21,7 @@
 /* téléphones étroits : 4 boutons ronds dans la barre (Vider, Partager, micro, +) ; « Trier » garde son icône seule pour que « Sélections » tienne */
 @media (max-width:419px){.sels .acts{gap:5px}.sels .acts>button{width:40px!important;height:40px!important}.trow .sortpill{padding:0 7px}.trow .sortpill span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
 @media (min-width:1024px){#voiceSheet{top:50%;bottom:auto;transform:translate(-50%,-50%);width:460px;border:1px solid var(--line);border-radius:24px;padding:20px;box-shadow:0 24px 60px rgba(0,0,0,.45)}#voiceSheet .cs-grab{display:none}}
+.vc-list .tg{padding:2px 7px;border-radius:9px;background:var(--sel);color:var(--gink);font:600 12.5px/1.2 'Barlow',sans-serif}
+.vc-list .tg.off{background:none;border:1px dashed var(--line);color:var(--muted);text-decoration:line-through}
+.vc-list li.ko{border-color:var(--neg);opacity:.75}
+.vc-more{font-size:12.5px;color:var(--muted);margin:-8px 2px 0}

@@ -237,7 +237,7 @@ html.turn body{overflow:hidden}
 .c-cut{gap:8px}.c-cut .lb{width:40px;margin-right:0;white-space:nowrap}
 .c-stake,.c-gross{container-type:inline-size}
 /* --n = nombre de caractères du montant (posé par le script) : le texte rétrécit seulement s'il ne tient pas dans la colonne */
-.c-gross{--lbw:30px}:root[lang=en] .c-gross,:root[lang=es] .c-gross,:root[lang=it] .c-gross{--lbw:36px}:root[lang=de] .c-gross,:root[lang=sv] .c-gross,:root[lang=nb] .c-gross{--lbw:42px}
+.c-gross{--lbw:30px}:root[lang=en] .c-gross,:root[lang=es] .c-gross,:root[lang=it] .c-gross{--lbw:36px}:root[lang=de] .c-gross,:root[lang=sv] .c-gross,:root[lang=nb] .c-gross{--lbw:42px}.c-gross .lb{white-space:nowrap}
 /* chinois traditionnel (Hong Kong) : Barlow n'a pas les caractères chinois, polices du téléphone ensuite */
 :root[lang=zh-HK] body,:root[lang=zh-HK] input,:root[lang=zh-HK] button{font-family:Barlow,'PingFang HK','PingFang TC','Noto Sans HK','Noto Sans TC','Noto Sans CJK TC','Microsoft JhengHei',sans-serif}
 .c-stake .v{font-size:max(13px,min(26px,calc(100cqi / (var(--n,8) * .44))))}.c-stake .v.long{font-size:max(13px,min(21px,calc(100cqi / (var(--n,8) * .44))))}
@@ -313,6 +313,13 @@ html.turn body{overflow:hidden}
 /* Paris sportifs (1.25) : pastille pleine aux couleurs de la ligne (initiales ou score, vide sans nom) */
 :root[data-vol=sport] .badge{width:40px;height:40px;border:0;background:var(--bc);color:#fff;font:700 15px/1 'Barlow Condensed',sans-serif;letter-spacing:.2px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.2);white-space:nowrap;overflow:hidden}
 :root[data-vol=sport] .badge.l1{font-size:20px}
+:root[data-vol=sport] .rows .badge{cursor:pointer}
+/* Téléphone (1.28) : le nom de l'issue s'écrit directement sur la carte, sans cadre ; « Nom (ex. PSG) » en filigrane tant qu'il est vide ; trait doré pendant la saisie */
+@media (max-width:1023px){
+:root[data-vol=sport] .rows .nm{border:0;background:none;padding:0 2px;border-radius:0;font-size:16px;text-overflow:ellipsis}
+:root[data-vol=sport] .rows .nm::placeholder{font-style:italic;opacity:.75}
+:root[data-vol=sport] .rows .nm:focus{box-shadow:inset 0 -2px 0 var(--gold)}
+}
 :root[data-vol=sport] .badge.l4{font-size:12.5px;letter-spacing:0}
 @media (min-width:1024px){:root[data-vol=sport] .badge{width:36px;height:36px;font-size:14px}:root[data-vol=sport] .badge.l1{font-size:18px}:root[data-vol=sport] .badge.l4{font-size:11.5px}}
 </style>
@@ -402,6 +409,7 @@ body.typing .t-stats,body.typing .t-note,body.typing .t-rnd{display:none}
 /* Phrase « … si le n°3 ou le n°5 gagne » : icône ⓘ (ou ⚠ rouge si perte) à côté de « Gain net », qui ouvre la fenêtre #winDlg (gain selon le gagnant). */
 .t-info .t-lab{display:flex;align-items:center;justify-content:center;gap:3px}
 .t-info .t-lab span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.t-info .t-lab .lw{display:none}@media (min-width:1024px){.t-info .t-lab .lw{display:inline}.t-info .t-lab .ls{display:none}}
 .t-ib:not([hidden]){display:inline-grid;place-items:center;flex:none;width:18px;height:18px;margin:-8px -4px;padding:8px 4px;box-sizing:content-box;border:0;background:none;color:var(--tpos)}
 .t-ib.neg{color:var(--tneg)}
 .t-ib svg{width:17px;height:17px;stroke-width:2.4}
@@ -442,7 +450,7 @@ body.typing .t-stats,body.typing .t-note,body.typing .t-rnd{display:none}
   <div class="t-amt" id="tAmt"><p class="t-lab" id="tAmtLbl"></p></div>
   <div class="t-comm" id="tComm"></div>
   <div class="t-info" aria-live="polite">
-    <p class="t-lab" id="netLabel"><span data-t="net">Net profit</span><button type="button" class="t-ib" id="tInfo" aria-haspopup="dialog" hidden></button></p>
+    <p class="t-lab" id="netLabel"><span class="lw" data-t="net">Net profit</span><span class="ls" data-t="tNet">Net profit</span><button type="button" class="t-ib" id="tInfo" aria-haspopup="dialog" hidden></button></p>
     <p class="t-net" id="tNet">—</p>
   </div>
   <div class="t-xtra">
@@ -839,12 +847,12 @@ const TX = {
     version: (v, d) => d ? `Version ${v} (${new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })})` : `Version ${v}`,
     updTitle: 'Update available', updText: (v, d) => `Version ${v} (${fmtDate(d, 'en')}) is ready. Refresh the page to use it.`, updGo: 'Refresh', updated: (v, d) => `App updated to version ${v} (${fmtDate(d, 'en')})`,
     oddsFormat: 'Odds format', tenthsEx: 'Tenths (3.5)', hundredthsEx: 'Hundredths (3.45)', ex1: '3.5', ex2: '3.45', ex3: '5/2', ex4: '+150', tenthTip: 'Odds in tenths (3.5)', hundredthTip: 'Odds in hundredths (3.45)', fracTip: 'Fractional odds (5/2)', usTip: 'American odds (+150)', oddsUp: 'Raise the odds', oddsDown: 'Lower the odds', cutUp: 'Increase the profit cut', cutDown: 'Reduce the profit cut', cutNone: 'None', cutFor: n => sp() ? `Profit cut: ${n}` : `Profit cut for No. ${n}`, cutIf: n => sp() ? `If the result is ${n}` : `If No. ${n} wins`, cutWithout: v => `without a cut: ${v}`,
-    clearBtn: 'Clear', volTurf: 'Horse racing', volSport: 'Sports', volNav: 'Bet type', namePh: 'e.g. PSG', outcome: 'Outcome', clearLbl: 'Clear all selections', cleared: 'Selections cleared', undo: 'Undo',
+    clearBtn: 'Clear', volTurf: 'Horse racing', volSport: 'Sports', volNav: 'Bet type', namePh: 'Name (e.g. PSG)', outcome: 'Outcome', clearLbl: 'Clear all selections', cleared: 'Selections cleared', undo: 'Undo',
     instTitle: 'Install WanaTurf', instAndroid: 'Add it to your home screen. It also works offline.', instIOS: 'Tap Share', instIOS2: '(or “···” then Share), then “Add to Home Screen”.', instGo: 'Install', instClose: 'Not now', no: 'No.', odds: 'Odds', chance: 'Chance', cut: 'Cut', cutHead: 'Profit cut',
     winTitle: 'Your profit depends on the winner', lossTitle: 'Watch out: you could lose', winCol: 'If this horse wins', winColSp: 'If this is the result', winNet: 'Net profit', gotIt: 'Got it', infoBtn: 'Profit for each winner',
     stake: 'Stake', ret: 'Return', gross: 'Gross', refund: 'Refund', refundOff: 'Undo refund', runner: 'Runner number', options: n => sp() ? `Options: ${n}` : `Options for No. ${n}`,
     manualOn: 'Set stake manually', manualOff: 'Back to automatic stake', clear: 'Clear', remove: 'Remove', removed: 'Row removed', keepTwo: 'At least 2 rows',
-    lossLine: (n, v) => sp() ? `If the result is ${n}: loss of ${v}` : `If No. ${n} wins: loss of ${v}`, net: 'Net profit', finalOdds: 'Final odds', commStat: 'Commission', totalStat: 'Total stake',
+    lossLine: (n, v) => sp() ? `If the result is ${n}: loss of ${v}` : `If No. ${n} wins: loss of ${v}`, net: 'Net profit', tNet: 'Net profit', finalOdds: 'Final odds', commStat: 'Commission', totalStat: 'Total stake',
     copy: 'Copy stakes', copied: 'Stakes copied', copyBlocked: 'Copying is blocked here: select the text and copy it.', close: 'Close',
     ifWins: (v, ns) => sp() ? `${v} if the result is ${joinWith(ns, ' or ')}` : `${v} if ${joinWith(ns.map(n => 'No. ' + n), ' or ')} wins`, lossIf: (v, ns) => sp() ? `Loss of ${v} if the result is ${joinWith(ns, ' or ')}` : `Loss of ${v} if ${joinWith(ns.map(n => 'No. ' + n), ' or ')} wins`,
     hintOdds: 'Enter the odds to see your stakes', hintStake: 'Enter a total stake', hintTarget: 'Enter a target profit', targetTotal: 'Total stake to bet',
@@ -872,12 +880,12 @@ const TX = {
     version: (v, d) => d ? `Version ${v} du ${d.split('-').reverse().join('/')}` : `Version ${v}`,
     updTitle: 'Mise à jour disponible', updText: (v, d) => `La version ${v} du ${fmtDate(d, 'fr')} est prête. Actualise la page pour l’utiliser.`, updGo: 'Actualiser', updated: (v, d) => `Application mise à jour : version ${v} du ${fmtDate(d, 'fr')}`,
     oddsFormat: 'Format des cotes', tenthsEx: 'Dixièmes (3,5)', hundredthsEx: 'Centièmes (3,45)', ex1: '3,5', ex2: '3,45', ex3: '5/2', ex4: '+150', tenthTip: 'Cotes au dixième (3,5)', hundredthTip: 'Cotes au centième (3,45)', fracTip: 'Cotes anglaises (5/2)', usTip: 'Cotes américaines (+150)', oddsUp: 'Monter la cote', oddsDown: 'Baisser la cote', cutUp: 'Augmenter la décote', cutDown: 'Diminuer la décote', cutNone: 'Aucune', cutFor: n => sp() ? `Décote : ${n}` : `Décote du n°${n}`, cutIf: n => sp() ? `Si le résultat est ${n}` : `Si le n°${n} gagne`, cutWithout: v => `sans décote : ${v}`,
-    clearBtn: 'Vider', volTurf: 'Paris hippiques', volSport: 'Paris sportifs', volNav: 'Type de pari', namePh: 'Ex. : PSG', outcome: 'Issue', clearLbl: 'Vider toutes les sélections', cleared: 'Sélections vidées', undo: 'Annuler',
+    clearBtn: 'Vider', volTurf: 'Paris hippiques', volSport: 'Paris sportifs', volNav: 'Type de pari', namePh: 'Nom (ex. PSG)', outcome: 'Issue', clearLbl: 'Vider toutes les sélections', cleared: 'Sélections vidées', undo: 'Annuler',
     instTitle: 'Installer WanaTurf', instAndroid: 'Ajoute-la à ton écran d’accueil. Elle marche aussi hors connexion.', instIOS: 'Touche Partager', instIOS2: '(ou « ··· » puis Partager), puis « Sur l’écran d’accueil ».', instGo: 'Installer', instClose: 'Plus tard', no: 'N°', odds: 'Cote', chance: 'Chance', cut: 'Décote', cutHead: 'Décote',
     winTitle: 'Ton gain dépend du gagnant', lossTitle: 'Attention : perte possible', winCol: 'Si ce cheval gagne', winColSp: 'Si c’est le résultat', winNet: 'Gain net', gotIt: 'Compris', infoBtn: 'Gain selon le gagnant',
     stake: 'Mise', ret: 'Retour', gross: 'Brut', refund: 'Remboursé', refundOff: 'Retirer Remboursé', runner: 'Numéro du partant', options: n => sp() ? `Options : ${n}` : `Options du n°${n}`,
     manualOn: 'Saisir la mise à la main', manualOff: 'Revenir au calcul automatique', clear: 'Vider', remove: 'Supprimer', removed: 'Ligne supprimée', keepTwo: 'Au moins 2 lignes',
-    lossLine: (n, v) => sp() ? `Si le résultat est ${n} : perte de ${v}` : `Si le n°${n} gagne : perte de ${v}`, net: 'Gain net', finalOdds: 'Cote finale', commStat: 'Commission', totalStat: 'Mise totale',
+    lossLine: (n, v) => sp() ? `Si le résultat est ${n} : perte de ${v}` : `Si le n°${n} gagne : perte de ${v}`, net: 'Gain net', tNet: 'Gain net', finalOdds: 'Cote finale', commStat: 'Commission', totalStat: 'Mise totale',
     copy: 'Copier les mises', copied: 'Mises copiées', copyBlocked: 'La copie est bloquée ici : sélectionne le texte et copie-le.', close: 'Fermer',
     ifWins: (v, ns) => sp() ? `${v} si le résultat est ${joinWith(ns, ' ou ')}` : `${v} si ${joinWith(ns.map(n => 'le n°' + n), ' ou ')} gagne`, lossIf: (v, ns) => sp() ? `Perte de ${v} si le résultat est ${joinWith(ns, ' ou ')}` : `Perte de ${v} si ${joinWith(ns.map(n => 'le n°' + n), ' ou ')} gagne`,
     hintOdds: 'Saisis les cotes pour voir tes mises', hintStake: 'Saisis une mise totale', hintTarget: 'Saisis un gain visé', targetTotal: 'Mise totale à jouer',
@@ -899,18 +907,18 @@ const TX = {
     minShort: v => `min. ${v}`, underOne: (n, v) => sp() ? `Einsatz auf ${n} unter deinem Minimum von ${v}` : `Einsatz auf Nr. ${n} unter deinem Minimum von ${v}`, underMany: (k, v) => `${k} Einsätze unter deinem Minimum von ${v}`,
     zeroOne: n => sp() ? `Einsatz auf ${n} auf 0 gerundet` : `Einsatz auf Nr. ${n} auf 0 gerundet`, zeroMany: k => `${k} Einsätze auf 0 gerundet`,
     goTo: v => `Auf ${v} erhöhen`, goTarget: v => `${v} anpeilen`, rndLine: v => `Einsätze auf ${v} gerundet`, rndRange: (a, b) => ` · Gewinn von ${a} bis ${b}`, curEUR: 'Euro', curGBP: 'Pfund Sterling', curUSD: 'Dollar', curKR: 'Krone (kr)', curCHF: 'Schweizer Franken', curHKD: 'Hongkong-Dollar', theme: 'Darstellung', system: 'System', thSys: m => `Folgt deinem Handy · gerade ${m ? 'dunkel' : 'hell'}`, thFix: m => `Immer ${m ? 'dunkel' : 'hell'}, egal wie dein Handy eingestellt ist`, light: 'Hell', dark: 'Dunkel', euro: 'Euro', pound: 'Pfund',
-    subtitle: 'Dutching-Rechner', fixed: 'Fester Einsatz', target: 'Zielgewinn', totalStake: 'Gesamteinsatz', targetLbl: 'Zielgewinn (brutto)', amtPhS: 'Gesamteinsatz', amtPhT: 'Bruttogewinn',
+    subtitle: 'Dutching-Rechner', fixed: 'Fester Einsatz', target: 'Zielgewinn', totalStake: 'Gesamteinsatz', targetLbl: 'Zielgewinn (brutto)', amtPhS: 'Einsatz', amtPhT: 'Zielgewinn',
     commission: 'Provision', commOn: 'Provision abziehen', selections: 'Auswahl', cover: p => `${p} der Chancen abgedeckt`, noOdds: 'Gib die Quote jedes Pferdes ein', noOddsSp: 'Gib die Quote jedes Ausgangs ein',
     add: 'Hinzufügen', copyStake: n => sp() ? `Einsatz kopieren: ${n}` : `Einsatz für Nr. ${n} kopieren`, stakeCopied: (n, v) => sp() ? `Einsatz kopiert (${n}): ${v}` : `Einsatz für Nr. ${n} kopiert: ${v}`,
     version: (v, d) => d ? `Version ${v} vom ${fmtDate(d, 'de')}` : `Version ${v}`,
     updTitle: 'Update verfügbar', updText: (v, d) => `Version ${v} vom ${fmtDate(d, 'de')} ist bereit. Lade die Seite neu, um sie zu nutzen.`, updGo: 'Neu laden', updated: (v, d) => `App aktualisiert: Version ${v} vom ${fmtDate(d, 'de')}`,
     oddsFormat: 'Quotenformat', tenthsEx: 'Zehntel (3,5)', hundredthsEx: 'Hundertstel (3,45)', ex1: '3,5', ex2: '3,45', ex3: '5/2', ex4: '+150', tenthTip: 'Quoten auf Zehntel (3,5)', hundredthTip: 'Quoten auf Hundertstel (3,45)', fracTip: 'Britische Quoten (5/2)', usTip: 'Amerikanische Quoten (+150)', oddsUp: 'Quote erhöhen', oddsDown: 'Quote senken', cutUp: 'Abzug erhöhen', cutDown: 'Abzug verringern', cutNone: 'Keiner', cutFor: n => sp() ? `Abzug: ${n}` : `Abzug für Nr. ${n}`, cutIf: n => sp() ? `Wenn das Ergebnis ${n} ist` : `Wenn Nr. ${n} gewinnt`, cutWithout: v => `ohne Abzug: ${v}`,
-    clearBtn: 'Leeren', volTurf: 'Pferdewetten', volSport: 'Sportwetten', volNav: 'Wettart', namePh: 'z. B. FCB', outcome: 'Ausgang', clearLbl: 'Gesamte Auswahl leeren', cleared: 'Auswahl geleert', undo: 'Rückgängig',
+    clearBtn: 'Leeren', volTurf: 'Pferdewetten', volSport: 'Sportwetten', volNav: 'Wettart', namePh: 'Name (z. B. FCB)', outcome: 'Ausgang', clearLbl: 'Gesamte Auswahl leeren', cleared: 'Auswahl geleert', undo: 'Rückgängig',
     instTitle: 'WanaTurf installieren', instAndroid: 'Leg sie auf deinen Startbildschirm. Sie funktioniert auch offline.', instIOS: 'Tippe auf Teilen', instIOS2: '(oder „···“ und dann Teilen), dann auf „Zum Home-Bildschirm“.', instGo: 'Installieren', instClose: 'Später', no: 'Nr.', odds: 'Quote', chance: 'Chance', cut: 'Abzug', cutHead: 'Abzug',
     winTitle: 'Dein Gewinn hängt vom Sieger ab', lossTitle: 'Achtung: Verlust möglich', winCol: 'Wenn dieses Pferd gewinnt', winColSp: 'Wenn das das Ergebnis ist', winNet: 'Nettogewinn', gotIt: 'Verstanden', infoBtn: 'Gewinn je nach Sieger',
     stake: 'Einsatz', ret: 'Auszahlung', gross: 'Brutto', refund: 'Erstattet', refundOff: 'Erstattung aufheben', runner: 'Startnummer', options: n => sp() ? `Optionen: ${n}` : `Optionen für Nr. ${n}`,
     manualOn: 'Einsatz von Hand eingeben', manualOff: 'Zurück zur automatischen Berechnung', clear: 'Leeren', remove: 'Löschen', removed: 'Zeile gelöscht', keepTwo: 'Mindestens 2 Zeilen',
-    lossLine: (n, v) => sp() ? `Wenn das Ergebnis ${n} ist: ${v} Verlust` : `Wenn Nr. ${n} gewinnt: ${v} Verlust`, net: 'Nettogewinn', finalOdds: 'Gesamtquote', commStat: 'Provision', totalStat: 'Gesamteinsatz',
+    lossLine: (n, v) => sp() ? `Wenn das Ergebnis ${n} ist: ${v} Verlust` : `Wenn Nr. ${n} gewinnt: ${v} Verlust`, net: 'Nettogewinn', tNet: 'Reingewinn', finalOdds: 'Gesamtquote', commStat: 'Provision', totalStat: 'Gesamteinsatz',
     copy: 'Einsätze kopieren', copied: 'Einsätze kopiert', copyBlocked: 'Kopieren ist hier gesperrt: markiere den Text und kopiere ihn.', close: 'Schließen',
     ifWins: (v, ns) => sp() ? `${v}, wenn das Ergebnis ${joinWith(ns, ' oder ')} ist` : `${v}, wenn ${joinWith(ns.map(n => 'Nr. ' + n), ' oder ')} gewinnt`, lossIf: (v, ns) => sp() ? `${v} Verlust, wenn das Ergebnis ${joinWith(ns, ' oder ')} ist` : `${v} Verlust, wenn ${joinWith(ns.map(n => 'Nr. ' + n), ' oder ')} gewinnt`,
     hintOdds: 'Gib die Quoten ein, um deine Einsätze zu sehen', hintStake: 'Gib einen Gesamteinsatz ein', hintTarget: 'Gib einen Zielgewinn ein', targetTotal: 'Zu setzender Gesamteinsatz',
@@ -932,18 +940,18 @@ const TX = {
     minShort: v => `min ${v}`, underOne: (n, v) => sp() ? `Puntata su ${n} sotto il tuo minimo di ${v}` : `Puntata sul n. ${n} sotto il tuo minimo di ${v}`, underMany: (k, v) => `${k} puntate sotto il tuo minimo di ${v}`,
     zeroOne: n => sp() ? `Puntata su ${n} arrotondata a 0` : `Puntata sul n. ${n} arrotondata a 0`, zeroMany: k => `${k} puntate arrotondate a 0`,
     goTo: v => `Passa a ${v}`, goTarget: v => `Punta a ${v}`, rndLine: v => `Puntate arrotondate a ${v}`, rndRange: (a, b) => ` · guadagno da ${a} a ${b}`, curEUR: 'Euro', curGBP: 'Sterlina', curUSD: 'Dollaro', curKR: 'Corona (kr)', curCHF: 'Franco svizzero', curHKD: 'Dollaro di Hong Kong', theme: 'Aspetto', system: 'Sistema', thSys: m => `Segue il telefono · ora ${m ? 'scuro' : 'chiaro'}`, thFix: m => `Sempre ${m ? 'scuro' : 'chiaro'}, qualunque sia l’impostazione del telefono`, light: 'Chiaro', dark: 'Scuro', euro: 'Euro', pound: 'Sterlina',
-    subtitle: 'Calcolatore di dutching', fixed: 'Puntata fissa', target: 'Guadagno obiettivo', totalStake: 'Puntata totale', targetLbl: 'Guadagno obiettivo (lordo)', amtPhS: 'Puntata totale', amtPhT: 'Guadagno lordo',
+    subtitle: 'Calcolatore di dutching', fixed: 'Puntata fissa', target: 'Guadagno obiettivo', totalStake: 'Puntata totale', targetLbl: 'Guadagno obiettivo (lordo)', amtPhS: 'Puntata', amtPhT: 'Obiettivo',
     commission: 'Commissione', commOn: 'Applica la commissione', selections: 'Selezioni', cover: p => `${p} delle probabilità coperte`, noOdds: 'Inserisci la quota di ogni cavallo', noOddsSp: 'Inserisci la quota di ogni esito',
     add: 'Aggiungi', copyStake: n => sp() ? `Copia la puntata: ${n}` : `Copia la puntata del n. ${n}`, stakeCopied: (n, v) => sp() ? `Puntata copiata (${n}): ${v}` : `Puntata del n. ${n} copiata: ${v}`,
     version: (v, d) => d ? `Versione ${v} del ${fmtDate(d, 'it')}` : `Versione ${v}`,
     updTitle: 'Aggiornamento disponibile', updText: (v, d) => `La versione ${v} del ${fmtDate(d, 'it')} è pronta. Ricarica la pagina per usarla.`, updGo: 'Ricarica', updated: (v, d) => `App aggiornata: versione ${v} del ${fmtDate(d, 'it')}`,
     oddsFormat: 'Formato quote', tenthsEx: 'Decimi (3,5)', hundredthsEx: 'Centesimi (3,45)', ex1: '3,5', ex2: '3,45', ex3: '5/2', ex4: '+150', tenthTip: 'Quote al decimo (3,5)', hundredthTip: 'Quote al centesimo (3,45)', fracTip: 'Quote inglesi (5/2)', usTip: 'Quote americane (+150)', oddsUp: 'Alza la quota', oddsDown: 'Abbassa la quota', cutUp: 'Aumenta la riduzione', cutDown: 'Diminuisci la riduzione', cutNone: 'Nessuna', cutFor: n => sp() ? `Riduzione: ${n}` : `Riduzione del n. ${n}`, cutIf: n => sp() ? `Se il risultato è ${n}` : `Se vince il n. ${n}`, cutWithout: v => `senza riduzione: ${v}`,
-    clearBtn: 'Svuota', volTurf: 'Ippica', volSport: 'Sport', volNav: 'Tipo di scommessa', namePh: 'Es.: Inter', outcome: 'Esito', clearLbl: 'Svuota tutte le selezioni', cleared: 'Selezioni svuotate', undo: 'Annulla',
+    clearBtn: 'Svuota', volTurf: 'Ippica', volSport: 'Sport', volNav: 'Tipo di scommessa', namePh: 'Nome (es. Inter)', outcome: 'Esito', clearLbl: 'Svuota tutte le selezioni', cleared: 'Selezioni svuotate', undo: 'Annulla',
     instTitle: 'Installa WanaTurf', instAndroid: 'Aggiungila alla schermata Home. Funziona anche offline.', instIOS: 'Tocca Condividi', instIOS2: '(o «···» e poi Condividi), poi «Aggiungi alla schermata Home».', instGo: 'Installa', instClose: 'Più tardi', no: 'N.', odds: 'Quota', chance: 'Prob.', cut: 'Riduzione', cutHead: 'Riduzione',
     winTitle: 'Il tuo guadagno dipende dal vincitore', lossTitle: 'Attenzione: possibile perdita', winCol: 'Se vince questo cavallo', winColSp: 'Se è questo il risultato', winNet: 'Guadagno netto', gotIt: 'Ho capito', infoBtn: 'Guadagno secondo il vincitore',
     stake: 'Puntata', ret: 'Vincita', gross: 'Lordo', refund: 'Rimborsato', refundOff: 'Togli Rimborsato', runner: 'Numero del cavallo', options: n => sp() ? `Opzioni: ${n}` : `Opzioni del n. ${n}`,
     manualOn: 'Inserisci la puntata a mano', manualOff: 'Torna al calcolo automatico', clear: 'Svuota', remove: 'Elimina', removed: 'Riga eliminata', keepTwo: 'Almeno 2 righe',
-    lossLine: (n, v) => sp() ? `Se il risultato è ${n}: perdita di ${v}` : `Se vince il n. ${n}: perdita di ${v}`, net: 'Guadagno netto', finalOdds: 'Quota finale', commStat: 'Commissione', totalStat: 'Puntata totale',
+    lossLine: (n, v) => sp() ? `Se il risultato è ${n}: perdita di ${v}` : `Se vince il n. ${n}: perdita di ${v}`, net: 'Guadagno netto', tNet: 'Netto', finalOdds: 'Quota finale', commStat: 'Commissione', totalStat: 'Puntata totale',
     copy: 'Copia le puntate', copied: 'Puntate copiate', copyBlocked: 'Qui la copia è bloccata: seleziona il testo e copialo.', close: 'Chiudi',
     ifWins: (v, ns) => sp() ? `${v} se il risultato è ${joinWith(ns, ' o ')}` : `${v} se vince ${joinWith(ns.map(n => 'il n. ' + n), ' o ')}`, lossIf: (v, ns) => sp() ? `Perdita di ${v} se il risultato è ${joinWith(ns, ' o ')}` : `Perdita di ${v} se vince ${joinWith(ns.map(n => 'il n. ' + n), ' o ')}`,
     hintOdds: 'Inserisci le quote per vedere le puntate', hintStake: 'Inserisci una puntata totale', hintTarget: 'Inserisci un guadagno obiettivo', targetTotal: 'Puntata totale da giocare',
@@ -965,18 +973,18 @@ const TX = {
     minShort: v => `mín. ${v}`, underOne: (n, v) => sp() ? `Apuesta a ${n} por debajo de tu mínimo de ${v}` : `Apuesta al n.º ${n} por debajo de tu mínimo de ${v}`, underMany: (k, v) => `${k} apuestas por debajo de tu mínimo de ${v}`,
     zeroOne: n => sp() ? `Apuesta a ${n} redondeada a 0` : `Apuesta al n.º ${n} redondeada a 0`, zeroMany: k => `${k} apuestas redondeadas a 0`,
     goTo: v => `Pasar a ${v}`, goTarget: v => `Buscar ${v}`, rndLine: v => `Apuestas redondeadas a ${v}`, rndRange: (a, b) => ` · ganancia de ${a} a ${b}`, curEUR: 'Euro', curGBP: 'Libra esterlina', curUSD: 'Dólar', curKR: 'Corona (kr)', curCHF: 'Franco suizo', curHKD: 'Dólar de Hong Kong', theme: 'Apariencia', system: 'Sistema', thSys: m => `Sigue a tu teléfono · ahora ${m ? 'oscuro' : 'claro'}`, thFix: m => `Siempre ${m ? 'oscuro' : 'claro'}, sin importar el ajuste del teléfono`, light: 'Claro', dark: 'Oscuro', euro: 'Euro', pound: 'Libra',
-    subtitle: 'Calculadora de dutching', fixed: 'Apuesta fija', target: 'Ganancia objetivo', totalStake: 'Apuesta total', targetLbl: 'Ganancia objetivo (bruta)', amtPhS: 'Apuesta total', amtPhT: 'Ganancia bruta',
+    subtitle: 'Calculadora de dutching', fixed: 'Apuesta fija', target: 'Ganancia objetivo', totalStake: 'Apuesta total', targetLbl: 'Ganancia objetivo (bruta)', amtPhS: 'Apuesta', amtPhT: 'Objetivo',
     commission: 'Comisión', commOn: 'Aplicar la comisión', selections: 'Selecciones', cover: p => `${p} de las probabilidades cubiertas`, noOdds: 'Escribe la cuota de cada caballo', noOddsSp: 'Escribe la cuota de cada resultado',
     add: 'Añadir', copyStake: n => sp() ? `Copiar la apuesta: ${n}` : `Copiar la apuesta del n.º ${n}`, stakeCopied: (n, v) => sp() ? `Apuesta copiada (${n}): ${v}` : `Apuesta del n.º ${n} copiada: ${v}`,
     version: (v, d) => d ? `Versión ${v} del ${fmtDate(d, 'es')}` : `Versión ${v}`,
     updTitle: 'Actualización disponible', updText: (v, d) => `La versión ${v} del ${fmtDate(d, 'es')} está lista. Recarga la página para usarla.`, updGo: 'Recargar', updated: (v, d) => `Aplicación actualizada: versión ${v} del ${fmtDate(d, 'es')}`,
     oddsFormat: 'Formato de cuotas', tenthsEx: 'Décimas (3,5)', hundredthsEx: 'Centésimas (3,45)', ex1: '3,5', ex2: '3,45', ex3: '5/2', ex4: '+150', tenthTip: 'Cuotas en décimas (3,5)', hundredthTip: 'Cuotas en centésimas (3,45)', fracTip: 'Cuotas fraccionarias (5/2)', usTip: 'Cuotas americanas (+150)', oddsUp: 'Subir la cuota', oddsDown: 'Bajar la cuota', cutUp: 'Aumentar la reducción', cutDown: 'Disminuir la reducción', cutNone: 'Ninguna', cutFor: n => sp() ? `Reducción: ${n}` : `Reducción del n.º ${n}`, cutIf: n => sp() ? `Si el resultado es ${n}` : `Si gana el n.º ${n}`, cutWithout: v => `sin reducción: ${v}`,
-    clearBtn: 'Vaciar', volTurf: 'Hípica', volSport: 'Deportes', volNav: 'Tipo de apuesta', namePh: 'P. ej.: Betis', outcome: 'Resultado', clearLbl: 'Vaciar todas las selecciones', cleared: 'Selecciones vaciadas', undo: 'Deshacer',
+    clearBtn: 'Vaciar', volTurf: 'Hípica', volSport: 'Deportes', volNav: 'Tipo de apuesta', namePh: 'Nombre (p. ej. Betis)', outcome: 'Resultado', clearLbl: 'Vaciar todas las selecciones', cleared: 'Selecciones vaciadas', undo: 'Deshacer',
     instTitle: 'Instalar WanaTurf', instAndroid: 'Añádela a tu pantalla de inicio. También funciona sin conexión.', instIOS: 'Toca Compartir', instIOS2: '(o «···» y luego Compartir) y después «Añadir a pantalla de inicio».', instGo: 'Instalar', instClose: 'Más tarde', no: 'N.º', odds: 'Cuota', chance: 'Prob.', cut: 'Reducción', cutHead: 'Reducción',
     winTitle: 'Tu ganancia depende del ganador', lossTitle: 'Atención: posible pérdida', winCol: 'Si gana este caballo', winColSp: 'Si es este el resultado', winNet: 'Ganancia neta', gotIt: 'Entendido', infoBtn: 'Ganancia según el ganador',
     stake: 'Apuesta', ret: 'Retorno', gross: 'Bruto', refund: 'Reembolsado', refundOff: 'Quitar Reembolsado', runner: 'Número del caballo', options: n => sp() ? `Opciones: ${n}` : `Opciones del n.º ${n}`,
     manualOn: 'Escribir la apuesta a mano', manualOff: 'Volver al cálculo automático', clear: 'Vaciar', remove: 'Eliminar', removed: 'Línea eliminada', keepTwo: 'Al menos 2 líneas',
-    lossLine: (n, v) => sp() ? `Si el resultado es ${n}: pérdida de ${v}` : `Si gana el n.º ${n}: pérdida de ${v}`, net: 'Ganancia neta', finalOdds: 'Cuota final', commStat: 'Comisión', totalStat: 'Apuesta total',
+    lossLine: (n, v) => sp() ? `Si el resultado es ${n}: pérdida de ${v}` : `Si gana el n.º ${n}: pérdida de ${v}`, net: 'Ganancia neta', tNet: 'Neto', finalOdds: 'Cuota final', commStat: 'Comisión', totalStat: 'Apuesta total',
     copy: 'Copiar apuestas', copied: 'Apuestas copiadas', copyBlocked: 'Aquí no se puede copiar: selecciona el texto y cópialo.', close: 'Cerrar',
     ifWins: (v, ns) => sp() ? `${v} si el resultado es ${joinWith(ns, ' o ')}` : `${v} si gana ${joinWith(ns.map(n => 'el n.º ' + n), ' o ')}`, lossIf: (v, ns) => sp() ? `Pérdida de ${v} si el resultado es ${joinWith(ns, ' o ')}` : `Pérdida de ${v} si gana ${joinWith(ns.map(n => 'el n.º ' + n), ' o ')}`,
     hintOdds: 'Escribe las cuotas para ver tus apuestas', hintStake: 'Escribe una apuesta total', hintTarget: 'Escribe una ganancia objetivo', targetTotal: 'Apuesta total a jugar',
@@ -1004,12 +1012,12 @@ const TX = {
     version: (v, d) => d ? `Version ${v} från ${fmtDate(d, 'sv')}` : `Version ${v}`,
     updTitle: 'Uppdatering finns', updText: (v, d) => `Version ${v} från ${fmtDate(d, 'sv')} är klar. Ladda om sidan för att använda den.`, updGo: 'Ladda om', updated: (v, d) => `Appen uppdaterad: version ${v} från ${fmtDate(d, 'sv')}`,
     oddsFormat: 'Oddsformat', tenthsEx: 'Tiondelar (3,5)', hundredthsEx: 'Hundradelar (3,45)', ex1: '3,5', ex2: '3,45', ex3: '5/2', ex4: '+150', tenthTip: 'Odds i tiondelar (3,5)', hundredthTip: 'Odds i hundradelar (3,45)', fracTip: 'Brittiska odds (5/2)', usTip: 'Amerikanska odds (+150)', oddsUp: 'Höj oddset', oddsDown: 'Sänk oddset', cutUp: 'Öka avdraget', cutDown: 'Minska avdraget', cutNone: 'Inget', cutFor: n => sp() ? `Avdrag: ${n}` : `Avdrag för nr ${n}`, cutIf: n => sp() ? `Om resultatet blir ${n}` : `Om nr ${n} vinner`, cutWithout: v => `utan avdrag: ${v}`,
-    clearBtn: 'Töm', volTurf: 'Hästspel', volSport: 'Sport', volNav: 'Speltyp', namePh: 't.ex. AIK', outcome: 'Utfall', clearLbl: 'Töm alla val', cleared: 'Alla val tömda', undo: 'Ångra',
+    clearBtn: 'Töm', volTurf: 'Hästspel', volSport: 'Sport', volNav: 'Speltyp', namePh: 'Namn (t.ex. AIK)', outcome: 'Utfall', clearLbl: 'Töm alla val', cleared: 'Alla val tömda', undo: 'Ångra',
     instTitle: 'Installera WanaTurf', instAndroid: 'Lägg den på hemskärmen. Den fungerar även offline.', instIOS: 'Tryck på Dela', instIOS2: '(eller ”···” och sedan Dela), sedan ”Lägg till på hemskärmen”.', instGo: 'Installera', instClose: 'Inte nu', no: 'Nr', odds: 'Odds', chance: 'Chans', cut: 'Avdrag', cutHead: 'Avdrag',
     winTitle: 'Din vinst beror på vinnaren', lossTitle: 'Obs! Du kan förlora', winCol: 'Om den här hästen vinner', winColSp: 'Om det blir resultatet', winNet: 'Nettovinst', gotIt: 'Uppfattat', infoBtn: 'Vinst för varje vinnare',
     stake: 'Insats', ret: 'Utdelning', gross: 'Brutto', refund: 'Återbetald', refundOff: 'Ta bort Återbetald', runner: 'Startnummer', options: n => sp() ? `Alternativ: ${n}` : `Alternativ för nr ${n}`,
     manualOn: 'Skriv in insatsen själv', manualOff: 'Tillbaka till automatisk beräkning', clear: 'Töm', remove: 'Ta bort', removed: 'Rad borttagen', keepTwo: 'Minst 2 rader',
-    lossLine: (n, v) => sp() ? `Om resultatet blir ${n}: förlust på ${v}` : `Om nr ${n} vinner: förlust på ${v}`, net: 'Nettovinst', finalOdds: 'Slutodds', commStat: 'Provision', totalStat: 'Total insats',
+    lossLine: (n, v) => sp() ? `Om resultatet blir ${n}: förlust på ${v}` : `Om nr ${n} vinner: förlust på ${v}`, net: 'Nettovinst', tNet: 'Nettovinst', finalOdds: 'Slutodds', commStat: 'Provision', totalStat: 'Total insats',
     copy: 'Kopiera insatser', copied: 'Insatser kopierade', copyBlocked: 'Kopiering är blockerad här: markera texten och kopiera den.', close: 'Stäng',
     ifWins: (v, ns) => sp() ? `${v} om resultatet blir ${joinWith(ns, ' eller ')}` : `${v} om ${joinWith(ns.map(n => 'nr ' + n), ' eller ')} vinner`, lossIf: (v, ns) => sp() ? `Förlust på ${v} om resultatet blir ${joinWith(ns, ' eller ')}` : `Förlust på ${v} om ${joinWith(ns.map(n => 'nr ' + n), ' eller ')} vinner`,
     hintOdds: 'Skriv in oddsen för att se dina insatser', hintStake: 'Skriv in en total insats', hintTarget: 'Skriv in en målvinst', targetTotal: 'Total insats att spela',
@@ -1031,18 +1039,18 @@ const TX = {
     minShort: v => `min ${v}`, underOne: (n, v) => sp() ? `Innsatsen på ${n} er under din minste innsats på ${v}` : `Innsatsen på nr. ${n} er under din minste innsats på ${v}`, underMany: (k, v) => `${k} innsatser under din minste innsats på ${v}`,
     zeroOne: n => sp() ? `Innsatsen på ${n} avrundet til 0` : `Innsatsen på nr. ${n} avrundet til 0`, zeroMany: k => `${k} innsatser avrundet til 0`,
     goTo: v => `Endre til ${v}`, goTarget: v => `Sikt mot ${v}`, rndLine: v => `Innsatser avrundet til ${v}`, rndRange: (a, b) => ` · gevinst fra ${a} til ${b}`, curEUR: 'Euro', curGBP: 'Britisk pund', curUSD: 'Dollar', curKR: 'Krone (kr)', curCHF: 'Sveitsisk franc', curHKD: 'Hongkongdollar', theme: 'Utseende', system: 'System', thSys: m => `Følger telefonen · ${m ? 'mørkt' : 'lyst'} akkurat nå`, thFix: m => `Alltid ${m ? 'mørkt' : 'lyst'}, uansett telefonens innstilling`, light: 'Lyst', dark: 'Mørkt', euro: 'Euro', pound: 'Pund',
-    subtitle: 'Dutching-kalkulator', fixed: 'Fast innsats', target: 'Målgevinst', totalStake: 'Total innsats', targetLbl: 'Målgevinst (brutto)', amtPhS: 'Total innsats', amtPhT: 'Bruttogevinst',
+    subtitle: 'Dutching-kalkulator', fixed: 'Fast innsats', target: 'Målgevinst', totalStake: 'Total innsats', targetLbl: 'Målgevinst (brutto)', amtPhS: 'Total innsats', amtPhT: 'Målgevinst',
     commission: 'Provisjon', commOn: 'Trekk fra provisjon', selections: 'Valg', cover: p => `${p} av sjansene dekket`, noOdds: 'Skriv inn oddsen for hver hest', noOddsSp: 'Skriv inn oddsen for hvert utfall',
     add: 'Legg til', copyStake: n => sp() ? `Kopier innsatsen: ${n}` : `Kopier innsatsen på nr. ${n}`, stakeCopied: (n, v) => sp() ? `Innsats kopiert (${n}): ${v}` : `Innsatsen på nr. ${n} kopiert: ${v}`,
     version: (v, d) => d ? `Versjon ${v} fra ${fmtDate(d, 'nb')}` : `Versjon ${v}`,
     updTitle: 'Oppdatering tilgjengelig', updText: (v, d) => `Versjon ${v} fra ${fmtDate(d, 'nb')} er klar. Last inn siden på nytt for å bruke den.`, updGo: 'Last inn på nytt', updated: (v, d) => `Appen er oppdatert: versjon ${v} fra ${fmtDate(d, 'nb')}`,
     oddsFormat: 'Oddsformat', tenthsEx: 'Tideler (3,5)', hundredthsEx: 'Hundredeler (3,45)', ex1: '3,5', ex2: '3,45', ex3: '5/2', ex4: '+150', tenthTip: 'Odds i tideler (3,5)', hundredthTip: 'Odds i hundredeler (3,45)', fracTip: 'Britiske odds (5/2)', usTip: 'Amerikanske odds (+150)', oddsUp: 'Øk oddsen', oddsDown: 'Senk oddsen', cutUp: 'Øk fradraget', cutDown: 'Reduser fradraget', cutNone: 'Ingen', cutFor: n => sp() ? `Fradrag: ${n}` : `Fradrag for nr. ${n}`, cutIf: n => sp() ? `Hvis resultatet blir ${n}` : `Hvis nr. ${n} vinner`, cutWithout: v => `uten fradrag: ${v}`,
-    clearBtn: 'Tøm', volTurf: 'Hestespill', volSport: 'Sport', volNav: 'Spilltype', namePh: 'f.eks. RBK', outcome: 'Utfall', clearLbl: 'Tøm alle valg', cleared: 'Alle valg tømt', undo: 'Angre',
+    clearBtn: 'Tøm', volTurf: 'Hestespill', volSport: 'Sport', volNav: 'Spilltype', namePh: 'Navn (f.eks. RBK)', outcome: 'Utfall', clearLbl: 'Tøm alle valg', cleared: 'Alle valg tømt', undo: 'Angre',
     instTitle: 'Installer WanaTurf', instAndroid: 'Legg den på startskjermen. Den fungerer også uten nett.', instIOS: 'Trykk på Del', instIOS2: '(eller «···» og så Del), deretter «Legg til på Hjem-skjerm».', instGo: 'Installer', instClose: 'Ikke nå', no: 'Nr.', odds: 'Odds', chance: 'Sjanse', cut: 'Fradrag', cutHead: 'Fradrag',
     winTitle: 'Gevinsten din avhenger av vinneren', lossTitle: 'Obs: mulig tap', winCol: 'Hvis denne hesten vinner', winColSp: 'Hvis det blir resultatet', winNet: 'Nettogevinst', gotIt: 'Skjønner', infoBtn: 'Gevinst for hver vinner',
     stake: 'Innsats', ret: 'Utbetaling', gross: 'Brutto', refund: 'Refundert', refundOff: 'Fjern Refundert', runner: 'Startnummer', options: n => sp() ? `Valg: ${n}` : `Valg for nr. ${n}`,
     manualOn: 'Skriv inn innsatsen selv', manualOff: 'Tilbake til automatisk beregning', clear: 'Tøm', remove: 'Slett', removed: 'Rad slettet', keepTwo: 'Minst 2 rader',
-    lossLine: (n, v) => sp() ? `Hvis resultatet blir ${n}: tap på ${v}` : `Hvis nr. ${n} vinner: tap på ${v}`, net: 'Nettogevinst', finalOdds: 'Sluttodds', commStat: 'Provisjon', totalStat: 'Total innsats',
+    lossLine: (n, v) => sp() ? `Hvis resultatet blir ${n}: tap på ${v}` : `Hvis nr. ${n} vinner: tap på ${v}`, net: 'Nettogevinst', tNet: 'Nettogevinst', finalOdds: 'Sluttodds', commStat: 'Provisjon', totalStat: 'Total innsats',
     copy: 'Kopier innsatser', copied: 'Innsatser kopiert', copyBlocked: 'Kopiering er blokkert her: merk teksten og kopier den.', close: 'Lukk',
     ifWins: (v, ns) => sp() ? `${v} hvis resultatet blir ${joinWith(ns, ' eller ')}` : `${v} hvis ${joinWith(ns.map(n => 'nr. ' + n), ' eller ')} vinner`, lossIf: (v, ns) => sp() ? `Tap på ${v} hvis resultatet blir ${joinWith(ns, ' eller ')}` : `Tap på ${v} hvis ${joinWith(ns.map(n => 'nr. ' + n), ' eller ')} vinner`,
     hintOdds: 'Skriv inn oddsene for å se innsatsene', hintStake: 'Skriv inn en total innsats', hintTarget: 'Skriv inn en målgevinst', targetTotal: 'Total innsats å spille',
@@ -1070,12 +1078,12 @@ const TX = {
     version: (v, d) => d ? `版本 ${v}（${fmtDate(d, 'zh')}）` : `版本 ${v}`,
     updTitle: '有新版本', updText: (v, d) => `版本 ${v}（${fmtDate(d, 'zh')}）已準備就緒。請重新載入頁面使用。`, updGo: '重新載入', updated: (v, d) => `已更新至版本 ${v}（${fmtDate(d, 'zh')}）`,
     oddsFormat: '賠率格式', tenthsEx: '一位小數（3.5）', hundredthsEx: '兩位小數（3.45）', ex1: '3.5', ex2: '3.45', ex3: '5/2', ex4: '+150', tenthTip: '一位小數賠率（3.5）', hundredthTip: '兩位小數賠率（3.45）', fracTip: '英式賠率（5/2）', usTip: '美式賠率（+150）', oddsUp: '調高賠率', oddsDown: '調低賠率', cutUp: '增加扣減', cutDown: '減少扣減', cutNone: '無', cutFor: n => sp() ? `扣減：${n}` : `${n}號的扣減`, cutIf: n => sp() ? `如賽果為 ${n}` : `如 ${n}號勝出`, cutWithout: v => `不扣減：${v}`,
-    clearBtn: '清除', volTurf: '賽馬', volSport: '體育', volNav: '投注類別', namePh: '例如：傑志', outcome: '賽果', clearLbl: '清除所有選項', cleared: '已清除選項', undo: '還原',
+    clearBtn: '清除', volTurf: '賽馬', volSport: '體育', volNav: '投注類別', namePh: '名稱（例如：傑志）', outcome: '賽果', clearLbl: '清除所有選項', cleared: '已清除選項', undo: '還原',
     instTitle: '安裝 WanaTurf', instAndroid: '加至主畫面，離線亦可使用。', instIOS: '按「分享」', instIOS2: '（或「···」再按「分享」），然後選「加至主畫面」。', instGo: '安裝', instClose: '稍後', no: '號碼', odds: '賠率', chance: '機會', cut: '扣減', cutHead: '扣減',
     winTitle: '你的盈利視乎勝出者', lossTitle: '注意：可能出現虧損', winCol: '如此馬勝出', winColSp: '如賽果為此', winNet: '淨盈利', gotIt: '明白', infoBtn: '各勝出者的盈利',
     stake: '注碼', ret: '派彩', gross: '毛利', refund: '退款', refundOff: '取消退款', runner: '馬匹號碼', options: n => sp() ? `選項：${n}` : `${n}號的選項`,
     manualOn: '自行輸入注碼', manualOff: '返回自動計算', clear: '清除', remove: '刪除', removed: '已刪除', keepTwo: '最少保留 2 行',
-    lossLine: (n, v) => sp() ? `如賽果為 ${n}：虧損 ${v}` : `如 ${n}號勝出：虧損 ${v}`, net: '淨盈利', finalOdds: '最終賠率', commStat: '佣金', totalStat: '總注碼',
+    lossLine: (n, v) => sp() ? `如賽果為 ${n}：虧損 ${v}` : `如 ${n}號勝出：虧損 ${v}`, net: '淨盈利', tNet: '淨盈利', finalOdds: '最終賠率', commStat: '佣金', totalStat: '總注碼',
     copy: '複製注碼', copied: '已複製注碼', copyBlocked: '此處無法複製：請選取文字後再複製。', close: '關閉',
     ifWins: (v, ns) => sp() ? `如賽果為 ${joinWith(ns, ' 或 ')}：${v}` : `如 ${joinWith(ns.map(n => n + '號'), ' 或 ')} 勝出：${v}`, lossIf: (v, ns) => sp() ? `如賽果為 ${joinWith(ns, ' 或 ')}：虧損 ${v}` : `如 ${joinWith(ns.map(n => n + '號'), ' 或 ')} 勝出：虧損 ${v}`,
     hintOdds: '輸入賠率即可看到注碼', hintStake: '輸入總注碼', hintTarget: '輸入目標盈利', targetTotal: '需投注的總注碼',
@@ -1529,6 +1537,8 @@ rowsEl.addEventListener('keydown', e => {
 rowsEl.addEventListener('click', e => {
   const art = e.target.closest('.sel'); if (!art) return;
   const id = +art.dataset.id, r = S.rows.find(x => x.id === id);
+  // Sport : toucher la pastille ouvre la saisie du nom, comme le tapis de selle en Turf
+  if (e.target.closest('.badge')) { const nm = art.querySelector('.nm'); if (nm) { nm.focus(); const n = nm.value.length; nm.setSelectionRange(n, n); } return; }
   const ob = e.target.closest('.ob');
   if (ob) { if (e.detail === 0 && !ob.disabled) stepRow(ob); return; }
   const dc = e.target.closest('.dchip');
@@ -1923,7 +1933,7 @@ function shareData() {
     const r = S.rows[o.i], raw = String(r.odds == null ? '' : r.odds).trim();
     const odds = !raw ? '' : DECIMAL_FMT(S.oddsFmt) ? (oddsText(oddsVal(raw), S.oddsFmt) || raw) : raw;
     const tag = r.refund ? L.refund : (+r.cut > 0 && !noEff.has(r.id) ? L.cut + ' −' + Math.round(r.cut * 100) + lc().pct : '');
-    return { who: label(r, o.i), odds, stake: money(o.stake), tag, bc: SPORT_COL[o.i % SPORT_COL.length], ini: initials(r.name) };
+    return { who: label(r, o.i), odds, stake: money(o.stake), tag, bc: SPORT_COL[o.i % SPORT_COL.length] };
   });
   if (!rows.length) return null;
   const net = money(sm.net, true);
@@ -2014,10 +2024,9 @@ async function drawShare(d) {
     }
     let x = 30; c.textAlign = 'left';
     if (sp()) {
-      // pastille de couleur de la ligne (1.26), comme sur la carte : initiales ou score, vide sans nom
-      c.beginPath(); c.arc(x + 15, mid, 15, 0, Math.PI * 2); c.fillStyle = r.bc; c.fill(); c.strokeStyle = 'rgba(255,255,255,.22)'; c.lineWidth = 1.5; c.stroke();
-      if (r.ini) { c.font = '700 ' + (r.ini.length === 1 ? 16 : r.ini.length >= 4 ? 10 : 12) + 'px ' + BC; c.fillStyle = '#fff'; c.textAlign = 'center'; c.fillText(r.ini, x + 15, mid + (r.ini.length === 1 ? 5.5 : 4)); c.textAlign = 'left'; }
-      x += 40;
+      // rond de couleur de la ligne, sans initiales : le nom est écrit juste à côté (Arnaud : sinon redondant)
+      c.beginPath(); c.arc(x + 8, mid, 8, 0, Math.PI * 2); c.fillStyle = r.bc; c.fill();
+      x += 26;
       c.font = '600 15px ' + B; c.fillStyle = C.ink; const nm = fitText(c, r.who, xO - ow - 12 - x - (r.tag ? 60 : 0)); c.fillText(nm, x, mid + 5); x += c.measureText(nm).width + 8;
     } else {
       const [bg, fg] = clothOf(r.who); c.font = '700 19px ' + BC; const tw = Math.max(32, c.measureText(r.who).width + 12);

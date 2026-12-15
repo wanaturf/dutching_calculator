@@ -309,7 +309,7 @@ html.turn body{overflow:hidden}
 @media (min-width:1280px){:root[data-vol=sport] .rows .sel{grid-template-areas:"no name name name . . . menu" "no odds chance cut stake ret gross menu";row-gap:6px}}
 @media (min-width:1024px) and (max-width:1279px){:root[data-vol=sport] .rows .sel{grid-template-areas:"no name name . . menu" "no odds cut stake gross menu";row-gap:6px}}
 @media (min-width:1024px){.nm{height:34px;font-size:16px}.badge{width:28px;height:28px}}
-/* Paris sportifs (1.23) : pastille pleine aux couleurs de la ligne (initiales ou score, vide sans nom) */
+/* Paris sportifs (1.25) : pastille pleine aux couleurs de la ligne (initiales ou score, vide sans nom) */
 :root[data-vol=sport] .badge{width:40px;height:40px;border:0;background:var(--bc);color:#fff;font:700 15px/1 'Barlow Condensed',sans-serif;letter-spacing:.2px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.2);white-space:nowrap;overflow:hidden}
 :root[data-vol=sport] .badge.l1{font-size:20px}
 :root[data-vol=sport] .badge.l4{font-size:12.5px;letter-spacing:0}
@@ -835,7 +835,7 @@ const TX = {
     shareBtn: 'Share', shareLbl: 'Share my stakes', shareTitle: 'Share my stakes', shareGo: 'Share', copyImg: 'Copy image', dlImg: 'Download', copyTxt: 'Copy text',
     imgCopied: 'Image copied', imgSaved: 'Image downloaded', pcNote: 'Paste the image into WhatsApp Web, an email or a message.',
     anyWin: 'whatever the winner', anyWinSp: 'whatever the result', noComm: 'No commission', commDed: r => `${r} commission deducted`, madeWith: 'Calculated with WanaTurf',
-    colNo: 'No.', colSel: 'Selection', colOdds: 'Odds', colStake: 'Stake', fileName: 'wanaturf-stakes'
+    txtStakes: 'My stakes', txtOdds: 'odds', colNo: 'No.', colSel: 'Selection', colOdds: 'Odds', colStake: 'Stake', fileName: 'wanaturf-stakes'
   },
   fr: {
     how: 'Comment ça marche ?', howSub: 'Revoir la présentation du dutching',
@@ -868,7 +868,7 @@ const TX = {
     shareBtn: 'Partager', shareLbl: 'Partager mes mises', shareTitle: 'Partager mes mises', shareGo: 'Partager', copyImg: 'Copier l’image', dlImg: 'Télécharger', copyTxt: 'Copier le texte',
     imgCopied: 'Image copiée', imgSaved: 'Image téléchargée', pcNote: 'Colle l’image dans WhatsApp Web, un mail ou un message.',
     anyWin: 'quel que soit le gagnant', anyWinSp: 'quel que soit le résultat', noComm: 'Sans commission', commDed: r => `Commission ${r} déduite`, madeWith: 'Calculé avec WanaTurf',
-    colNo: 'N°', colSel: 'Sélection', colOdds: 'Cote', colStake: 'Mise', fileName: 'wanaturf-mises'
+    txtStakes: 'Mes mises', txtOdds: 'cote', colNo: 'N°', colSel: 'Sélection', colOdds: 'Cote', colStake: 'Mise', fileName: 'wanaturf-mises'
   }
 };
 
@@ -1042,7 +1042,7 @@ function applyStatic() {
   paintRegion();
 }
 
-/* Paris sportifs (1.23) : pastille de couleur à gauche de la cote, comme le tapis de selle du Turf.
+/* Paris sportifs (1.25) : pastille de couleur à gauche de la cote, comme le tapis de selle du Turf.
    4 caractères au plus, tirés du nom : initiales (« PSG », « NUL », « RM »), score tel quel (« 2-1 »), « +2,5 » ; rond de couleur vide si le nom est vide (pas de numéro, choix d'Arnaud).
    Couleurs sans vert (gain), rouge (perte) ni or (choisi) ; toutes à 4,5:1 au moins avec le texte blanc. */
 const SPORT_COL = ['#2563EB', '#C2410C', '#7C3AED', '#0F766E', '#BE185D', '#475569', '#92400E', '#0369A1'];
@@ -1708,15 +1708,16 @@ function shareData() {
   };
 }
 function shareText(d) {
-  const L = t(), sep = S.lang === 'fr' ? ' : ' : ': ';
-  const lines = ['WanaTurf · ' + d.head];
+  // Lisible dans WhatsApp, SMS ou mail (1.24) : mise totale en tête, puis les mises, puis les gains, séparés par des lignes vides.
+  const L = t(), fr = S.lang === 'fr', sep = fr ? '\u00a0: ' : ': ';
+  const lines = [(sp() ? '⚽ ' : '🏇 ') + 'WanaTurf · ' + d.head, '', '💰 ' + L.totalStake + sep + d.total, '', '🎯 ' + L.txtStakes];
   d.rows.forEach(r => {
-    const who = sp() ? r.who : (S.lang === 'fr' ? 'N°' : 'No. ') + r.who;
-    lines.push(who + (r.odds ? (S.lang === 'fr' ? ' à ' : ' @ ') + r.odds : '') + (r.tag ? ' (' + r.tag + ')' : '') + sep + r.stake);
+    const who = sp() ? r.who : (fr ? 'N°' : 'No. ') + r.who;
+    lines.push('• ' + who + (r.odds ? ' · ' + L.txtOdds + ' ' + r.odds : '') + (r.tag ? ' (' + r.tag + ')' : '') + ' → ' + r.stake);
   });
-  lines.push(L.totalStake + sep + d.total);
-  lines.push(L.net + sep + d.net + ' ' + d.sub);
+  lines.push('', (d.neg || d.loss ? '⚠️ ' : '✅ ') + L.net + sep + d.net, d.sub);
   if (d.sub2) lines.push(d.sub2);
+  lines.push(L.ret + sep + d.ret + ' · ' + L.finalOdds + sep + d.fo, d.comm, '', L.madeWith);
   return plain(lines.join('\n'));
 }
 function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }

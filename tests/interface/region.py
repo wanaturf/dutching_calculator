@@ -32,12 +32,12 @@ with sync_playwright() as p:
         return pg.evaluate(ST)
     # 1. détection au premier lancement
     exp = {'fr-FR': ('FR', 'fr', 'EUR', 'tenth', 'hundredth'), 'en-GB': ('GB', 'en', 'GBP', 'frac', 'frac'), 'en-US': ('US', 'en', 'USD', 'frac', 'us'),
-           'sv-SE': ('SE', 'en', 'KR', 'hundredth', 'hundredth'), 'de-CH': ('CH', 'en', 'CHF', 'tenth', 'hundredth'), 'fr-CA': ('CA', 'fr', 'USD', 'hundredth', 'hundredth'),
-           'zh-HK': ('HK', 'en', 'HKD', 'tenth', 'hundredth'), 'nb': ('NO', 'en', 'KR', 'hundredth', 'hundredth'), 'ja-JP': ('XX', 'en', 'EUR', 'hundredth', 'hundredth'), 'en-IE': ('IE', 'en', 'EUR', 'frac', 'frac')}
+           'sv-SE': ('SE', 'sv', 'KR', 'hundredth', 'hundredth'), 'de-CH': ('CH', 'de', 'CHF', 'tenth', 'hundredth'), 'fr-CA': ('CA', 'fr', 'USD', 'hundredth', 'hundredth'),
+           'zh-HK': ('HK', 'zh', 'HKD', 'tenth', 'hundredth'), 'nb': ('NO', 'nb', 'KR', 'hundredth', 'hundredth'), 'ja-JP': ('XX', 'en', 'EUR', 'hundredth', 'hundredth'), 'en-IE': ('IE', 'en', 'EUR', 'frac', 'frac')}
     for loc, e in exp.items():
         pg = page(loc, scheme='light'); s = state(pg)
         got = (s['reg'], s['lang'], s['cur'], s['turf'], s['sport'])
-        check(f'détection {loc}', got == e and s['theme'] == 'dark' and s['mode'] == 'dark' and s['html'] == e[1], (got, s))
+        check(f'détection {loc}', got == e and s['theme'] == 'system' and s['mode'] == 'light' and s['html'] == {'zh': 'zh-HK'}.get(e[1], e[1]), (got, s))
         pg.context.close()
     # 2. ancien enregistrement (1.8) sans région : rien ne change
     old = '{"v":3,"vol":"turf","lang":"en","cur":"GBP","theme":"light","vols":{"turf":{"oddsFmt":"hundredth","mode":"stake","total":"50","target":"","commOn":true,"rate":"5","rows":[{"odds":"3.45"},{"odds":"5"}]}}}'
@@ -104,7 +104,7 @@ with sync_playwright() as p:
     for cur, want in (('KR', ' kr'), ('CHF', 'CHF '), ('USD', '$')):
         pg.click('.gear'); pg.click('#sheet [data-acc=loc]'); pg.click(f'#sheet button[data-set=cur][data-val={cur}]'); pg.click('#sheetClose'); pg.wait_for_timeout(50)
         st = stakes()[0]; check(f'monnaie {cur} : {st}', want.replace(' ', ' ') in st or want in st, st)
-    pg.click('.gear'); pg.click('#sheet [data-acc=loc]'); pg.click('#sheet button[data-set=lang][data-val=fr]'); pg.click('#sheet button[data-set=cur][data-val=CHF]'); pg.click('#sheetClose')
+    pg.click('.gear'); pg.click('#sheet [data-acc=loc]'); pg.click('#langBtn'); pg.click('#regList [data-lang=fr]'); pg.click('#sheet button[data-set=cur][data-val=CHF]'); pg.click('#sheetClose')
     st = stakes()[0]; check(f'CHF en français : {st}', st.endswith(' CHF') and ',' in st, st)
     check('aucune erreur', not pg._errs, pg._errs)
     pg.context.close()

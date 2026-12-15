@@ -16,7 +16,7 @@ def start(b, w, h, mode='dark'):
     pg.evaluate("document.getElementById('splash')&&document.getElementById('splash').remove()")
     pg.click('.gear' if w < 1024 else '#prefBtn'); pg.wait_for_timeout(150)
     pg.click('#regBtn'); pg.wait_for_timeout(100); pg.click('#regList [data-reg=GB]'); pg.wait_for_timeout(100)
-    pg.click('#sheet [data-acc=loc]'); pg.locator('#sheet button[data-set=lang][data-val=fr]').click()
+    pg.click('#sheet [data-acc=loc]'); pg.click('#langBtn'); pg.click('#regList [data-lang=fr]')
     pg.locator(f'#sheet button[data-set=theme][data-val={mode}]').click()
     pg.click('#sheetClose'); pg.wait_for_timeout(200)
     pg.click('#tabbar button[data-vol=turf]'); pg.wait_for_timeout(150)

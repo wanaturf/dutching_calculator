@@ -214,7 +214,8 @@ export function mountCalc(el: HTMLElement, E: any) {
       if (open >= 0) (el.querySelector(`.menu [data-a="${a}"]`) as HTMLElement)?.focus();
     }
   });
-  document.addEventListener('click', e => { if (open >= 0 && !el.contains(e.target as Node)) { open = -1; build(); } });
+  // composedPath : le bouton cliqué peut avoir été remplacé entre-temps (la ligne est reconstruite)
+  document.addEventListener('click', e => { if (open >= 0 && !e.composedPath().includes(el)) { open = -1; build(); } });
   el.addEventListener('click', e => { if (open >= 0 && !(e.target as HTMLElement).closest('.menu,.dots')) { open = -1; build(); } }, true);
   el.addEventListener('keydown', e => {
     const t = e.target as HTMLInputElement;

@@ -36,7 +36,7 @@ function applyStatic() {
   document.querySelectorAll('#modeSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === S.mode));
   document.querySelectorAll('#tabbar button[data-vol]').forEach(b => b.setAttribute('aria-pressed', b.dataset.vol === S.vol));
   $('tabbar').setAttribute('aria-label', L.volNav);
-  document.querySelectorAll('[data-set=vfirst]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.val === firstVol())));  // '' = celui de la région
+  document.querySelectorAll('[data-set=vfirst]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.val === firstVol())));  // '' = Paris sportifs
   $('amountLabel').textContent = S.mode === 'target' ? L.targetLbl : L.totalStake;
   $('amount').value = S.mode === 'target' ? S.target : S.total;
   $('amount').placeholder = window.matchMedia('(max-width:1023px)').matches ? '100' : S.mode === 'target' ? L.amtPhT : L.amtPhS;

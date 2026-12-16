@@ -156,10 +156,10 @@ const TOUR_NEW = (() => { try { return !localStorage.getItem(KEY) && !localStora
 let S = load() || defaults();
 const sp = () => S.vol === 'sport';
 /* 1.73 (demande d'Arnaud) : volet placé en premier (à gauche dans la barre du bas et dans l'en-tête du PC) : choisi dans les Réglages
-   (« Volet en premier »), sinon celui de la région (la France s'ouvre sur Paris sportifs, donc Paris sportifs en premier).
+   (« Volet en premier »), sinon Paris sportifs (1.76 : dans tous les pays ; avant, celui de la région).
    Les deux volets restent toujours affichés (masquer un volet : refusé par Arnaud, le micro doit rester en bas au milieu).
    On rouvre toujours sur le dernier volet utilisé. */
-const firstVol = () => S.vfirst || regOf(S.reg).vol;
+const firstVol = () => S.vfirst || 'sport';  // 1.76 (Arnaud) : Paris sportifs en premier par défaut dans tous les pays, téléphone et PC
 const save = () => {
   try { localStorage.setItem(KEY, JSON.stringify({ v: 3, vol: S.vol, reg: S.reg, regAuto: S.regAuto, lang: S.lang, cur: S.cur, theme: S.theme, vfirst: S.vfirst, vols: Object.assign({}, S.vols, { [S.vol]: pickVol(S) }) })); } catch (e) {}
 };

@@ -1276,7 +1276,7 @@ if (typeof module !== 'undefined') module.exports = WTEngine;
 <script>
 {
 const KEY = 'wanaturf.v1';
-const APPVER = { v: '1.74', d: '2026-12-16' };
+const APPVER = { v: '1.76', d: '2026-12-16' };
 const dchipTxt = (c, on) => on ? t().cut + ' ' + cutTxt(c) : t().cut;
 const cutTxt = c => (c > 0 ? '−' : '') + Math.round(c * 100) + lc().pct;
 const CLOTH = [['#D7263D','#fff'],['#F2F2EE','#111'],['#1F5FBF','#fff'],['#F6D02F','#111'],['#1E8A4C','#fff'],['#141414','#F6D02F'],['#F28C28','#111'],['#F4A6C1','#111'],['#2BB3B1','#111'],['#6B3FA0','#fff'],['#A3A8AE','#6E0B1C'],['#B5D334','#111'],['#7A4A2A','#fff'],['#7B1E3A','#F6D02F'],['#C8B88A','#111'],['#8EC5F0','#7A0F22'],['#22337A','#fff'],['#1F4D2B','#F6D02F'],['#3B5BDB','#fff'],['#D4A017','#111']];
@@ -1735,10 +1735,10 @@ const TOUR_NEW = (() => { try { return !localStorage.getItem(KEY) && !localStora
 let S = load() || defaults();
 const sp = () => S.vol === 'sport';
 /* 1.73 (demande d'Arnaud) : volet placé en premier (à gauche dans la barre du bas et dans l'en-tête du PC) : choisi dans les Réglages
-   (« Volet en premier »), sinon celui de la région (la France s'ouvre sur Paris sportifs, donc Paris sportifs en premier).
+   (« Volet en premier »), sinon Paris sportifs (1.76 : dans tous les pays ; avant, celui de la région).
    Les deux volets restent toujours affichés (masquer un volet : refusé par Arnaud, le micro doit rester en bas au milieu).
    On rouvre toujours sur le dernier volet utilisé. */
-const firstVol = () => S.vfirst || regOf(S.reg).vol;
+const firstVol = () => S.vfirst || 'sport';  // 1.76 (Arnaud) : Paris sportifs en premier par défaut dans tous les pays, téléphone et PC
 const save = () => {
   try { localStorage.setItem(KEY, JSON.stringify({ v: 3, vol: S.vol, reg: S.reg, regAuto: S.regAuto, lang: S.lang, cur: S.cur, theme: S.theme, vfirst: S.vfirst, vols: Object.assign({}, S.vols, { [S.vol]: pickVol(S) }) })); } catch (e) {}
 };
@@ -1808,7 +1808,7 @@ function applyStatic() {
   document.querySelectorAll('#modeSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === S.mode));
   document.querySelectorAll('#tabbar button[data-vol]').forEach(b => b.setAttribute('aria-pressed', b.dataset.vol === S.vol));
   $('tabbar').setAttribute('aria-label', L.volNav);
-  document.querySelectorAll('[data-set=vfirst]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.val === firstVol())));  // '' = celui de la région
+  document.querySelectorAll('[data-set=vfirst]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.val === firstVol())));  // '' = Paris sportifs
   $('amountLabel').textContent = S.mode === 'target' ? L.targetLbl : L.totalStake;
   $('amount').value = S.mode === 'target' ? S.target : S.total;
   $('amount').placeholder = window.matchMedia('(max-width:1023px)').matches ? '100' : S.mode === 'target' ? L.amtPhT : L.amtPhS;

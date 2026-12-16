@@ -546,7 +546,7 @@ body.typing .t-stats,body.typing .t-note,body.typing .t-rnd{display:none}
 .sel{scroll-margin-top:calc(env(safe-area-inset-top) + 64px)}
 }
 @media (max-width:389px){.ticket{grid-template-columns:auto 72px 76px minmax(0,1fr);column-gap:8px;padding:12px 12px}.t-mode .seg button{padding:0 8px;font-size:12px}.t-amt .box{padding:0 8px}.t-comm .box{padding:0 7px}:root.locked .ticket{grid-template-columns:minmax(0,1.15fr) auto minmax(0,1fr);column-gap:12px}}
-/* 1.60 : de l'air sous Retour, Cote finale et Commission, pour que le micro en relief (#voiceTab) ne touche pas les montants */
+/* 1.61 : de l'air sous Retour, Cote finale et Commission, pour que le micro en relief (#voiceTab) ne touche pas les montants */
 @media (max-width:1023px){.ticket{padding-bottom:24px}}
 /* libellé long (PC) ou court (ticket du téléphone), 1.31 ; hors de tout bloc @media (en 1.33 il était pris dans le bloc téléphone : « Gain netGain net » sur PC) */
 @media (max-width:1023px){.lw{display:none!important}}@media (min-width:1024px){.ls{display:none!important}}
@@ -1252,7 +1252,7 @@ if (typeof module !== 'undefined') module.exports = WTEngine;
 <script>
 {
 const KEY = 'wanaturf.v1';
-const APPVER = { v: '1.60', d: '2026-12-16' };
+const APPVER = { v: '1.61', d: '2026-12-16' };
 const dchipTxt = (c, on) => on ? t().cut + ' ' + cutTxt(c) : t().cut;
 const cutTxt = c => (c > 0 ? '−' : '') + Math.round(c * 100) + lc().pct;
 const CLOTH = [['#D7263D','#fff'],['#F2F2EE','#111'],['#1F5FBF','#fff'],['#F6D02F','#111'],['#1E8A4C','#fff'],['#141414','#F6D02F'],['#F28C28','#111'],['#F4A6C1','#111'],['#2BB3B1','#111'],['#6B3FA0','#fff'],['#A3A8AE','#6E0B1C'],['#B5D334','#111'],['#7A4A2A','#fff'],['#7B1E3A','#F6D02F'],['#C8B88A','#111'],['#8EC5F0','#7A0F22'],['#22337A','#fff'],['#1F4D2B','#F6D02F'],['#3B5BDB','#fff'],['#D4A017','#111']];
@@ -3060,6 +3060,38 @@ const narrow = window.matchMedia('(max-width:1023px)');
 document.addEventListener('focusin', e => { if (!narrow.matches || !e.target.matches('input')) return; const inT = !!e.target.closest('.ticket'); document.body.classList.toggle('typing', !inT); document.body.classList.toggle('typing-t', inT); });
 document.addEventListener('focusout', () => { setTimeout(() => { if (!document.activeElement || !document.activeElement.matches('input')) document.body.classList.remove('typing', 'typing-t'); }, 60); });
 ['amount', 'rate'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } }));
+/* Fermer le clavier sans Entrée valide aussi la saisie (1.60, bug signalé par Arnaud sur Samsung).
+   1) Toucher ailleurs : si le champ montre autre chose que ce qui est enregistré (clavier qui garde le texte « en composition »
+      sans prévenir la page), on rejoue la saisie au moment où le champ perd la main, comme le fait chaque frappe. */
+function commitField(el) {
+  if (!el || !el.matches || !el.matches('input')) return;
+  const art = el.closest('.sel'), NO = {}; let cur = NO;
+  if (art) {
+    const r = S.rows.find(x => x.id === +art.dataset.id); if (!r) return;
+    const c = el.classList;
+    cur = c.contains('odds') ? r.odds : c.contains('n') ? r.num : c.contains('nm') ? r.name : c.contains('man') ? r.manualStake : NO;
+  } else if (el.id === 'amount') cur = S.mode === 'target' ? S.target : S.total;
+  else if (el.id === 'rate') cur = S.rate;
+  else if (el.id === 'minStake') cur = S.minStake;
+  if (cur === NO || String(cur == null ? '' : cur) === el.value) return;
+  el.dispatchEvent(new Event('input', { bubbles: true }));
+}
+['compositionend', 'change', 'focusout'].forEach(ev => document.addEventListener(ev, e => commitField(e.target), true));
+/* 2) Clavier fermé par la flèche du clavier ou le bouton retour d'Android : le champ garde la main sans que rien ne le dise.
+   On le voit à la hauteur visible qui revient à la normale : on lâche alors le champ, comme avec Entrée. */
+if (window.visualViewport) {
+  const vv = window.visualViewport; let vvW = innerWidth, vvMax = vv.height, kbOpen = false;
+  vv.addEventListener('resize', () => {
+    if (innerWidth !== vvW) { vvW = innerWidth; vvMax = vv.height; kbOpen = false; return; }
+    if (Math.abs(vv.scale - 1) > 0.01) return;
+    const h = vv.height; if (h > vvMax) vvMax = h;
+    if (h < vvMax - 150) { kbOpen = true; return; }
+    if (!kbOpen || h < vvMax - 60) return;
+    kbOpen = false;
+    const a = document.activeElement;
+    if (narrow.matches && a && a.matches && a.matches('input')) a.blur();
+  });
+}
 /* --nh : hauteur de la barre d'onglets ; --th : ce qui couvre le bas de l'écran (ticket du téléphone + barre) */
 const setTh = () => { const nh = narrow.matches ? $('tabbar').offsetHeight : 0, st = document.documentElement.style; st.setProperty('--nh', nh + 'px'); st.setProperty('--th', (narrow.matches ? $('ticket').offsetHeight : 0) + nh + 'px'); };
 /* Coupon (téléphone) : déplace Mise fixe | Gain visé, le montant et la commission dans le ticket ; les remet en place sur PC */

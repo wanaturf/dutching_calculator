@@ -640,7 +640,7 @@ function closeVoice() {
 }
 function vcFill() {
   if (!vcRes) return;
-  mz('dictee', { etape: 'remplie', langue: S.lang, volet: vcRes.vol || S.vol });
+  mz('dictee', { etape: 'remplie', reconnaissance: SR ? vcLang() : 'clavier' });
   if (vcRes.vol && vcRes.vol !== S.vol) { setVol(vcRes.vol); vcRes = parseVoice($('vcText').value); }  // 1.52 : changer de volet d'abord
   if (vcRes.cmds.some(c => VC_SETS.includes(c.k))) { const fr = vcRes.fresh; vcRunSet(vcRes); vcRes = parseVoice($('vcText').value); vcRes.fresh = fr; }  // 1.68 : réglages avant les lignes
   const R = vcRes, before = JSON.stringify({ rows: S.rows, mode: S.mode, total: S.total, target: S.target, commOn: S.commOn, rate: S.rate }), vol = S.vol;

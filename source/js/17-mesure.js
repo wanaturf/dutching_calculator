@@ -1,4 +1,4 @@
-/* 1.66 : mesure d'audience anonyme (Umami Cloud, liste des événements validée par Arnaud le 16/12/2026).
+/* 1.66 (1.67 : volet, langue et appareil sur chaque événement) : mesure d'audience anonyme (Umami Cloud, liste des événements validée par Arnaud le 16/12/2026).
    Pas de script externe : l'appli envoie elle-même de petits messages JSON à Umami (même format que leur traceur).
    Umami en déduit pays (adresse IP jetée ensuite), système, navigateur, appareil, langue, visites et durée.
    Jamais envoyé : cotes, montants, noms d'issues ou de chevaux, texte dicté.
@@ -23,6 +23,8 @@ function mzOn() { return !!(PWA && mzSite() && window.self === window.top && !mz
 function mz(name, data, once) {
   try {
     if (once) { mzSent = mzSent || new Set(); if (mzSent.has(once)) return; mzSent.add(once); }
+    /* 1.67 : chaque événement porte aussi le volet, la langue de l'appli et l'appareil (comparables d'une étape à l'autre) */
+    if (name && name !== 'ouverture' && name !== 'fin') { try { data = Object.assign({ volet: S.vol, langue: S.lang, appareil: window.matchMedia('(min-width:1024px)').matches ? 'pc' : 'telephone' }, data); } catch (e) {} }
     (mzQ = mzQ || []).push([name || '', data || null, Date.now()]);
     if (mzReady) setTimeout(mzFlush, 0);
   } catch (e) {}
@@ -91,7 +93,7 @@ document.addEventListener('click', e => {
   else if (c('#shGo')) mz('partage', { etape: shMode === 'share' ? 'image_partagee' : shMode === 'copy' ? 'image_copiee' : 'image_telechargee' });
   else if (c('#shDl')) mz('partage', { etape: 'image_telechargee' });
   else if (c('#shTx')) mz('partage', { etape: 'texte_copie' });
-  else if (c('#voiceBtn,#voiceTab')) mz('dictee', { etape: 'ouverte', appareil: mzWide() ? 'pc' : 'telephone' });
+  else if (c('#voiceBtn,#voiceTab')) mz('dictee', { etape: 'ouverte' });
   else if ((b = c('[data-set]')) && S[b.dataset.set] !== b.dataset.val) mz('reglage', { nom: b.dataset.set, valeur: b.dataset.val });
   else if ((b = c('#regList [data-lang]')) && b.dataset.lang !== S.lang) mz('reglage', { nom: 'langue', valeur: b.dataset.lang });
   else if ((b = c('#regList [data-reg]'))) mz('reglage', { nom: 'region', valeur: b.dataset.reg });

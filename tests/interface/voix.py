@@ -58,6 +58,16 @@ CASES2 = [
   ('numéro 3 à 4,5 numéro 7 à 8 avec 30 % de réduction', 'turf', 'tenth', 'fr', {'rows': [('3', '4,5', None, None), ('7', '8', None, 0.3)]}),
   ('numéro 3 de cote 4,5 numéro 7 à 8', 'turf', 'tenth', 'fr', {'rows': [('3', '4,5', None, None), ('7', '8', None, None)]}),
   ('number 3 at 4.5 number 7 at 8 rule 4 deduction 30', 'turf', 'tenth', 'en', {'rows': [('3', '4,5', None, None), ('7', '8', None, 0.3)]}),
+  # 1.51 : nombre de lignes (« 5 sélections » n'est plus une cote)
+  ('je veux 5 sélections', 'turf', 'tenth', 'fr', {'rows': [], 'count': {'op': 'set', 'n': 5}}),
+  ('ajoute 2 lignes', 'turf', 'tenth', 'fr', {'rows': [], 'count': {'op': 'add', 'n': 2}}),
+  ('une ligne de plus', 'turf', 'tenth', 'fr', {'rows': [], 'count': {'op': 'add', 'n': 1}}),
+  ('enlève une ligne', 'turf', 'tenth', 'fr', {'rows': [], 'count': {'op': 'rm', 'n': 1}, 'del': [], 'clear': False}),
+  ('2 lignes de moins', 'turf', 'tenth', 'fr', {'rows': [], 'count': {'op': 'rm', 'n': 2}}),
+  ('passe à 3 lignes', 'turf', 'tenth', 'fr', {'rows': [], 'count': {'op': 'set', 'n': 3}, 'miss': []}),
+  ('PSG à 2,10, nul à 3,40, 4 sélections', 'sport', 'hundredth', 'fr', {'rows': [('PSG', '2,10', None, None), ('Nul', '3,40', None, None)], 'count': {'op': 'set', 'n': 4}}),
+  ('add 2 more rows', 'turf', 'tenth', 'en', {'rows': [], 'count': {'op': 'add', 'n': 2}}),
+  ('remove one line', 'turf', 'tenth', 'en', {'rows': [], 'count': {'op': 'rm', 'n': 1}}),
   ('numéro 5 remboursé', 'turf', 'tenth', 'fr', {'rows': [('5', '', True, None)], 'mode': None, 'comm': None}),
   ('numéro 4 sans décote, numéro 2 pas remboursé', 'turf', 'tenth', 'fr', {'rows': [('4', '', None, 0), ('2', '', False, None)]}),
   ('gain visé 80', 'turf', 'tenth', 'fr', {'rows': [], 'mode': 'target', 'target': 80}),
@@ -144,6 +154,12 @@ with sync_playwright() as p:
     pg2.click('.toast button'); pg2.wait_for_timeout(250)
     st = pg2.evaluate("() => { const s = JSON.parse(localStorage.getItem('wanaturf.v1')); return s.vols[s.vol].rows.filter(r => r.num).length; }")
     check('Annuler rend la liste', st == 3, st)
+    # 1.51 : nombre de lignes à la voix
+    nums = lambda st: [r[0] for r in st]
+    st = say('je veux 6 sélections'); check('je veux 6 sélections', nums(st) == ['3', '7', '9', '1', '2', '4'], st)
+    st = say('enlève 2 lignes'); check('enlève 2 lignes (les vides d’abord)', nums(st) == ['3', '7', '9', '1'], st)
+    st = say('ajoute une ligne'); check('ajoute une ligne', nums(st) == ['3', '7', '9', '1', '2'], st)
+    st = say('5 sélections, numéro 3 à 4,5, numéro 7 à 8'); check('5 sélections + liste', nums(st) == ['3', '7', '1', '2', '4'] and st[0][1] == '4,5', st)
     check('sans erreur (corrections)', not pg2._errs, pg2._errs)
     # panneau : sans reconnaissance vocale (Chromium sans micro) on tape la phrase, puis « Remplir la liste »
     for w, h, scheme in ((360, 740, 'dark'), (390, 844, 'light'), (1024, 768, 'dark'), (1440, 900, 'light')):

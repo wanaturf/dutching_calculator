@@ -1,0 +1,15 @@
+# equilibet.com : tout le site est ouvert aux moteurs de recherche et aux assistants IA.
+User-agent: *
+Allow: /
+
+# Moteurs de recherche des IA, nommés explicitement (rapport de référencement validé le 16/12/2026)
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+Sitemap: https://equilibet.com/sitemap-index.xml

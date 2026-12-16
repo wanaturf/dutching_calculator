@@ -1,0 +1,75 @@
+<!DOCTYPE html><html lang="en" data-mode="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dutching explained simply (with a worked example) · Equilibet</title><meta name="description" content="Dutching means backing several outcomes and splitting your stake so you win the same amount. How it works, the maths and a step-by-step example."><link rel="canonical" href="https://equilibet.com/en/articles/dutching-explained/"><link rel="alternate" hreflang="fr" href="https://equilibet.com/fr/articles/dutching-explique/"><link rel="alternate" hreflang="en" href="https://equilibet.com/en/articles/dutching-explained/"><link rel="alternate" hreflang="x-default" href="https://equilibet.com/"><meta property="og:type" content="article"><meta property="og:title" content="Dutching explained simply (with a worked example) · Equilibet"><meta property="og:description" content="Dutching means backing several outcomes and splitting your stake so you win the same amount. How it works, the maths and a step-by-step example."><meta property="og:url" content="https://equilibet.com/en/articles/dutching-explained/"><meta property="og:site_name" content="Equilibet"><meta property="og:locale" content="en_GB"><meta property="og:image" content="https://equilibet.com/img/icone-512.png"><meta name="twitter:card" content="summary"><meta name="theme-color" content="#08112C"><link rel="icon" href="/favicon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="preload" href="/fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin><!-- thème avant l'affichage : choix enregistré, sinon celui de l'appareil --><script>
+    (function(){var m;try{m=localStorage.getItem('equilibet.site.theme')}catch(e){}
+    if(m!=='light'&&m!=='dark')m=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';
+    document.documentElement.dataset.mode=m;
+    document.querySelector('meta[name=theme-color]').content=m==='light'?'#E6EAF2':'#08112C';})();
+  </script><script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","@id":"https://equilibet.com/#org","name":"Equilibet","url":"https://equilibet.com/","logo":"https://equilibet.com/img/icone-512.png","email":"contact@equilibet.com","parentOrganization":{"@type":"Organization","name":"WanaCreations"}}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Dutching explained simply (with a worked example)","description":"Dutching means backing several outcomes and splitting your stake so you win the same amount. How it works, the maths and a step-by-step example.","inLanguage":"en","datePublished":"2026-12-16","dateModified":"2026-12-16","mainEntityOfPage":"https://equilibet.com/en/articles/dutching-explained/","image":"https://equilibet.com/img/icone-512.png","author":{"@type":"Person","name":"Arnaud","url":"https://equilibet.com/en/about/"},"publisher":{"@id":"https://equilibet.com/#org"}}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://equilibet.com/en/"},{"@type":"ListItem","position":2,"name":"Articles","item":"https://equilibet.com/en/articles/"},{"@type":"ListItem","position":3,"name":"Dutching explained simply (with a worked example)","item":"https://equilibet.com/en/articles/dutching-explained/"}]}</script><link rel="stylesheet" href="/_astro/i18n.Ir2-e5ie.css"></head><body><a class="skip" href="#main">Skip to content</a><header class="nav"><div class="wrap"><a class="logo" href="/en/" aria-label="Equilibet"><svg class="em" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="currentColor"><g stroke-width="14"><path d="M50 14A36 36 0 0 1 84.6 40.1"></path><path d="M85.8 46A36 36 0 0 1 33 81.7" opacity=".75"></path><path d="M28 79A36 36 0 0 1 44 14.5" opacity=".5"></path></g><path stroke-width="6.5" stroke-linecap="round" d="M38 43H62M38 57H62"></path></g></svg><img class="dk" src="/img/equilibet-fond-sombre.svg" alt="" width="104" height="25"><img class="lt" src="/img/equilibet-fond-clair.svg" alt="" width="104" height="25"></a><nav class="links" aria-label="Menu"><a href="/en/" class>Home</a><a href="/en/calculator/" class>Calculator</a><a href="/en/articles/" class="on" aria-current="page">Articles</a><a href="/en/about/" class>About</a></nav><div class="sp"></div><div class="lang" role="group" aria-label="Langue / Language"><a href="/fr/articles/dutching-explique/" hreflang="fr" lang="fr">FR</a><span class="on" aria-current="true">EN</span></div><button class="ib th" type="button" title="Light or dark" aria-label="Light or dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"></path></svg></button><a class="btn sm" href="/en/#install"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"></rect><path d="M11 18h2"></path></svg>Get the app</a><button class="ib burger" type="button" aria-label="Menu" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button></div><div class="drawer"><a href="/en/" class>Home</a><a href="/en/calculator/" class>Calculator</a><a href="/en/articles/" class="on">Articles</a><a href="/en/about/" class>About</a><div class="drow"><a href="/fr/articles/dutching-explique/" hreflang="fr" lang="fr">Français</a><button class="ib th" type="button" aria-label="Light or dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"></path></svg></button></div></div></header><main id="main"><div class="wrap"><nav class="crumb" aria-label="Fil d’Ariane"><a href="/en/">Home</a> › <a href="/en/articles/">Articles</a> › Basics</nav><div class="apage"><nav class="toc" aria-label="Contents"><b>Contents</b><a href="#how-it-works">How it works</a><a href="#a-step-by-step-example">A step-by-step example</a><a href="#where-the-numbers-come-from">Where the numbers come from</a><a href="#fixed-stake-or-target-profit">Fixed stake or target profit</a><a href="#what-about-commission">What about commission?</a><a href="#key-points">Key points</a></nav><article class="prose"><span class="kick">Basics</span><h1>Dutching explained simply (with a worked example)</h1><div class="meta">By <a href="/en/about/">Arnaud</a> · 5 min read · Updated 16 December 2026</div><p>Dutching means <strong>backing several outcomes at once</strong>, splitting your stake so you win the same amount whichever one comes in. It works for a match (win or draw) as well as for a race (several horses).</p>
+<h2 id="how-it-works">How it works</h2>
+<p>Instead of staking the same amount on each, you put <strong>more on the favourites</strong> (short odds) and <strong>less on the outsiders</strong> (long odds). Balanced correctly, every stake returns the same amount.</p>
+<h2 id="a-step-by-step-example">A step-by-step example</h2>
+<p>You have £100 and pick four selections at 3.5, 5.2, 8 and 12.</p>
+<table>
+<thead>
+<tr>
+<th>Selection</th>
+<th>Odds</th>
+<th>Stake</th>
+<th>Return</th>
+<th>Profit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No. 1</td>
+<td>3.5</td>
+<td>£41.63</td>
+<td>£145.70</td>
+<td>+£45.70</td>
+</tr>
+<tr>
+<td>No. 2</td>
+<td>5.2</td>
+<td>£28.02</td>
+<td>£145.70</td>
+<td>+£45.70</td>
+</tr>
+<tr>
+<td>No. 3</td>
+<td>8</td>
+<td>£18.21</td>
+<td>£145.70</td>
+<td>+£45.70</td>
+</tr>
+<tr>
+<td>No. 4</td>
+<td>12</td>
+<td>£12.14</td>
+<td>£145.70</td>
+<td>+£45.70</td>
+</tr>
+</tbody>
+</table>
+<p>If any of the four wins, you collect £145.70, a <strong>£45.70 profit</strong>. If none of them wins, you lose the £100. Dutching doesn’t remove the risk: it spreads it.</p>
+<p><a href="/en/calculator/?v=turf&amp;m=100&amp;c=3.5,5.2,8,12">Try this example</a></p>
+<h2 id="where-the-numbers-come-from">Where the numbers come from</h2>
+<ol>
+<li>For each price, work out 1 ÷ odds: 0.286, 0.192, 0.125 and 0.083.</li>
+<li>Add these shares up: 0.686. That is the <strong>share of chances covered</strong> (68.6%).</li>
+<li>Each stake is: total stake × (1 ÷ odds) ÷ 0.686.</li>
+<li>The common return is: total stake ÷ 0.686 = £145.70.</li>
+</ol>
+<p>That’s exactly what Equilibet does, to the penny, every time you change a price.</p>
+<h2 id="fixed-stake-or-target-profit">Fixed stake or target profit</h2>
+<ul>
+<li>With a <strong>fixed stake</strong>, you choose what to bet (£100) and Equilibet tells you what you win.</li>
+<li>With a <strong>target profit</strong>, you choose what you want to win: for +£50 with the same odds, you need to bet £109.42 in total (£45.55, £30.66, £19.93 and £13.28).</li>
+</ul>
+<h2 id="what-about-commission">What about commission?</h2>
+<p>On a betting exchange, the operator takes commission on your winnings. At 5% on the example above, the profit drops from £45.70 to <strong>£43.41</strong>. Equilibet deducts it at the end if you switch it on.</p>
+<h2 id="key-points">Key points</h2>
+<ul>
+<li>Dutching guarantees the <strong>same profit</strong> across your chosen selections, not a guaranteed profit.</li>
+<li>If the chances covered go over 100%, you lose whatever the result.</li>
+<li>Use the odds you actually get when you place your bets.</li>
+</ul>
+</article><aside class="side"><div class="sc"><div class="row"><img class="app" src="/img/icone-192.png" alt="" width="52" height="52"><div><h2>Equilibet</h2><p>Do this sum in 5 seconds</p></div></div><a class="btn" href="/en/#install">Get the app</a><div class="code"><img src="/img/qr-appli.svg" alt="QR code" width="96" height="96" loading="lazy"></div><p class="c">or scan with your phone</p></div></aside></div></div><section class="alt"><div class="wrap"><div class="sh"><h2 class="h2">Read next</h2></div><div class="arts"><a class="art" href="/en/articles/cover-two-outcomes-match/"><div class="pic sport" aria-hidden="true"><span>1 · X · 2</span></div><div class="bd"><span class="tag">Sports betting</span><h3>Sports betting: cover two outcomes of a match with dutching</h3><p>Win or draw: how to split your stake across two or three outcomes of a match so you win the same amount, with worked examples.</p><div class="meta">5 min read</div></div></a><a class="art" href="/en/articles/horse-racing-dutching-four-horses/"><div class="pic turf" aria-hidden="true"><span>4 · 7 · 11</span></div><div class="bd"><span class="tag">Horse racing</span><h3>Horse racing dutching: back four horses and win the same amount</h3><p>How to dutch a horse race: picking your runners, splitting your stake, fixed odds versus pool betting and non-runners. Example with four horses.</p><div class="meta">6 min read</div></div></a></div></div></section></main><footer class="foot"><div class="wrap"><div class="cols"><div><a class="logo" href="/en/" aria-label="Equilibet"><svg class="em" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="currentColor"><g stroke-width="14"><path d="M50 14A36 36 0 0 1 84.6 40.1"></path><path d="M85.8 46A36 36 0 0 1 33 81.7" opacity=".75"></path><path d="M28 79A36 36 0 0 1 44 14.5" opacity=".5"></path></g><path stroke-width="6.5" stroke-linecap="round" d="M38 43H62M38 57H62"></path></g></svg><img class="dk" src="/img/equilibet-fond-sombre.svg" alt="" width="104" height="25"><img class="lt" src="/img/equilibet-fond-clair.svg" alt="" width="104" height="25"></a><p class="tag">The calculator that splits your stake across several outcomes or horses, so you win the same amount whatever the result.</p></div><div><h2>The app</h2><ul><li><a href="/en/calculator/">Online calculator</a></li><li><a href="/en/#install">Install on Android</a></li><li><a href="/en/#install">Install on iPhone</a></li><li><a href="/en/#install">Install on a computer</a></li><li>Google Play <span class="badge-soon">2027</span></li></ul></div><div><h2>Learn</h2><ul><li><a href="/en/articles/cover-two-outcomes-match/">Sports: cover two outcomes</a></li><li><a href="/en/articles/dutching-explained/">Dutching explained</a></li><li><a href="/en/articles/horse-racing-dutching-four-horses/">Horse racing dutching</a></li></ul></div><div><h2>Equilibet</h2><ul><li><a href="/en/about/">About</a></li><li><a href="mailto:contact@equilibet.com">Contact : contact@equilibet.com</a></li><li><a href="/en/legal/">Legal notice and privacy</a></li></ul></div></div><div class="rg"><span class="b18" aria-hidden="true">18+</span><p>Gambling is for adults only and carries risks, including debt and addiction. Need help? <a href="https://www.gamcare.org.uk/" rel="noopener">UK: GamCare, 0808 8020 133 (free, 24/7), gamcare.org.uk</a></p></div><div class="cred"><span>Equilibet takes no bets and guarantees no winnings: it is a calculation tool.</span><span>Made by <img class="dk" src="/img/wanacreations-fond-sombre.svg" alt="WanaCreations" width="110" height="14"><img class="lt" src="/img/wanacreations-fond-clair.svg" alt="WanaCreations" width="110" height="14"> · 2026</span></div></div></footer><script type="module">document.querySelectorAll(`.th`).forEach(e=>e.addEventListener(`click`,()=>{let e=document.documentElement,t=e.dataset.mode===`light`?`dark`:`light`;e.dataset.mode=t;try{localStorage.setItem(`equilibet.site.theme`,t)}catch{}let n=document.querySelector(`meta[name=theme-color]`);n&&(n.content=t===`light`?`#E6EAF2`:`#08112C`)}));var e=document.querySelector(`.burger`),t=document.querySelector(`.nav`);e?.addEventListener(`click`,()=>{let n=t.classList.toggle(`open`);e.setAttribute(`aria-expanded`,String(n))});</script></body></html>

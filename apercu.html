@@ -1159,7 +1159,7 @@ if (typeof module !== 'undefined') module.exports = WTEngine;
 <script>
 {
 const KEY = 'wanaturf.v1';
-const APPVER = { v: '1.47', d: '2026-12-16' };
+const APPVER = { v: '1.48', d: '2026-12-16' };
 const dchipTxt = (c, on) => on ? t().cut + ' ' + cutTxt(c) : t().cut;
 const cutTxt = c => (c > 0 ? '−' : '') + Math.round(c * 100) + lc().pct;
 const CLOTH = [['#D7263D','#fff'],['#F2F2EE','#111'],['#1F5FBF','#fff'],['#F6D02F','#111'],['#1E8A4C','#fff'],['#141414','#F6D02F'],['#F28C28','#111'],['#F4A6C1','#111'],['#2BB3B1','#111'],['#6B3FA0','#fff'],['#A3A8AE','#6E0B1C'],['#B5D334','#111'],['#7A4A2A','#fff'],['#7B1E3A','#F6D02F'],['#C8B88A','#111'],['#8EC5F0','#7A0F22'],['#22337A','#fff'],['#1F4D2B','#F6D02F'],['#3B5BDB','#fff'],['#D4A017','#111']];
@@ -3255,14 +3255,23 @@ $('tour').addEventListener('click', e => {
 });
 $('tourSkip').addEventListener('click', closeTour);
 /* 1.39 : fenêtre « Jeu responsable » (depuis la ligne 18+ du bas ou les Réglages) */
-let rgFrom = null, rgScrim = false;
-function openRG(from) { closeMenus(); rgFrom = from; rgScrim = $('scrim').hidden; $('scrim').hidden = false; $('rgSheet').hidden = false; $('rgClose').focus({ preventScroll: true }); }
-function closeRG() { if ($('rgSheet').hidden) return false; $('rgSheet').hidden = true; if (rgScrim) $('scrim').hidden = true; if (rgFrom) rgFrom.focus({ preventScroll: true }); return true; }
+/* 1.48 : ouverte depuis les Réglages, la fenêtre les remplace (ils sont masqués, puis reviennent à la fermeture) au lieu de s'empiler dessus */
+let rgFrom = null, rgScrim = false, rgUnder = false;
+function openRG(from) { closeMenus(); rgFrom = from; rgScrim = $('scrim').hidden; rgUnder = !$('sheet').hidden; if (rgUnder) $('sheet').hidden = true; $('scrim').hidden = false; $('rgSheet').hidden = false; $('rgClose').focus({ preventScroll: true }); }
+function closeRG(all) {
+  if ($('rgSheet').hidden) return false;
+  $('rgSheet').hidden = true;
+  if (rgUnder && !all) $('sheet').hidden = false;  // retour aux Réglages
+  else if (rgScrim || rgUnder) $('scrim').hidden = true;
+  rgUnder = false;
+  if (rgFrom && rgFrom.offsetParent) rgFrom.focus({ preventScroll: true });
+  return true;
+}
 $('rgLine').addEventListener('click', () => openRG($('rgLine')));
 $('rgHead').addEventListener('click', () => openRG($('rgHead')));
 $('rgBtn').addEventListener('click', () => openRG($('rgBtn')));
-$('rgClose').addEventListener('click', closeRG);
-$('scrim').addEventListener('click', () => { if (!$('rgSheet').hidden) { rgScrim = true; closeRG(); } });
+$('rgClose').addEventListener('click', () => closeRG());
+$('scrim').addEventListener('click', () => { if (!$('rgSheet').hidden) closeRG(true); });  // toucher à côté ferme tout
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('rgSheet').hidden) { e.stopImmediatePropagation(); closeRG(); } }, true);
 $('howBtn').addEventListener('click', () => openTour(window.matchMedia('(min-width:1024px)').matches ? $('prefBtn') : $('gear')));
 document.addEventListener('keydown', e => {

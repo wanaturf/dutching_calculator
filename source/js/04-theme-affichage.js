@@ -16,6 +16,7 @@ function applyStatic() {
   const L = t(), root = document.documentElement;
   root.lang = lc().html;
   root.dataset.vol = S.vol;
+  root.dataset.vfirst = firstVol(); root.toggleAttribute('data-one', S.vshow !== 'both');
   paintTheme();
   { const vb = $('voiceBtn'), vl = { fr: 'Dicter la liste', en: 'Dictate the list', de: 'Liste diktieren', it: 'Detta la lista', es: 'Dictar la lista', sv: 'Diktera listan', nb: 'Dikter listen', zh: '口述清單' }[S.lang] || 'Dictate the list'; vb.setAttribute('aria-label', vl); vb.title = vl; $('voiceTab').setAttribute('aria-label', vl);
     $('voiceTabL').textContent = { fr: 'Dicter', en: 'Dictate', de: 'Diktieren', it: 'Detta', es: 'Dictar', sv: 'Diktera', nb: 'Dikter', zh: '口述' }[S.lang] || 'Dictate'; }
@@ -35,6 +36,8 @@ function applyStatic() {
   document.querySelectorAll('#modeSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === S.mode));
   document.querySelectorAll('#tabbar button[data-vol]').forEach(b => b.setAttribute('aria-pressed', b.dataset.vol === S.vol));
   $('tabbar').setAttribute('aria-label', L.volNav);
+  { const nm = v => v === 'sport' ? L.volSport : L.volTurf, h = $('vsHint');  // 1.73 : ligne grise sous « Volets »
+    h.innerHTML = S.vshow === 'both' ? esc(L.vsFirst(nm(firstVol()))) + ` · <button type="button" id="vsSwap">${esc(L.vsSwap)}</button>` : esc(L.vsHid(nm(S.vshow === 'sport' ? 'turf' : 'sport'))); }
   $('amountLabel').textContent = S.mode === 'target' ? L.targetLbl : L.totalStake;
   $('amount').value = S.mode === 'target' ? S.target : S.total;
   $('amount').placeholder = window.matchMedia('(max-width:1023px)').matches ? '100' : S.mode === 'target' ? L.amtPhT : L.amtPhS;

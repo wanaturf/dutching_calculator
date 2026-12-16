@@ -123,14 +123,16 @@ function volState(o, v) {
 const defaults = () => {
   const d = detectRegion(), g = regOf(d.code);
   REG = g.code;
-  return Object.assign({ v: 3, vol: g.vol, reg: g.code, regAuto: true, lang: d.lang, cur: g.cur, theme: 'system', vols: {} }, volState(null, g.vol));
+  return Object.assign({ v: 3, vol: g.vol, reg: g.code, regAuto: true, lang: d.lang, cur: g.cur, theme: 'system', vshow: 'both', vfirst: '', vols: {} }, volState(null, g.vol));
 };
 
 function load() {
   try {
     const s = JSON.parse(localStorage.getItem(KEY));
     if (!s || typeof s !== 'object') return null;
-    const vol = s.vol === 'sport' ? 'sport' : 'turf';
+    /* 1.73 : volets affichés (les deux, ou un seul) et volet placé en premier ('' = celui de la région) */
+    const vshow = s.vshow === 'sport' || s.vshow === 'turf' ? s.vshow : 'both', vfirst = s.vfirst === 'sport' || s.vfirst === 'turf' ? s.vfirst : '';
+    const vol = vshow !== 'both' ? vshow : s.vol === 'sport' ? 'sport' : 'turf';
     let vols;
     if (s.v >= 3 && s.vols && typeof s.vols === 'object') vols = s.vols;
     else {
@@ -146,15 +148,19 @@ function load() {
     const reg = REGIONS.some(x => x.code === s.reg) ? s.reg : 'FR';
     REG = reg;
     ['turf', 'sport'].forEach(v => { if (vols[v] && !ODDS_FMTS.includes(vols[v].oddsFmt)) delete vols[v].oddsFmt; });
-    return Object.assign({ v: 3, vol, reg, regAuto: !!s.regAuto && REGIONS.some(x => x.code === s.reg), lang: LC[s.lang] ? s.lang : 'fr', cur: CURS[s.cur] ? s.cur : 'EUR', theme: s.theme === 'light' || s.theme === 'dark' ? s.theme : 'system', vols }, volState(vols[vol], vol));
+    return Object.assign({ v: 3, vol, reg, regAuto: !!s.regAuto && REGIONS.some(x => x.code === s.reg), lang: LC[s.lang] ? s.lang : 'fr', cur: CURS[s.cur] ? s.cur : 'EUR', theme: s.theme === 'light' || s.theme === 'dark' ? s.theme : 'system', vshow, vfirst, vols }, volState(vols[vol], vol));
   } catch (e) { return null; }
 }
 /* premier lancement : rien d'enregistré et présentation jamais vue */
 const TOUR_NEW = (() => { try { return !localStorage.getItem(KEY) && !localStorage.getItem('wanaturf.tour'); } catch (e) { return false; } })();
 let S = load() || defaults();
 const sp = () => S.vol === 'sport';
+/* 1.73 (demande d'Arnaud) : volet placé en premier (à gauche dans la barre du bas et dans l'en-tête du PC) : choisi dans les Réglages,
+   sinon celui de la région (la France s'ouvre sur Paris sportifs, donc Paris sportifs en premier). On rouvre toujours sur le dernier volet utilisé. */
+const firstVol = () => S.vfirst || regOf(S.reg).vol;
+const volShown = v => S.vshow === 'both' || S.vshow === v;
 const save = () => {
-  try { localStorage.setItem(KEY, JSON.stringify({ v: 3, vol: S.vol, reg: S.reg, regAuto: S.regAuto, lang: S.lang, cur: S.cur, theme: S.theme, vols: Object.assign({}, S.vols, { [S.vol]: pickVol(S) }) })); } catch (e) {}
+  try { localStorage.setItem(KEY, JSON.stringify({ v: 3, vol: S.vol, reg: S.reg, regAuto: S.regAuto, lang: S.lang, cur: S.cur, theme: S.theme, vshow: S.vshow, vfirst: S.vfirst, vols: Object.assign({}, S.vols, { [S.vol]: pickVol(S) }) })); } catch (e) {}
 };
 
 const $ = id => document.getElementById(id);

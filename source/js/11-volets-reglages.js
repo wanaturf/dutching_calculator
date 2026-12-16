@@ -13,13 +13,16 @@ window.addEventListener('resize', closeMenus);
 window.addEventListener('scroll', () => { if (!$('rowMenu').hidden || !$('sortMenu').hidden) closeMenus(); }, { passive: true });
 
 function setVol(v) {
-  if (S.vol === v) return;
+  if (S.vol === v || !volShown(v)) return;
   S.vols[S.vol] = pickVol(S);
   Object.assign(S, volState(S.vols[v], v));
   S.vol = v; document.documentElement.dataset.vol = v;
   clearTimeout(toastTimer); $('toast').hidden = true; undoFn = null;  // « Annuler » ne doit jamais remettre une liste dans l'autre volet
   closeMenus(); applyStatic(); renderRows(); update(); fitBlankRows();
 }
+/* 1.73 : « Inverser » sous Volets : l'autre volet passe en premier */
+function swapVols() { S.vfirst = firstVol() === 'sport' ? 'turf' : 'sport'; applyStatic(); save(); }
+$('vsHint').addEventListener('click', e => { if (e.target.closest('#vsSwap')) swapVols(); });
 $('tabbar').addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.dataset.vol) setVol(b.dataset.vol); });
 $('lockMini').addEventListener('click', () => $('lockTag').click());
 $('lockTag').addEventListener('click', () => { const r = S.rows.find(x => x.manual), el = r && document.querySelector(`.sel[data-id="${r.id}"] .man`); if (el) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.focus(); } });
@@ -116,6 +119,7 @@ document.addEventListener('click', e => {
   if (S[k] === v) return;
   if (k === 'oddsFmt') convertRows(S.rows, S.oddsFmt, v);
   S[k] = v;
+  if (k === 'vshow') { if (v !== 'both') setVol(v); applyStatic(); save(); return; }
   if (k === 'lang') renderAll(); else if (k === 'cur' || k === 'rnd') { applyStatic(); update(); } else if (k === 'oddsFmt') { applyStatic(); renderRows(); update(); } else { applyStatic(); save(); }
 });
 /* panneau « Décote » (pastille de la carte) */

@@ -136,7 +136,23 @@ const VC_LANG_ZH = '(?:轉|改|換|用|轉為|改為|換成)[\\s]*(?:法文|法�
 let VC_REGW = null;  // noms des régions dans toutes les langues, le plus long d'abord
 const vcRegW = () => VC_REGW || (VC_REGW = REGIONS.flatMap(g => Object.values(g.name).map(n => [vcKey(n).replace(/[-’']/g, ' '), g.code])).sort((a, b) => b[0].length - a[0].length));
 const vcEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ /g, '[\\s-]+');
+/* 1.73 : volets affichés et ordre (« seulement les paris sportifs », « masque le turf », « affiche les deux volets », « inverse les volets », « turf en premier ») */
+const VC_VSP = "(?:(?:les[\\s']+)?(?:paris|bets|betting|wetten|scommesse|apuestas)[\\s']+)?(?:sportifs?|sports?|sportwetten|sportive|deportivas|deportes|sportspel|sportsspill|體育)";
+const VC_VTF = "(?:(?:les[\\s']+)?(?:paris|bets|betting)[\\s']+)?(?:hippiques?|turf|horse[\\s']+racing|racing|courses?(?:[\\s']+de[\\s']+chevaux)?|pferdewetten|ippica|hipica|hastspel|hestespill|賽馬)";
+const VC_VART = "(?:(?:le|les|la|l|the|die|den|i|gli|il|los|las|el)[\\s']+)?(?:(?:volets?|onglets?|tabs?|reiter|bereiche?|sezion[ei]|schede|secci(?:on|ones)|pestanas?|flikar?|flikarna|faner?|fanene|版面)[\\s']+)?";
+const VC_VWAY = "(?:volets|onglets|tabs|reiter|bereiche|sezioni|schede|secciones|pestanas|flikar|flikarna|faner|fanene|版面)";
+const vcVolOf = m => new RegExp(VC_CB + '(?:' + VC_VSP + ')' + VC_CE, 'u').test(m) && !new RegExp(VC_CB + '(?:' + VC_VTF + ')' + VC_CE, 'u').test(m) ? 'sport' : 'turf';
 const VC_CMDS = [
+  ['vols', () => vcRe0("(?:(?:affiche|afficher|montre|garde|garder|show|keep|zeige|behalte|mostra|tieni|muestra|deja|visa|behall|vis|behold)[\\s']+)?(?:(?:moi|me)[\\s']+)?(?:seulement|uniquement|only|just|nur|solo|soltanto|bara|kun|只)[\\s']+" + VC_VART + "(?:" + VC_VSP + "|" + VC_VTF + ")"
+    + "|(?:" + VC_VSP + "|" + VC_VTF + ")[\\s']+(?:seulement|uniquement|only|nur|solo|soltanto|bara|kun)"
+    + "|(?:n[\\s']+)?(?:affiche|garde|montre)[\\s']+que[\\s']+" + VC_VART + "(?:" + VC_VSP + "|" + VC_VTF + ")"
+    + "|(?:masque|masquer|cache|cacher|enleve|enlever|retire|retirer|hide|remove|verstecke|ausblenden|blende|nascondi|oculta|ocultar|dolj|skjul|隱藏)[\\s']+" + VC_VART + "(?:" + VC_VSP + "|" + VC_VTF + ")(?:[\\s']+aus)?"
+    + "|(?:(?:affiche|afficher|montre|remets|remettre|show|zeige|mostra|muestra|visa|vis)[\\s']+)?(?:les[\\s']+|the[\\s']+|die[\\s']+)?(?:deux|2|both|beide|entrambe|entrambi|ambas|ambos|bada|begge|兩個)[\\s']+" + VC_VWAY
+    + "|(?:inverse|inverser|echange|echanger|swap|reverse|tausche|vertausche|inverti|invierte|bytt|byt[\\s']+plats[\\s']+pa|對調)[\\s']+(?:(?:l|le|les|la|the|die|i|gli|las)[\\s']+)?(?:(?:ordre|order|reihenfolge|ordine|orden)[\\s']+(?:(?:des|of|the|der|delle|dei|de|las)[\\s']+)*)?" + VC_VWAY
+    + "|(?:" + VC_VSP + "|" + VC_VTF + ")[\\s']+(?:en[\\s']+premier|d[\\s']+abord|first|zuerst|per[\\s']+prim[oa]|primero|forst|forst|排先)"),
+    m => /premier|abord|first|zuerst|prim|forst|排先/.test(m) ? 'f:' + vcVolOf(m) : /inverse|echange|swap|reverse|tausch|inverti|invierte|byt|對調/.test(m) ? 'swap'
+      : /masque|cache|enleve|retire|hide|remove|versteck|ausblend|blende|nascondi|oculta|dolj|skjul|隱藏/.test(m) ? (vcVolOf(m) === 'sport' ? 'turf' : 'sport')
+      : /(?:^|\s)(?:deux|2|both|beide|entramb[ei]|amb[ao]s|bada|begge)(?:\s|$)|兩個/.test(m) ? 'both' : vcVolOf(m)],
   ['stats', () => vcRe0("(?:(?:desactive|desactiver|desactives|coupe|couper|refuse|refuser|arrete|arreter|stoppe|disable|turn[\\s']+off|stop|deaktiviere|deaktivieren|disattiva|desactiva|stang[\\s']+av|sla[\\s']+av|active|activer|actives|reactive|reactiver|accepte|accepter|remets|enable|turn[\\s']+on|allow|aktiviere|aktivieren|attiva|activa|sla[\\s']+pa|(?:pas|plus|sans|no|without|keine|niente|sin|inga|ingen)(?:[\\s']+de)?)[\\s']+(?:(?:les|la|le|l|the|mes|my|die|le)[\\s']+)*)?(?:statistiques?|stats|statistics|mesure[\\s']+d[\\s']+audience|analytics|tracking|statistik(?:en)?|statistiche|estadisticas|statistikk|統計)(?:[\\s']+(?:anonymes?|anonymous|anonyme|anonime|anonimas|anonyma|anonym))?"),
     m => /desactiv|coupe|refus|arret|stopp|disable|off|stop|deaktiv|disattiva|desactiva|stang|sla av|^\s*(?:pas|plus|sans|no|without|keine|niente|sin|inga|ingen)\b/.test(m) ? false : /activ|accept|remets|enable|on\b|allow|aktiv|attiva|activa|sla pa/.test(m) ? true : 'open'],
   ['legal', () => vcRe("mentions?[\\s']+legales?(?:[\\s']+(?:et|and|·)[\\s']+(?:la[\\s']+)?(?:politique[\\s']+de[\\s']+)?confidentialite)?|(?:politique[\\s']+de[\\s']+)?confidentialite|vie[\\s']+privee|legal[\\s']+notice|privacy(?:[\\s']+policy)?|impressum|datenschutz|note[\\s']+legali|aviso[\\s']+legal|privacidad|integritet(?:spolicy)?|personvern|私隱|法律聲明"), () => true],
@@ -331,7 +347,7 @@ function parseVoice(text, o) {
     if (vcIs(x.key, 'act_share')) a = 'share'; else if (vcIs(x.key, 'act_set')) a = 'settings'; else if (vcIs(x.key, 'act_reload')) a = 'reload';
     const v = vcIs(x.key, 'vol_turf') ? 'turf' : vcIs(x.key, 'vol_sport') ? 'sport' : null;
     if (!a && !v) continue;
-    if (a) { if (!res.acts.includes(a)) res.acts.push(a); } else res.vol = v;
+    if (a) { if (!res.acts.includes(a)) res.acts.push(a); } else if (volShown(v)) res.vol = v;  // 1.73 : un volet masqué ne s'ouvre pas
     let b = i;  // « ouvre les réglages », « passe en paris sportifs », « partage les mises »
     const near = y => y && (y.k === 'w' || y.k === 'stake') && (isSkip(y) || VC_NEAR.includes(vcKey(y.w)));
     while (b > 0 && i - b < 3 && near(T[b - 1])) b--;
@@ -728,7 +744,7 @@ function vcFill() {
   toast(R.fresh ? VT().filled(n) : R.clear && !n && !R.rows.length ? t().cleared : VT().apply + ' ✓', () => { if (S.vol !== vol) return; const b = JSON.parse(before); S.rows = b.rows.map(r => Object.assign(r, { id: ++uid })); S.mode = b.mode; S.total = b.total; S.target = b.target; S.commOn = b.commOn; S.rate = b.rate; applyStatic(); renderRows(); update(); });
 }
 /* 1.68 : libellé, réglages, verrou et ouvertures des commandes de toute l'appli (vcCmds) */
-const VC_SETS = ['theme', 'lang', 'cur', 'fmt', 'rnd', 'reg', 'min', 'stats'], VC_LATER = ['legal', 'rg', 'install', 'tour', 'win', 'sort', 'min', 'stats'];
+const VC_SETS = ['vols', 'theme', 'lang', 'cur', 'fmt', 'rnd', 'reg', 'min', 'stats'], VC_LATER = ['legal', 'rg', 'install', 'tour', 'win', 'sort', 'min', 'stats'];
 const vcSortLab = k => { const L = t(); return k === 'odds' ? L.sOdds : k === 'stake' ? L.sStake : k === 'name' ? L.sName : L.sNum; };
 const vcBtnTxt = (k, v) => { const b = document.querySelector(`[data-set="${k}"][data-val="${v}"]`); return b ? b.textContent.trim() : v; };
 function vcCmdLab(c) {
@@ -740,6 +756,7 @@ function vcCmdLab(c) {
     case 'install': return $('instBtn').hidden ? { t: U.noInst, ko: true } : { t: $('instBtnT').textContent.trim() };
     case 'tour': return { t: L.how };
     case 'win': return { t: U.win };
+    case 'vols': return { t: L.vols + ' : ' + (v === 'both' ? L.vBoth : v === 'swap' ? L.vsSwap : v[0] === 'f' ? L.vsFirst(v === 'f:sport' ? L.volSport : L.volTurf) : v === 'sport' ? L.volSport : L.volTurf) };
     case 'theme': return { t: L.theme + ' : ' + L[v] };
     case 'lang': return { t: L.language + ' : ' + LANG_NAMES[v] };
     case 'cur': return { t: L.currency + ' : ' + vcBtnTxt('cur', v) };
@@ -758,7 +775,8 @@ function vcCmdLab(c) {
 function vcRunSet(R) {
   const click = (k, v) => { const b = document.querySelector(`[data-set="${k}"][data-val="${v}"]`); if (b) b.click(); };
   R.cmds.forEach(c => {
-    if (c.k === 'theme') click('theme', c.v);
+    if (c.k === 'vols') { if (c.v === 'swap') swapVols(); else if (c.v[0] === 'f') { S.vfirst = c.v.slice(2); applyStatic(); save(); } else click('vshow', c.v); }
+    else if (c.k === 'theme') click('theme', c.v);
     else if (c.k === 'cur') click('cur', c.v);
     else if (c.k === 'fmt') click('oddsFmt', c.v);
     else if (c.k === 'rnd') click('rnd', c.v);

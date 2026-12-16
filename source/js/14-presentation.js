@@ -170,13 +170,17 @@ function openTour(from) {
 }
 function closeTour() {
   if (!tourOn()) return;
+  mz('presentation', { etape: tourStep >= 3 ? 'terminee' : 'passee', ecran: String(tourStep + 1), essai: tourTried ? 'oui' : 'non' });
+  tourTried = false;
   $('tour').hidden = true; document.documentElement.classList.remove('touring');
   try { localStorage.setItem(TOUR_KEY, '1'); } catch (e) {}
   if (tourFrom) tourFrom.focus({ preventScroll: true });
   else setTimeout(() => swipeHint() || voiceHint(), 900);  // premier lancement : l'indice des gestes vient après la présentation
 }
 /* « Essayer avec l'exemple » : remplit la liste du volet affiché (100 en mise fixe, sans commission), avec « Annuler » pendant 3 s */
+let tourTried = false;
 function tourTry() {
+  tourTried = true;
   const before = JSON.stringify({ rows: S.rows, mode: S.mode, total: S.total, commOn: S.commOn }), vol = S.vol;
   S.rows = TOUR_PICKS[S.vol].map(([a, o]) => Object.assign(newRow(), sp() ? { name: a } : { num: a }, { odds: tOdds(o) }));
   S.mode = 'stake'; S.total = '100'; S.commOn = false;

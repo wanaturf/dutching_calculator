@@ -95,7 +95,7 @@ function endDrag(cancel) {
   d.cards.forEach(el => { el.style.transform = ''; });
   d.art.classList.remove('lift', 'drag'); d.ph.remove();
   rowsEl.classList.remove('dragging'); document.body.classList.remove('dragging');
-  if (!cancel) moveRow(d.from, d.to);
+  if (!cancel) { moveRow(d.from, d.to); mz('fonction', { f: 'deplacer_ligne' }, 'f-deplacer'); }
 }
 const lpStop = () => { if (lp) { clearTimeout(lp.t); lp = null; } };
 rowsEl.addEventListener('pointerdown', e => {

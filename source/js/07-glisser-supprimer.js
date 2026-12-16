@@ -134,7 +134,7 @@ function removeRow(i) {
   const before = JSON.stringify(S.rows), vol = S.vol;
   if (S.vol !== 'sport') S.rows.forEach((r, k) => { if (!r.num) r.num = String(k + 1); });
   S.rows.splice(i, 1);
-  renderRows(); update();
+  renderRows(); update(); mz('fonction', { f: 'supprimer_ligne' }, 'f-suppr');
   toast(t().removed, () => { if (S.vol !== vol) return; S.rows = JSON.parse(before).map(r => Object.assign(r, { id: ++uid })); renderRows(); update(); });
 }
 rowsEl.addEventListener('pointerup', e => swipeEnd(e, false));

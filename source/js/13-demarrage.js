@@ -221,6 +221,7 @@ async function doInstall(from) {
     const p = deferredPrompt; deferredPrompt = null; closeInvite(false);
     p.prompt();  // fenêtre d'installation du navigateur
     let ok = false; try { ok = (await p.userChoice).outcome === 'accepted'; } catch (e) {}
+    mz('installation', { etape: ok ? 'acceptee' : 'refusee', depuis: from || '' });
     if (ok) { installed = true; installText(); } else if (from !== 'set') instRefused();
     return;
   }
@@ -237,14 +238,14 @@ function inviteTry() {
   if (!inviteReady()) return;
   const a = document.activeElement, busy = !$('scrim').hidden || (typeof tourOn === 'function' && tourOn()) || (a && a.matches && a.matches('input,textarea')) || document.visibilityState !== 'visible' || ($('splash') && $('splash').isConnected);
   if (busy) { inviteTimer = setTimeout(inviteTry, 3000); return; }
-  invited = true; openInvite();
+  invited = true; openInvite(); mz('installation', { etape: 'fenetre_affichee', navigateur: BR_OPEN ? 'integre' : 'ok' });
 }
 if (canOffer) setInterval(() => { if (!inviteTimer && inviteReady()) inviteTimer = setTimeout(inviteTry, 2500); }, 1000);
 if (PWA && window.self === window.top) {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
   if (canOffer) {
     window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; });
-    window.addEventListener('appinstalled', () => { installed = true; deferredPrompt = null; closeInvite(false); closeGuide(); installText(); });
+    window.addEventListener('appinstalled', () => { mz('installation', { etape: 'installee' }); installed = true; deferredPrompt = null; closeInvite(false); closeGuide(); installText(); });
   }
 }
 $('idGo').addEventListener('click', () => { if (dlgMode === 'open') openOutside(); else doInstall('dlg'); });

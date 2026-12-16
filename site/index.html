@@ -944,6 +944,11 @@ body.navhide .toast,body.navhide .copybox{bottom:calc(var(--th,190px) - var(--nh
 .lg-upd{margin-top:8px!important;padding-top:10px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}
 .lg-line{border:0;background:none;padding:6px 8px;color:var(--muted);font:500 12.5px/1.2 'Barlow',sans-serif;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
 @media (min-width:1024px){.lgsheet{width:560px!important;max-height:min(80vh,760px)}}
+/* 1.66 : interrupteur « Statistiques anonymes » */
+.lg-stats{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 6px 8px 12px;border:1px solid var(--line);border-radius:12px}
+.lg-stats span{display:grid;gap:1px}
+.lg-stats b{font-weight:600;color:var(--ink)}
+.lg-stats small{font-size:12.5px;color:var(--muted)}
 </style>
 <!-- Présentation du dutching (1.11) : 4 écrans au premier lancement, relançable dans les Réglages (« Comment ça marche ? »).
      Plein écran sur téléphone et tablette, fenêtre centrée sur PC. Exemple chiffré : 100 sur les cotes 4, 5 et 20 (Turf) ou 5, 5 et 10 (Sport),
@@ -1274,7 +1279,7 @@ if (typeof module !== 'undefined') module.exports = WTEngine;
 <script>
 {
 const KEY = 'wanaturf.v1';
-const APPVER = { v: '1.65', d: '2026-12-16' };
+const APPVER = { v: '1.66', d: '2026-12-16' };
 const dchipTxt = (c, on) => on ? t().cut + ' ' + cutTxt(c) : t().cut;
 const cutTxt = c => (c > 0 ? '−' : '') + Math.round(c * 100) + lc().pct;
 const CLOTH = [['#D7263D','#fff'],['#F2F2EE','#111'],['#1F5FBF','#fff'],['#F6D02F','#111'],['#1E8A4C','#fff'],['#141414','#F6D02F'],['#F28C28','#111'],['#F4A6C1','#111'],['#2BB3B1','#111'],['#6B3FA0','#fff'],['#A3A8AE','#6E0B1C'],['#B5D334','#111'],['#7A4A2A','#fff'],['#7B1E3A','#F6D02F'],['#C8B88A','#111'],['#8EC5F0','#7A0F22'],['#22337A','#fff'],['#1F4D2B','#F6D02F'],['#3B5BDB','#fff'],['#D4A017','#111']];
@@ -2448,7 +2453,7 @@ function removeRow(i) {
   const before = JSON.stringify(S.rows), vol = S.vol;
   if (S.vol !== 'sport') S.rows.forEach((r, k) => { if (!r.num) r.num = String(k + 1); });
   S.rows.splice(i, 1);
-  renderRows(); update();
+  renderRows(); update(); mz('fonction', { f: 'supprimer_ligne' }, 'f-suppr');
   toast(t().removed, () => { if (S.vol !== vol) return; S.rows = JSON.parse(before).map(r => Object.assign(r, { id: ++uid })); renderRows(); update(); });
 }
 rowsEl.addEventListener('pointerup', e => swipeEnd(e, false));
@@ -2564,7 +2569,7 @@ function endDrag(cancel) {
   d.cards.forEach(el => { el.style.transform = ''; });
   d.art.classList.remove('lift', 'drag'); d.ph.remove();
   rowsEl.classList.remove('dragging'); document.body.classList.remove('dragging');
-  if (!cancel) moveRow(d.from, d.to);
+  if (!cancel) { moveRow(d.from, d.to); mz('fonction', { f: 'deplacer_ligne' }, 'f-deplacer'); }
 }
 const lpStop = () => { if (lp) { clearTimeout(lp.t); lp = null; } };
 rowsEl.addEventListener('pointerdown', e => {
@@ -3449,6 +3454,7 @@ async function doInstall(from) {
     const p = deferredPrompt; deferredPrompt = null; closeInvite(false);
     p.prompt();  // fenêtre d'installation du navigateur
     let ok = false; try { ok = (await p.userChoice).outcome === 'accepted'; } catch (e) {}
+    mz('installation', { etape: ok ? 'acceptee' : 'refusee', depuis: from || '' });
     if (ok) { installed = true; installText(); } else if (from !== 'set') instRefused();
     return;
   }
@@ -3465,14 +3471,14 @@ function inviteTry() {
   if (!inviteReady()) return;
   const a = document.activeElement, busy = !$('scrim').hidden || (typeof tourOn === 'function' && tourOn()) || (a && a.matches && a.matches('input,textarea')) || document.visibilityState !== 'visible' || ($('splash') && $('splash').isConnected);
   if (busy) { inviteTimer = setTimeout(inviteTry, 3000); return; }
-  invited = true; openInvite();
+  invited = true; openInvite(); mz('installation', { etape: 'fenetre_affichee', navigateur: BR_OPEN ? 'integre' : 'ok' });
 }
 if (canOffer) setInterval(() => { if (!inviteTimer && inviteReady()) inviteTimer = setTimeout(inviteTry, 2500); }, 1000);
 if (PWA && window.self === window.top) {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
   if (canOffer) {
     window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; });
-    window.addEventListener('appinstalled', () => { installed = true; deferredPrompt = null; closeInvite(false); closeGuide(); installText(); });
+    window.addEventListener('appinstalled', () => { mz('installation', { etape: 'installee' }); installed = true; deferredPrompt = null; closeInvite(false); closeGuide(); installText(); });
   }
 }
 $('idGo').addEventListener('click', () => { if (dlgMode === 'open') openOutside(); else doInstall('dlg'); });
@@ -3726,13 +3732,17 @@ function openTour(from) {
 }
 function closeTour() {
   if (!tourOn()) return;
+  mz('presentation', { etape: tourStep >= 3 ? 'terminee' : 'passee', ecran: String(tourStep + 1), essai: tourTried ? 'oui' : 'non' });
+  tourTried = false;
   $('tour').hidden = true; document.documentElement.classList.remove('touring');
   try { localStorage.setItem(TOUR_KEY, '1'); } catch (e) {}
   if (tourFrom) tourFrom.focus({ preventScroll: true });
   else setTimeout(() => swipeHint() || voiceHint(), 900);  // premier lancement : l'indice des gestes vient après la présentation
 }
 /* « Essayer avec l'exemple » : remplit la liste du volet affiché (100 en mise fixe, sans commission), avec « Annuler » pendant 3 s */
+let tourTried = false;
 function tourTry() {
+  tourTried = true;
   const before = JSON.stringify({ rows: S.rows, mode: S.mode, total: S.total, commOn: S.commOn }), vol = S.vol;
   S.rows = TOUR_PICKS[S.vol].map(([a, o]) => Object.assign(newRow(), sp() ? { name: a } : { num: a }, { odds: tOdds(o) }));
   S.mode = 'stake'; S.total = '100'; S.commOn = false;
@@ -4260,7 +4270,7 @@ function vcPaintMic() {
 }
 function vcStart() {
   const V = VT();
-  if (!SR) { vcMsg(V.none, true); return; }
+  if (!SR) { vcMsg(V.none, true); mz('dictee', { etape: 'echec', cause: 'non_disponible' }); return; }
   if (!navigator.onLine) { vcMsg(V.offline, true); return; }
   try { if (vcRec) vcRec.abort(); } catch (e) {}
   vcErr = '';
@@ -4272,12 +4282,13 @@ function vcStart() {
   clearTimeout(vcWatch); vcWatch = setTimeout(() => { if (started || vcRec !== r) return; r.onerror = r.onend = r.onresult = null; vcRec = null; try { r.abort(); } catch (e) {} vcKbd(); }, 3000);
   r.onstart = () => { started = true; clearTimeout(vcWatch); vcOn = true; vcPaintMic(); vcMsg(V.listen); };
   r.onresult = e => { let s = ''; for (let i = 0; i < e.results.length; i++) s += e.results[i][0].transcript; $('vcText').value = s.trim(); vcShow(); };
-  r.onerror = e => { vcErr = e.error; clearTimeout(vcWatch); if (!['no-speech', 'aborted'].includes(e.error)) { vcKbd(e.error === 'not-allowed' ? V.denied : e.error === 'network' ? V.offline : ''); return; } vcMsg(e.error === 'not-allowed' ? V.denied : e.error === 'service-not-allowed' || e.error === 'language-not-supported' ? V.none : e.error === 'no-speech' ? V.silent : e.error === 'network' ? V.offline : e.error === 'aborted' ? V.again : V.fail, e.error !== 'aborted'); };
+  r.onerror = e => { vcErr = e.error; if (e.error !== 'aborted') mz('dictee', { etape: 'echec', cause: String(e.error || '?') }); clearTimeout(vcWatch); if (!['no-speech', 'aborted'].includes(e.error)) { vcKbd(e.error === 'not-allowed' ? V.denied : e.error === 'network' ? V.offline : ''); return; } vcMsg(e.error === 'not-allowed' ? V.denied : e.error === 'service-not-allowed' || e.error === 'language-not-supported' ? V.none : e.error === 'no-speech' ? V.silent : e.error === 'network' ? V.offline : e.error === 'aborted' ? V.again : V.fail, e.error !== 'aborted'); };
   r.onend = () => { vcOn = false; vcPaintMic(); if (!vcErr) vcMsg(V.again); if (vcRec === r) vcRec = null; };
   try { r.start(); } catch (e) { clearTimeout(vcWatch); vcKbd(); }
 }
 let vcWatch = 0;
 function vcKbd(first) {  // passer au micro du clavier
+  mz('dictee', { etape: 'micro_du_clavier' });
   vcOn = false; vcPaintMic();
   vcMsg((first ? first + ' ' : '') + VU().kbd, !!first);
   $('vcSt').classList.add('kbd');
@@ -4351,6 +4362,7 @@ function closeVoice() {
 }
 function vcFill() {
   if (!vcRes) return;
+  mz('dictee', { etape: 'remplie', langue: S.lang, volet: vcRes.vol || S.vol });
   if (vcRes.vol && vcRes.vol !== S.vol) { setVol(vcRes.vol); vcRes = parseVoice($('vcText').value); }  // 1.52 : changer de volet d'abord
   const R = vcRes, before = JSON.stringify({ rows: S.rows, mode: S.mode, total: S.total, target: S.target, commOn: S.commOn, rate: S.rate }), vol = S.vol;
   const setMods = (row, r) => {
@@ -4432,6 +4444,7 @@ function endVoiceHint() { if (!vhRun) return; clearTimeout(vhRun); vhRun = null;
 document.addEventListener('pointerdown', endVoiceHint, true);
 window.__parseVoice = parseVoice;  // pour les tests
 
+/* 1.66 : section « Mesure d’audience » (Umami) et interrupteur « Statistiques anonymes » ; voir 17-mesure.js. */
 /* 1.64 : « Mentions légales et confidentialité ». Lien discret sous le crédit : en bas des Réglages (téléphone) et dans le pied de page (PC),
    pour que les Réglages tiennent toujours sans défiler à 360 × 740.
    Textes en français et en anglais ; les autres langues affichent l'anglais en attendant une traduction relue.
@@ -4449,42 +4462,50 @@ function lgData() {
   const CF_EN = 'Cloudflare, Inc., 101 Townsend Street, San Francisco, CA 94107, USA · [cloudflare.com](https://www.cloudflare.com)';
   return {
     fr: {
-      t: 'Mentions légales et confidentialité', line: 'Mentions légales · Confidentialité',
+      t: 'Mentions légales et confidentialité', line: 'Mentions légales · Confidentialité', stats: 'Statistiques anonymes', statsOn: 'Activées', statsOff: 'Désactivées',
       todoEditor: '', todoContact: 'adresse e-mail de contact à compléter',
       anon: 'WanaCreations, éditeur particulier, à titre non professionnel. Conformément à l’article 1-1, II de la loi n° 2004-575 du 21 juin 2004 (LCEN), son identité a été communiquée à l’hébergeur.',
       named: n => `${n}, particulier, sous la signature WanaCreations.`,
       upd: d => `Dernière mise à jour : ${d}`,
       sec: [
-        ['En bref', ['Equilibet est une calculatrice. Elle ne prend aucun pari, ne demande aucun compte, n’affiche aucune publicité et ne dépose aucun cookie. Tes listes et tes réglages restent sur ton appareil.']],
+        ['En bref', ['Equilibet est une calculatrice. Elle ne prend aucun pari, ne demande aucun compte, n’affiche aucune publicité et ne dépose aucun cookie. Tes listes et tes réglages restent sur ton appareil. Seules des statistiques anonymes d’utilisation sont envoyées, et tu peux les couper.']],
         ['Éditeur', ['{editor}', 'Contact : {contact}']],
         ['Hébergeur', [CF]],
         ['Ce que fait Equilibet', ['Equilibet calcule la répartition des mises entre plusieurs sélections (dutching). Elle ne prend aucun pari, ne gère aucun argent et n’est liée à aucun opérateur de paris.', 'Les résultats sont donnés à titre indicatif : vérifie tes mises chez ton opérateur avant de jouer. L’éditeur ne peut pas être tenu responsable d’une perte liée à l’usage de l’appli.', 'Les paris sont interdits aux mineurs. Jouer comporte des risques : endettement, dépendance… Besoin d’aide ? Ouvre « Jeu responsable » dans les Réglages.']],
-        ['Ce qui reste sur ton appareil', ['Tes réglages (langue, monnaie, région, thème…), tes listes en cours et l’appli elle-même (pour marcher sans connexion) sont gardés dans le stockage de ton navigateur. Rien de tout cela n’est envoyé à l’éditeur.', 'Ce stockage sert uniquement au fonctionnement de l’appli : il ne demande donc pas ton accord. Pour tout effacer, supprime les données du site dans ton navigateur, ou désinstalle l’appli.']],
+        ['Ce qui reste sur ton appareil', ['Tes réglages (langue, monnaie, région, thème…), tes listes en cours et l’appli elle-même (pour marcher sans connexion) sont gardés dans le stockage de ton navigateur. Tes listes ne sont jamais envoyées. Seuls quelques réglages (volet, langue, région, monnaie, thème, format des cotes) figurent dans les statistiques anonymes décrites plus bas.', 'Ce stockage sert au fonctionnement de l’appli et à la mesure d’audience anonyme : il ne demande donc pas ton accord. Pour tout effacer, supprime les données du site dans ton navigateur, ou désinstalle l’appli.']],
         ['Hébergement', ['Comme pour tout site, l’hébergeur reçoit ton adresse IP pour t’envoyer les pages de l’appli. Il la traite selon sa propre politique : [cloudflare.com/privacypolicy](https://www.cloudflare.com/privacypolicy/). L’éditeur ne s’en sert pas pour t’identifier.']],
         ['Dictée vocale', ['Seulement si tu touches le micro : ton navigateur utilise son propre service de reconnaissance vocale, celui de Google (Chrome, Android) ou d’Apple (Safari, iPhone). Ta voix peut leur être envoyée pour être transcrite, selon leurs règles : [policies.google.com/privacy](https://policies.google.com/privacy) et [apple.com/legal/privacy](https://www.apple.com/legal/privacy/). Equilibet ne reçoit que le texte, qui reste sur ton appareil.']],
         ['Partage', ['L’image et le texte de tes mises sont fabriqués sur ton appareil. Ils ne partent que vers l’appli que tu choisis (messagerie, presse-papiers…).']],
-        ['Mesure d’audience', ['Aucune pour l’instant. Si elle est ajoutée, elle sera anonyme et sans cookie, et cette page sera mise à jour.']],
-        ['Tes droits', ['L’éditeur ne garde aucune donnée sur toi. Tu peux tout de même écrire à l’adresse de contact pour toute question (règlement européen RGPD et loi Informatique et Libertés). Tu peux aussi saisir la CNIL : [cnil.fr](https://www.cnil.fr).']],
+        ['Mesure d’audience', [
+          'Pour savoir quelles fonctions servent vraiment et repérer les bugs, Equilibet envoie des statistiques anonymes à Umami (Umami Software, Inc.), qui les héberge dans l’Union européenne : ouverture de l’appli, fonctions et réglages utilisés (volet, dictée, partage, installation…), erreurs de l’appli et durée de la visite.',
+          'Ton adresse IP sert seulement à trouver ton pays : elle n’est pas conservée. Ton navigateur, ton système et la taille de ton écran servent à classer les visites. Aucun cookie et aucun identifiant : l’appli garde seulement, sur ton appareil, la date de ta première ouverture, pour savoir si tu es nouveau ou de retour. Seule une durée approximative est envoyée (par exemple « 8 à 30 jours »). Jamais tes cotes, tes montants, tes noms de sélections ni ce que tu dictes.',
+          'Rien n’est envoyé sans connexion, ni si ton navigateur demande à ne pas être suivi. Les statistiques sont gardées 6 mois. Règles d’Umami : [umami.is/privacy](https://umami.is/privacy). Tu peux refuser à tout moment :',
+          '{stats}']],
+        ['Tes droits', ['L’éditeur ne garde aucune donnée qui permette de t’identifier. Tu peux tout de même écrire à l’adresse de contact pour toute question (règlement européen RGPD et loi Informatique et Libertés). Tu peux aussi saisir la CNIL : [cnil.fr](https://www.cnil.fr).']],
         ['Propriété intellectuelle', ['Le nom Equilibet, les logos Equilibet et WanaCreations, les textes, le graphisme et le code de l’appli appartiennent à l’éditeur. Toute reproduction sans accord est interdite. Les polices Barlow sont sous licence SIL Open Font License.']]
       ]
     },
     en: {
-      t: 'Legal notice and privacy', line: 'Legal notice · Privacy',
+      t: 'Legal notice and privacy', line: 'Legal notice · Privacy', stats: 'Anonymous statistics', statsOn: 'On', statsOff: 'Off',
       todoEditor: '', todoContact: 'contact email to be added',
       anon: 'WanaCreations, a private individual publishing on a non-commercial basis. In accordance with article 1-1, II of French law no. 2004-575 of 21 June 2004 (LCEN), their identity has been provided to the host.',
       named: n => `${n}, a private individual, under the WanaCreations name.`,
       upd: d => `Last updated: ${d}`,
       sec: [
-        ['In short', ['Equilibet is a calculator. It takes no bets, needs no account, shows no ads and sets no cookies. Your lists and settings stay on your device.']],
+        ['In short', ['Equilibet is a calculator. It takes no bets, needs no account, shows no ads and sets no cookies. Your lists and settings stay on your device. Only anonymous usage statistics are sent, and you can turn them off.']],
         ['Publisher', ['{editor}', 'Contact: {contact}']],
         ['Host', [CF_EN]],
         ['What Equilibet does', ['Equilibet works out how to split your stakes across several selections (dutching). It takes no bets, handles no money and is not linked to any betting operator.', 'Results are for guidance only: check your stakes with your operator before you bet. The publisher cannot be held liable for any loss arising from use of the app.', 'Betting is for adults only and carries risks, including debt and addiction. Need help? Open “Responsible gambling” in Settings.']],
-        ['What stays on your device', ['Your settings (language, currency, region, theme…), your current lists and the app itself (so it works offline) are kept in your browser’s storage. None of this is sent to the publisher.', 'This storage is only used to make the app work, so it does not need your consent. To erase everything, clear this site’s data in your browser or uninstall the app.']],
+        ['What stays on your device', ['Your settings (language, currency, region, theme…), your current lists and the app itself (so it works offline) are kept in your browser’s storage. Your lists are never sent. Only a few settings (section, language, region, currency, theme, odds format) are included in the anonymous statistics described below.', 'This storage is only used to make the app work and for anonymous audience measurement, so it does not need your consent. To erase everything, clear this site’s data in your browser or uninstall the app.']],
         ['Hosting', ['As with any website, the host receives your IP address in order to send you the app’s pages. It handles it under its own policy: [cloudflare.com/privacypolicy](https://www.cloudflare.com/privacypolicy/). The publisher does not use it to identify you.']],
         ['Voice dictation', ['Only when you tap the microphone: your browser uses its own speech recognition service, from Google (Chrome, Android) or Apple (Safari, iPhone). Your voice may be sent to them to be transcribed, under their rules: [policies.google.com/privacy](https://policies.google.com/privacy) and [apple.com/legal/privacy](https://www.apple.com/legal/privacy/). Equilibet only receives the text, which stays on your device.']],
         ['Sharing', ['The image and text of your stakes are made on your device. They only go to the app you pick (messaging, clipboard…).']],
-        ['Audience measurement', ['None for now. If it is added, it will be anonymous and cookie-free, and this page will be updated.']],
-        ['Your rights', ['The publisher keeps no data about you. You can still write to the contact address with any question (EU General Data Protection Regulation). You can also contact your data protection authority, in France the CNIL: [cnil.fr](https://www.cnil.fr).']],
+        ['Audience measurement', [
+          'To see which features are really used and to spot bugs, Equilibet sends anonymous statistics to Umami (Umami Software, Inc.), which stores them in the European Union: app launches, features and settings used (section, dictation, sharing, installation…), app errors and visit length.',
+          'Your IP address is only used to find your country and is not kept. Your browser, system and screen size are used to group visits. No cookies and no identifier: the app only keeps, on your device, the date you first opened it, to tell whether you are new or returning. Only an approximate length of time is sent (for example “8 to 30 days”). Never your odds, amounts, selection names or what you dictate.',
+          'Nothing is sent while you are offline, or if your browser asks not to be tracked. Statistics are kept for 6 months. Umami’s policy: [umami.is/privacy](https://umami.is/privacy). You can opt out at any time:',
+          '{stats}']],
+        ['Your rights', ['The publisher keeps no data that could identify you. You can still write to the contact address with any question (EU General Data Protection Regulation). You can also contact your data protection authority, in France the CNIL: [cnil.fr](https://www.cnil.fr).']],
         ['Intellectual property', ['The Equilibet name, the Equilibet and WanaCreations logos, and the app’s text, design and code belong to the publisher. Any reproduction without permission is prohibited. The Barlow fonts are under the SIL Open Font License.']]
       ]
     }
@@ -4492,6 +4513,7 @@ function lgData() {
 }
 /* texte avec liens [libellé](https://…) et repères {editor} {contact} → nœuds DOM (jamais d'innerHTML) */
 function lgPara(txt, L, I) {
+  if (txt === '{stats}') return lgStats(L);
   const p = document.createElement('p');
   const todo = s => Object.assign(document.createElement('mark'), { className: 'lg-todo', textContent: s });
   txt.split(/(\[[^\]]+\]\(https:\/\/[^)]+\)|\{editor\}|\{contact\})/).forEach(bit => {
@@ -4517,6 +4539,21 @@ function lgText() {
   const [y, mo, d] = I.updated.split('-');
   body.append(Object.assign(document.createElement('p'), { className: 'lg-upd', textContent: L.upd(new Date(+y, mo - 1, +d).toLocaleDateString(lc().html || 'fr', { day: 'numeric', month: 'long', year: 'numeric' })) }));
 }
+/* 1.66 : interrupteur « Statistiques anonymes » (droit d'opposition) : wanaturf.stats = '0' (refusé) ou '1' (accepté) */
+function lgStats(L) {
+  const row = document.createElement('div'); row.className = 'lg-stats';
+  const on = mzPref(), txt = document.createElement('span');
+  txt.append(Object.assign(document.createElement('b'), { textContent: L.stats }), Object.assign(document.createElement('small'), { textContent: on ? L.statsOn : L.statsOff }));
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'sw'; b.id = 'lgStats';
+  b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', L.stats);
+  b.append(document.createElement('span')); b.firstChild.append(document.createElement('i'));
+  b.addEventListener('click', () => {
+    const v = !mzPref(); try { localStorage.setItem('wanaturf.stats', v ? '1' : '0'); } catch (e) {}
+    b.setAttribute('aria-pressed', String(v)); txt.lastChild.textContent = v ? L.statsOn : L.statsOff;
+  });
+  row.append(txt, b);
+  return row;
+}
 /* ouverture et fermeture : même logique que « Jeu responsable » (depuis les Réglages, la fenêtre les remplace) */
 let lgFrom = null, lgScrim = false, lgUnder = false;
 function openLG(from) {
@@ -4538,6 +4575,144 @@ $('lgLine').addEventListener('click', () => openLG($('lgLine')));
 $('lgClose').addEventListener('click', () => closeLG());
 $('scrim').addEventListener('click', () => { if (!$('lgSheet').hidden) closeLG(true); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('lgSheet').hidden) { e.stopImmediatePropagation(); closeLG(); } }, true);
+/* 1.66 : mesure d'audience anonyme (Umami Cloud, liste des événements validée par Arnaud le 16/12/2026).
+   Pas de script externe : l'appli envoie elle-même de petits messages JSON à Umami (même format que leur traceur).
+   Umami en déduit pays (adresse IP jetée ensuite), système, navigateur, appareil, langue, visites et durée.
+   Jamais envoyé : cotes, montants, noms d'issues ou de chevaux, texte dicté.
+   Rien n'est envoyé : dans apercu.html (PWA faux), sans identifiant de site (MZ_SITE vide), hors connexion (pas de file d'attente),
+   si le navigateur demande « ne pas me suivre » (Do Not Track, Global Privacy Control), ou si l'utilisateur a coupé
+   « Statistiques anonymes » dans Mentions légales · Confidentialité (clé wanaturf.stats = '0' ; '1' = accepté malgré Do Not Track).
+   Ce morceau est lu en dernier : les autres morceaux appellent mz() (fonction remontée en tête du bloc) ; les envois partent
+   au plus tôt après la fin du script (setTimeout), quand toutes les constantes existent. */
+function mzSite() { return 'b01ab16d-36ac-4261-9e28-0824e7fc8ed7'; }  // Website ID du site Equilibet dans Umami Cloud (public, pas secret)
+const MZ_URL = 'https://cloud.umami.is/api/send';
+var mzQ, mzSent, mzReady;  // var sans valeur : pas d'erreur si mz() est appelé avant cette ligne
+function mzPref() {
+  let v = null; try { v = localStorage.getItem('wanaturf.stats'); } catch (e) {}
+  if (v === '0') return false;
+  if (v === '1') return true;
+  return !(navigator.doNotTrack === '1' || window.doNotTrack === '1' || navigator.globalPrivacyControl === true);
+}
+/* rien depuis l'ordinateur de travail (localhost, 127.0.0.1 : tests d'interface), sauf pour le test de la mesure (clé wanaturf.mzlocal) */
+function mzLocal() { if (!/^(localhost|127\.|\[::1\]|$)/.test(location.hostname)) return false; try { return localStorage.getItem('wanaturf.mzlocal') !== '1'; } catch (e) { return true; } }
+function mzOn() { return !!(PWA && mzSite() && window.self === window.top && !mzLocal() && mzPref()); }
+/* name vide = page vue ; once = clé : une seule fois par visite */
+function mz(name, data, once) {
+  try {
+    if (once) { mzSent = mzSent || new Set(); if (mzSent.has(once)) return; mzSent.add(once); }
+    (mzQ = mzQ || []).push([name || '', data || null, Date.now()]);
+    if (mzReady) setTimeout(mzFlush, 0);
+  } catch (e) {}
+}
+function mzFlush() {
+  const q = mzQ || []; mzQ = [];
+  if (!q.length || !mzOn() || !navigator.onLine) return;  // hors connexion : on oublie, rien n'est gardé
+  const base = {
+    website: mzSite(), hostname: location.hostname, url: location.pathname || '/', title: 'Equilibet',
+    language: navigator.language || '', screen: (screen.width || 0) + 'x' + (screen.height || 0)
+  };
+  q.forEach(([name, data]) => {
+    const p = Object.assign({}, base);
+    if (name) { p.name = name.slice(0, 50); if (data) p.data = data; }
+    else if (document.referrer && !document.referrer.startsWith(location.origin)) p.referrer = document.referrer;
+    try { fetch(MZ_URL, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'event', payload: p }) }).catch(() => {}); } catch (e) {}
+  });
+}
+const mzWide = () => window.matchMedia('(min-width:1024px)').matches;
+const mzApp = () => { try { return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) { return false; } };
+const mzRows = n => n <= 2 ? '2' : n <= 4 ? '3-4' : n <= 7 ? '5-7' : n <= 12 ? '8-12' : '13+';
+/* ouverture : une page vue + l'état des réglages */
+/* nouveau ou revenu (validé par Arnaud le 16/12) : seule la date du premier lancement est gardée sur l'appareil (clé wanaturf.first,
+   au jour près) ; on n'envoie que la tranche d'ancienneté, jamais la date ni aucun identifiant.
+   Ceux qui utilisaient l'appli avant la 1.66 n'ont pas de date : « revenu », ancienneté « avant 1.66 ». */
+let mzNew = null;
+function mzAge() {
+  let f = null; try { f = localStorage.getItem('wanaturf.first'); } catch (e) {}
+  if (!f) {
+    const d = new Date(), day = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    if (mzNew === null) mzNew = TOUR_NEW;
+    try { localStorage.setItem('wanaturf.first', mzNew ? day : 'old'); } catch (e) {}
+    f = mzNew ? day : 'old';
+  }
+  if (f === 'old') return { visiteur: 'revenu', anciennete: 'avant 1.66' };
+  const n = Math.floor((Date.now() - new Date(f + 'T00:00:00').getTime()) / 864e5);
+  if (mzNew) { mzNew = false; return { visiteur: 'nouveau', anciennete: 'jour 1' }; }
+  return { visiteur: 'revenu', anciennete: n < 1 ? 'jour 1' : n <= 7 ? '2-7 j' : n <= 30 ? '8-30 j' : n <= 91 ? '1-3 mois' : '3 mois+' };
+}
+function mzOpen() {
+  mzSent = new Set();  // nouvelle visite : les « une fois par visite » repartent
+  mz('');
+  mz('ouverture', Object.assign({
+    volet: S.vol, langue: S.lang, region: S.reg + (S.regAuto ? ' (auto)' : ''), monnaie: S.cur, theme: S.theme,
+    mode_ecran: document.documentElement.dataset.mode, cotes: S.oddsFmt, installee: mzApp() ? 'oui' : 'non',
+    appareil: mzWide() ? 'pc' : 'telephone', version: APPVER.v
+  }, mzAge()));
+}
+/* calcul et fonctions utilisées : vus dans le dernier résultat, une fois par visite */
+function mzWatch() {
+  if (!last || !last.ok || document.visibilityState !== 'visible') return;
+  const act = last.rows.filter(o => o.active && o.stake > 0).length;
+  if (act < 2) return;
+  mz('calcul', { volet: S.vol, mode: S.rows.some(r => r.manual) ? 'verrouillee' : S.mode, lignes: mzRows(act), commission: S.commOn ? 'oui' : 'non', arrondi: S.rnd, mise_min: S.minStake ? 'oui' : 'non' }, 'calcul');
+  if (S.rows.some(r => r.refund)) mz('fonction', { f: 'rembourse', volet: S.vol }, 'f-rembourse');
+  if (S.rows.some(r => !r.refund && WTEngine.parseNum(r.cut) > 0)) mz('fonction', { f: 'decote', volet: S.vol }, 'f-decote');
+  if (S.rows.some(r => r.manual)) mz('fonction', { f: 'mise_verrouillee', volet: S.vol }, 'f-verrou');
+  if (S.vol === 'sport' && S.rows.some(r => (r.name || '').trim())) mz('fonction', { f: 'noms_sport' }, 'f-noms');
+}
+/* touches : un seul écouteur, en capture, qui ne change rien au comportement */
+document.addEventListener('click', e => {
+  const c = s => e.target.closest && e.target.closest(s);
+  let b;
+  if ((b = c('#tabbar [data-vol]')) && b.dataset.vol !== S.vol) mz('volet', { vers: b.dataset.vol });
+  else if (c('#shareBtn')) mz('partage', { etape: 'ouvert' });
+  else if (c('#shGo')) mz('partage', { etape: shMode === 'share' ? 'image_partagee' : shMode === 'copy' ? 'image_copiee' : 'image_telechargee' });
+  else if (c('#shDl')) mz('partage', { etape: 'image_telechargee' });
+  else if (c('#shTx')) mz('partage', { etape: 'texte_copie' });
+  else if (c('#voiceBtn,#voiceTab')) mz('dictee', { etape: 'ouverte', appareil: mzWide() ? 'pc' : 'telephone' });
+  else if ((b = c('[data-set]')) && S[b.dataset.set] !== b.dataset.val) mz('reglage', { nom: b.dataset.set, valeur: b.dataset.val });
+  else if ((b = c('#regList [data-lang]')) && b.dataset.lang !== S.lang) mz('reglage', { nom: 'langue', valeur: b.dataset.lang });
+  else if ((b = c('#regList [data-reg]'))) mz('reglage', { nom: 'region', valeur: b.dataset.reg });
+  else if (c('#commOn')) mz('reglage', { nom: 'commission', valeur: S.commOn ? 'non' : 'oui' });
+  else if ((b = c('#modeSeg button')) && b.dataset.mode !== S.mode) mz('reglage', { nom: 'mode', valeur: b.dataset.mode });
+  else if (c('#gear,#prefBtn')) mz('page', { nom: 'reglages' }, 'p-reglages');
+  else if (c('#rgLine,#rgHead,#rgBtn')) mz('page', { nom: 'jeu_responsable' });
+  else if (c('#lgBtn,#lgLine')) mz('page', { nom: 'mentions' });
+  else if (c('#tInfo')) mz('page', { nom: 'gain_net' }, 'p-gain');
+  else if (c('#howBtn')) mz('presentation', { etape: 'relancee' });
+  else if ((b = c('#sortMenu [data-sort]'))) mz('fonction', { f: 'trier', par: b.dataset.sort });
+  else if (c('#clearAll')) mz('fonction', { f: 'vider' }, 'f-vider');
+  else if (c('#toastUndo')) mz('fonction', { f: 'annuler' }, 'f-annuler');
+  else if (c('#tMinBtn')) mz('fonction', { f: 'passer_au_minimum' }, 'f-min');
+  else if (c('#idLater,#idClose')) mz('installation', { etape: 'plus_tard' });
+  else if (c('#idCopy')) mz('installation', { etape: 'lien_copie' });
+  else if (c('#idGo')) mz('installation', { etape: dlgMode === 'open' ? 'ouvrir_navigateur' : 'installer' });
+  else if (c('#instBtn')) mz('installation', { etape: 'reglages' });
+  else if (c('#updGo')) mz('mise_a_jour', { de: APPVER.v, vers: (remoteVer && remoteVer.v) || '' });
+}, true);
+/* erreurs de l'appli : 3 au plus par visite, message court, sans adresse complète */
+let mzErr = 0;
+function mzError(msg, src, line) {
+  if (++mzErr > 3) return;
+  const f = String(src || '').split('/').pop().split('?')[0];
+  mz('erreur', { message: String(msg || '').slice(0, 200), ou: (f || '?') + ':' + (line || 0), version: APPVER.v });
+}
+window.addEventListener('error', e => mzError(e.message, e.filename, e.lineno));
+window.addEventListener('unhandledrejection', e => { const r = e.reason; mzError('promesse : ' + (r && r.message ? r.message : String(r)), '', 0); });
+/* fin de visite (pour la durée) et retour après 30 min (nouvelle visite) */
+let mzHid = 0;
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') { mzHid = Date.now(); mz('fin', null); mzFlush(); }
+  else if (mzHid && Date.now() - mzHid > 30 * 60 * 1000) { mzHid = 0; mzOpen(); }
+});
+/* départ : après la fin du script (toutes les constantes existent), sans gêner le premier affichage */
+setTimeout(() => {
+  mzReady = true;
+  const old = mzQ || []; mzQ = [];
+  mzOpen();
+  mzQ = mzQ.concat(old);  // ce qui a été noté pendant le démarrage part après l'ouverture
+  mzFlush();
+  setInterval(mzWatch, 4000);
+}, 1500);
 }
 </script>
 </body>

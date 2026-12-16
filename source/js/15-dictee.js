@@ -475,7 +475,7 @@ function vcPaintMic() {
 }
 function vcStart() {
   const V = VT();
-  if (!SR) { vcMsg(V.none, true); return; }
+  if (!SR) { vcMsg(V.none, true); mz('dictee', { etape: 'echec', cause: 'non_disponible' }); return; }
   if (!navigator.onLine) { vcMsg(V.offline, true); return; }
   try { if (vcRec) vcRec.abort(); } catch (e) {}
   vcErr = '';
@@ -487,12 +487,13 @@ function vcStart() {
   clearTimeout(vcWatch); vcWatch = setTimeout(() => { if (started || vcRec !== r) return; r.onerror = r.onend = r.onresult = null; vcRec = null; try { r.abort(); } catch (e) {} vcKbd(); }, 3000);
   r.onstart = () => { started = true; clearTimeout(vcWatch); vcOn = true; vcPaintMic(); vcMsg(V.listen); };
   r.onresult = e => { let s = ''; for (let i = 0; i < e.results.length; i++) s += e.results[i][0].transcript; $('vcText').value = s.trim(); vcShow(); };
-  r.onerror = e => { vcErr = e.error; clearTimeout(vcWatch); if (!['no-speech', 'aborted'].includes(e.error)) { vcKbd(e.error === 'not-allowed' ? V.denied : e.error === 'network' ? V.offline : ''); return; } vcMsg(e.error === 'not-allowed' ? V.denied : e.error === 'service-not-allowed' || e.error === 'language-not-supported' ? V.none : e.error === 'no-speech' ? V.silent : e.error === 'network' ? V.offline : e.error === 'aborted' ? V.again : V.fail, e.error !== 'aborted'); };
+  r.onerror = e => { vcErr = e.error; if (e.error !== 'aborted') mz('dictee', { etape: 'echec', cause: String(e.error || '?') }); clearTimeout(vcWatch); if (!['no-speech', 'aborted'].includes(e.error)) { vcKbd(e.error === 'not-allowed' ? V.denied : e.error === 'network' ? V.offline : ''); return; } vcMsg(e.error === 'not-allowed' ? V.denied : e.error === 'service-not-allowed' || e.error === 'language-not-supported' ? V.none : e.error === 'no-speech' ? V.silent : e.error === 'network' ? V.offline : e.error === 'aborted' ? V.again : V.fail, e.error !== 'aborted'); };
   r.onend = () => { vcOn = false; vcPaintMic(); if (!vcErr) vcMsg(V.again); if (vcRec === r) vcRec = null; };
   try { r.start(); } catch (e) { clearTimeout(vcWatch); vcKbd(); }
 }
 let vcWatch = 0;
 function vcKbd(first) {  // passer au micro du clavier
+  mz('dictee', { etape: 'micro_du_clavier' });
   vcOn = false; vcPaintMic();
   vcMsg((first ? first + ' ' : '') + VU().kbd, !!first);
   $('vcSt').classList.add('kbd');
@@ -566,6 +567,7 @@ function closeVoice() {
 }
 function vcFill() {
   if (!vcRes) return;
+  mz('dictee', { etape: 'remplie', langue: S.lang, volet: vcRes.vol || S.vol });
   if (vcRes.vol && vcRes.vol !== S.vol) { setVol(vcRes.vol); vcRes = parseVoice($('vcText').value); }  // 1.52 : changer de volet d'abord
   const R = vcRes, before = JSON.stringify({ rows: S.rows, mode: S.mode, total: S.total, target: S.target, commOn: S.commOn, rate: S.rate }), vol = S.vol;
   const setMods = (row, r) => {

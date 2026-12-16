@@ -104,7 +104,7 @@ document.addEventListener('click', e => {
   else if (c('#lgBtn,#lgLine')) mz('page', { nom: 'mentions' });
   else if (c('#tInfo')) mz('page', { nom: 'gain_net' }, 'p-gain');
   else if (c('#howBtn')) mz('presentation', { etape: 'relancee' });
-  else if ((b = c('#sortMenu [data-sort]'))) mz('fonction', { f: 'trier', par: b.dataset.sort });
+  else if ((b = c('#sortMenu [data-sort]'))) mz('fonction', { f: 'trier', par: b.dataset.sort + (b.dataset.rev === '1' ? '_inverse' : '') });
   else if (c('#clearAll')) mz('fonction', { f: 'vider' }, 'f-vider');
   else if (c('#toastUndo')) mz('fonction', { f: 'annuler' }, 'f-annuler');
   else if (c('#tMinBtn')) mz('fonction', { f: 'passer_au_minimum' }, 'f-min');

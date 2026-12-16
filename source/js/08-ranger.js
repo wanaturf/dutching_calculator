@@ -6,11 +6,17 @@
 function pinOrder() {
   S.rows.forEach((r, k) => { if (S.vol !== 'sport') { if (!r.num) r.num = String(k + 1); } else if (r.ci == null) r.ci = k; });
 }
+const sortLast = {};  // 1.72 : dernier tri par volet { kind, rev }, pour proposer son contraire
 function openSortMenu() {
   const was = !$('sortMenu').hidden; closeMenus(); if (was) return;
   const L = t(), m = $('sortMenu'), btn = $('sortBtn');
-  const items = [['odds', L.sOdds, L.sOddsH], S.vol === 'sport' ? ['name', L.sName, L.sNameH] : ['num', L.sNum, L.sNumH], ['stake', L.sStake, L.sStakeH]];
-  m.innerHTML = `<div class="mh" aria-hidden="true">${esc(L.sortBy)}</div>` + items.map(([k, a, b]) => `<button type="button" role="menuitem" data-sort="${k}" data-lab="${esc(a)}">${esc(a)} <small>${esc(b)}</small></button>`).join('');
+  // 1.72 : le dernier tri choisi (dans ce volet) propose son contraire au prochain appui, et ainsi de suite.
+  const lastS = sortLast[S.vol] || {};
+  const items = [['odds', L.sOdds, L.sOddsH, L.sOddsR], S.vol === 'sport' ? ['name', L.sName, L.sNameH, L.sNameR] : ['num', L.sNum, L.sNumH, L.sNumR], ['stake', L.sStake, L.sStakeH, L.sStakeR]];
+  m.innerHTML = `<div class="mh" aria-hidden="true">${esc(L.sortBy)}</div>` + items.map(([k, a, b, r]) => {
+    const rev = lastS.kind === k && !lastS.rev;
+    return `<button type="button" role="menuitem" data-sort="${k}" data-rev="${rev ? 1 : 0}" data-lab="${esc(a)}">${esc(a)} <small>${esc(rev ? r : b)}</small></button>`;
+  }).join('');
   m.hidden = false;
   const b = btn.getBoundingClientRect(), mw = m.offsetWidth;
   m.style.top = (b.bottom + 6) + 'px';
@@ -19,10 +25,11 @@ function openSortMenu() {
   m.querySelector('button').focus({ preventScroll: true });
 }
 $('sortBtn').addEventListener('click', e => { e.stopPropagation(); openSortMenu(); });
-$('sortMenu').addEventListener('click', e => { const b = e.target.closest('[data-sort]'); if (b) sortRows(b.dataset.sort, b.dataset.lab); });
-function sortRows(kind, lab) {
+$('sortMenu').addEventListener('click', e => { const b = e.target.closest('[data-sort]'); if (b) sortRows(b.dataset.sort, b.dataset.lab, b.dataset.rev === '1'); });
+function sortRows(kind, lab, rev) {
   closeMenus();
-  const before = JSON.stringify(S.rows), vol = S.vol, res = last && last.ok ? last : null;
+  const before = JSON.stringify(S.rows), vol = S.vol, res = last && last.ok ? last : null, prevS = sortLast[vol];
+  sortLast[vol] = { kind, rev: !!rev };
   pinOrder();
   const num = x => { const v = WTEngine.parseNum(x); return isFinite(v) && v > 0 ? v : Infinity; };
   const key = (r, k) => kind === 'odds' ? num(oddsEng(r))
@@ -31,12 +38,15 @@ function sortRows(kind, lab) {
   const coll = new Intl.Collator(lc().tag, { numeric: true, sensitivity: 'base' });
   const list = S.rows.map((r, k) => ({ r, k, v: key(r, k), n: (r.name || '').trim() }));
   list.sort((a, b) => {
-    if (kind === 'name') return (!a.n - !b.n) || coll.compare(a.n, b.n) || a.k - b.k;
-    return a.v === b.v ? a.k - b.k : a.v === Infinity ? 1 : b.v === Infinity ? -1 : a.v - b.v;
+    // À l'envers (rev) : seul l'ordre des valeurs s'inverse ; les lignes vides ou sans mise restent en bas.
+    const d = rev ? -1 : 1;
+    if (kind === 'name') return (!a.n - !b.n) || d * coll.compare(a.n, b.n) || a.k - b.k;
+    return a.v === b.v ? a.k - b.k : a.v === Infinity ? 1 : b.v === Infinity ? -1 : d * (a.v - b.v);
   });
   S.rows = list.map(x => x.r);
   renderRows(); update();
-  toast(t().sorted(lab), () => { if (S.vol !== vol) return; S.rows = JSON.parse(before).map(r => Object.assign(r, { id: ++uid })); renderRows(); update(); });
+  const L = t(), hint = rev ? { odds: L.sOddsR, num: L.sNumR, name: L.sNameR, stake: L.sStakeR }[kind] : '';
+  toast(L.sorted(lab) + (hint ? ' · ' + hint : ''), () => { if (S.vol !== vol) return; sortLast[vol] = prevS; S.rows = JSON.parse(before).map(r => Object.assign(r, { id: ++uid })); renderRows(); update(); });
 }
 function moveRow(from, to) {
   if (to < 0 || to >= S.rows.length || to === from) return false;

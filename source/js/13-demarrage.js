@@ -89,7 +89,7 @@ if (splash) {
   splash.addEventListener('click', drop);
   setTimeout(drop, document.documentElement.classList.contains('nosplash') ? 0 : 4500);
 }
-setTimeout(swipeHint, splash && !document.documentElement.classList.contains('nosplash') ? 5300 : 1200);
+setTimeout(() => swipeHint() || voiceHint(), splash && !document.documentElement.classList.contains('nosplash') ? 5300 : 1200);
 
 /* Liste Turf encore vide sur téléphone : nombre de lignes ajusté à la hauteur réelle de l'écran. Sert quand la liste a été
    créée dans le navigateur avec la barre d'adresse (3 lignes) puis ouverte dans l'appli installée, qui a plus de hauteur.

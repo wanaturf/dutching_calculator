@@ -73,3 +73,7 @@ html.touring,html.touring body{overflow:hidden}
 .sh-how b{font-size:16px;font-weight:600}
 .sh-how small{font-size:13px;color:var(--muted)}
 .sh-how svg{flex:none;color:var(--muted)}
+/* 1.52 : dernière ligne de « À toi de jouer » : la dictée */
+.tr-vc{display:flex;align-items:center;gap:10px;margin:2px 0 0;font-size:15px;font-weight:600;color:var(--gink)}
+.tr-vci{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--grad);color:#1A1405}
+:root[data-mode=light] .tr-vci{background:#8F6F1A;color:#fff}

@@ -29,7 +29,7 @@ with sync_playwright() as p:
                 spec, n = CASES[case]
                 vol = 'sport' if case == 'sport' else 'turf'
                 if mob: pg.add_init_script("navigator.canShare=()=>true;navigator.share=async d=>{window.__shared={n:(d.files||[]).length,text:d.text||'',type:d.files&&d.files[0]&&d.files[0].type}};")
-                pg.add_init_script("""localStorage.setItem('wanaturf.install', String(Date.now()));localStorage.setItem('wanaturf.tour','1');localStorage.setItem('wanaturf.swipehint','2');
+                pg.add_init_script("""localStorage.setItem('wanaturf.install', String(Date.now()));localStorage.setItem('wanaturf.tour','1');localStorage.setItem('wanaturf.swipehint','2');localStorage.setItem('wanaturf.voicehint','2');
                   const c=%s; let id=0; const rows=c.rows.map(r=>({id:++id,num:c.vol==='turf'?r[0]:'',name:c.vol==='sport'?r[0]:'',odds:r[1],cut:'',refund:!!r[2],manual:false,manualStake:'',showCut:false}));
                   const v={mode:c.mode,total:c.total,target:'',commOn:c.commOn,rate:c.rate,rows,oddsFmt:c.vol==='sport'?'hundredth':'tenth'};
                   localStorage.setItem('wanaturf.v1', JSON.stringify({v:3,vol:c.vol,reg:'FR',lang:'fr',cur:'EUR',theme:'%s',vols:{[c.vol]:v}}))""" % (spec, mode))

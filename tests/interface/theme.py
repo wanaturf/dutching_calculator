@@ -10,7 +10,7 @@ ok = {}; errs = []
 def page(b, w, h, scheme, saved=None):
     pg = b.new_page(locale='fr-FR', viewport={'width': w, 'height': h}, device_scale_factor=2, color_scheme=scheme)
     pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('console', lambda m: m.type == 'error' and errs.append(m.text))
-    js = "localStorage.setItem('wanaturf.install', String(Date.now()));localStorage.setItem('wanaturf.tour','1');localStorage.setItem('wanaturf.swipehint','2');"
+    js = "localStorage.setItem('wanaturf.install', String(Date.now()));localStorage.setItem('wanaturf.tour','1');localStorage.setItem('wanaturf.swipehint','2');localStorage.setItem('wanaturf.voicehint','2');"
     if saved: js += "if(!sessionStorage.getItem('x')){sessionStorage.setItem('x','1');localStorage.setItem('wanaturf.v1', %s)}" % json.dumps(json.dumps(saved))
     pg.add_init_script(js)
     pg.goto(f'http://127.0.0.1:{port}/index.html'); pg.wait_for_timeout(300)

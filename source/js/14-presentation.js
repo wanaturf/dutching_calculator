@@ -2,7 +2,7 @@
    Ouverte d'elle-même au tout premier lancement (aucun réglage enregistré), une seule fois ; relançable par « Comment ça marche ? ».
    Exemple : 100 répartis sur 3 sélections, chacune rapporte 200. Affichage seul (montants écrits ici, pas de calcul). */
 const TOUR_TX = {
-  en: { skip: 'Skip', next: 'Next', go: 'Let’s go!', tryEx: 'Try the example', dlg: 'How dutching works',
+  en: { vc: 'Or just say it all to the mic', skip: 'Skip', next: 'Next', go: 'Let’s go!', tryEx: 'Try the example', dlg: 'How dutching works',
     t1: s => s ? 'Can’t pick just one result?' : 'Can’t pick just one horse?',
     p1: s => `<b>Dutching</b> means backing <b>several at once</b>, splitting your stake so you win <b>the same amount</b> ${s ? 'whatever the result' : 'whichever one wins'}.`,
     k1: 'Equilibet does the maths for you.',
@@ -15,7 +15,7 @@ const TOUR_TX = {
     t4: 'Your turn', s1: s => s ? 'Enter the odds of each score' : 'Enter each horse’s odds', s2: 'Choose your total stake', s2b: 'or the profit you want',
     s3: 'Place the stakes shown', s3b: 'Tap a stake to copy it', tot: 'Total stake', or: ' or ',
     whoN: ns => joinWith(ns.map(x => 'No. ' + x), ' or '), loaded: 'Example loaded' },
-  fr: { skip: 'Passer', next: 'Suivant', go: 'C’est parti !', tryEx: 'Essayer avec l’exemple', dlg: 'Le dutching, comment ça marche',
+  fr: { vc: 'Ou dicte tout au micro', skip: 'Passer', next: 'Suivant', go: 'C’est parti !', tryEx: 'Essayer avec l’exemple', dlg: 'Le dutching, comment ça marche',
     t1: s => s ? 'Tu hésites entre plusieurs résultats ?' : 'Tu hésites entre plusieurs chevaux ?',
     p1: s => `Le <b>dutching</b>, c’est les jouer <b>tous ensemble</b>, en répartissant ta mise pour gagner <b>la même somme</b>, quel que soit ${s ? 'le résultat' : 'celui qui gagne'}.`,
     k1: 'Equilibet fait le calcul à ta place.',
@@ -28,7 +28,7 @@ const TOUR_TX = {
     t4: 'À toi de jouer', s1: s => s ? 'Saisis la cote de chaque score' : 'Saisis la cote de chaque cheval', s2: 'Choisis ta mise totale', s2b: 'ou le gain que tu vises',
     s3: 'Joue les mises affichées', s3b: 'Touche une mise pour la copier', tot: 'Mise totale', or: ' ou ',
     whoN: ns => { const l = joinWith(ns.map(x => 'le n°' + x), ' ou '); return l.charAt(0).toUpperCase() + l.slice(1); }, loaded: 'Exemple chargé' },
-  de: { skip: 'Überspringen', next: 'Weiter', go: 'Los geht’s!', tryEx: 'Mit dem Beispiel testen', dlg: 'So funktioniert Dutching',
+  de: { vc: 'Oder sag einfach alles ins Mikrofon', skip: 'Überspringen', next: 'Weiter', go: 'Los geht’s!', tryEx: 'Mit dem Beispiel testen', dlg: 'So funktioniert Dutching',
     t1: s => s ? 'Du kannst dich nicht für ein Ergebnis entscheiden?' : 'Du kannst dich nicht für ein Pferd entscheiden?',
     p1: s => `Beim <b>Dutching</b> setzt du auf <b>mehrere gleichzeitig</b> und verteilst deinen Einsatz so, dass du <b>denselben Betrag</b> gewinnst, ${s ? 'egal wie es ausgeht' : 'egal wer gewinnt'}.`,
     k1: 'Equilibet rechnet für dich.',
@@ -41,7 +41,7 @@ const TOUR_TX = {
     t4: 'Jetzt bist du dran', s1: s => s ? 'Gib die Quote jedes Ergebnisses ein' : 'Gib die Quote jedes Pferdes ein', s2: 'Wähle deinen Gesamteinsatz', s2b: 'oder den gewünschten Gewinn',
     s3: 'Setze die angezeigten Einsätze', s3b: 'Tippe auf einen Einsatz, um ihn zu kopieren', tot: 'Gesamteinsatz', or: ' oder ',
     whoN: ns => joinWith(ns.map(x => 'Nr. ' + x), ' oder '), loaded: 'Beispiel geladen' },
-  it: { skip: 'Salta', next: 'Avanti', go: 'Iniziamo!', tryEx: 'Prova con l’esempio', dlg: 'Come funziona il dutching',
+  it: { vc: 'Oppure detta tutto al microfono', skip: 'Salta', next: 'Avanti', go: 'Iniziamo!', tryEx: 'Prova con l’esempio', dlg: 'Come funziona il dutching',
     t1: s => s ? 'Indeciso tra più risultati?' : 'Indeciso tra più cavalli?',
     p1: s => `Il <b>dutching</b> consiste nel giocarli <b>tutti insieme</b>, dividendo la puntata per vincere <b>la stessa somma</b>, ${s ? 'qualunque sia il risultato' : 'chiunque vinca'}.`,
     k1: 'Equilibet fa i calcoli per te.',
@@ -54,7 +54,7 @@ const TOUR_TX = {
     t4: 'Tocca a te', s1: s => s ? 'Inserisci la quota di ogni risultato' : 'Inserisci la quota di ogni cavallo', s2: 'Scegli la puntata totale', s2b: 'o il guadagno che vuoi',
     s3: 'Gioca le puntate indicate', s3b: 'Tocca una puntata per copiarla', tot: 'Puntata totale', or: ' o ',
     whoN: ns => joinWith(ns.map(x => 'il n. ' + x), ' o '), loaded: 'Esempio caricato' },
-  es: { skip: 'Saltar', next: 'Siguiente', go: '¡Vamos!', tryEx: 'Probar con el ejemplo', dlg: 'Cómo funciona el dutching',
+  es: { vc: 'O díctalo todo al micrófono', skip: 'Saltar', next: 'Siguiente', go: '¡Vamos!', tryEx: 'Probar con el ejemplo', dlg: 'Cómo funciona el dutching',
     t1: s => s ? '¿Dudas entre varios resultados?' : '¿Dudas entre varios caballos?',
     p1: s => `El <b>dutching</b> consiste en apostar a <b>todos a la vez</b>, repartiendo tu apuesta para ganar <b>lo mismo</b>, ${s ? 'sea cual sea el resultado' : 'gane quien gane'}.`,
     k1: 'Equilibet hace las cuentas por ti.',
@@ -67,7 +67,7 @@ const TOUR_TX = {
     t4: 'Te toca', s1: s => s ? 'Escribe la cuota de cada marcador' : 'Escribe la cuota de cada caballo', s2: 'Elige tu apuesta total', s2b: 'o la ganancia que buscas',
     s3: 'Haz las apuestas indicadas', s3b: 'Toca una apuesta para copiarla', tot: 'Apuesta total', or: ' o ',
     whoN: ns => joinWith(ns.map(x => 'el n.º ' + x), ' o '), loaded: 'Ejemplo cargado' },
-  sv: { skip: 'Hoppa över', next: 'Nästa', go: 'Nu kör vi!', tryEx: 'Prova med exemplet', dlg: 'Så fungerar dutching',
+  sv: { vc: 'Eller säg allt i mikrofonen', skip: 'Hoppa över', next: 'Nästa', go: 'Nu kör vi!', tryEx: 'Prova med exemplet', dlg: 'Så fungerar dutching',
     t1: s => s ? 'Kan du inte välja ett enda resultat?' : 'Kan du inte välja en enda häst?',
     p1: s => `<b>Dutching</b> betyder att spela på <b>flera samtidigt</b> och fördela insatsen så att du vinner <b>samma belopp</b> ${s ? 'oavsett resultat' : 'oavsett vem som vinner'}.`,
     k1: 'Equilibet räknar åt dig.',
@@ -80,7 +80,7 @@ const TOUR_TX = {
     t4: 'Din tur', s1: s => s ? 'Skriv in oddset för varje resultat' : 'Skriv in oddset för varje häst', s2: 'Välj din totala insats', s2b: 'eller vinsten du vill ha',
     s3: 'Spela insatserna som visas', s3b: 'Tryck på en insats för att kopiera den', tot: 'Total insats', or: ' eller ',
     whoN: ns => joinWith(ns.map(x => 'Nr ' + x), ' eller '), loaded: 'Exempel laddat' },
-  nb: { skip: 'Hopp over', next: 'Neste', go: 'Sett i gang!', tryEx: 'Prøv med eksempelet', dlg: 'Slik fungerer dutching',
+  nb: { vc: 'Eller si alt i mikrofonen', skip: 'Hopp over', next: 'Neste', go: 'Sett i gang!', tryEx: 'Prøv med eksempelet', dlg: 'Slik fungerer dutching',
     t1: s => s ? 'Klarer du ikke å velge ett resultat?' : 'Klarer du ikke å velge én hest?',
     p1: s => `<b>Dutching</b> betyr å spille på <b>flere samtidig</b> og fordele innsatsen slik at du vinner <b>det samme beløpet</b> ${s ? 'uansett resultat' : 'uansett hvem som vinner'}.`,
     k1: 'Equilibet regner for deg.',
@@ -93,7 +93,7 @@ const TOUR_TX = {
     t4: 'Din tur', s1: s => s ? 'Skriv inn oddsen for hvert resultat' : 'Skriv inn oddsen for hver hest', s2: 'Velg total innsats', s2b: 'eller gevinsten du vil ha',
     s3: 'Spill innsatsene som vises', s3b: 'Trykk på en innsats for å kopiere den', tot: 'Total innsats', or: ' eller ',
     whoN: ns => joinWith(ns.map(x => 'Nr. ' + x), ' eller '), loaded: 'Eksempel lastet inn' },
-  zh: { skip: '略過', next: '下一步', go: '開始吧！', tryEx: '用例子試試', dlg: '分注投注如何運作',
+  zh: { vc: '或者直接對咪高峰說出全部', skip: '略過', next: '下一步', go: '開始吧！', tryEx: '用例子試試', dlg: '分注投注如何運作',
     t1: s => s ? '難以只選一個賽果？' : '難以只選一匹馬？',
     p1: s => `<b>分注投注（Dutching）</b>就是<b>同時投注多個選項</b>，按比例分配注碼，${s ? '無論賽果如何' : '無論哪匹馬勝出'}，都贏得<b>相同金額</b>。`,
     k1: 'Equilibet 替你計算。',
@@ -146,7 +146,8 @@ function renderTour() {
     h = `<h2 id="tourTitle">${L.t4}</h2>`
       + `<div class="tr-st"><span class="tr-n">1</span><div><p>${L.s1(s)}</p><div class="tr-mini" aria-hidden="true"><span class="tr-mb">−</span><span class="tr-mo">${tOdds(5)}</span><span class="tr-mb">+</span></div></div></div>`
       + `<div class="tr-st"><span class="tr-n">2</span><div><p>${L.s2}</p><small>${L.s2b}</small><div class="tr-mini" aria-hidden="true"><span class="tr-tot">${L.tot}<b>${tMoney(100)}</b></span></div></div></div>`
-      + `<div class="tr-st"><span class="tr-n">3</span><div><p>${L.s3}</p><small>${L.s3b}</small><div class="tr-mini" aria-hidden="true"><span class="tr-cp">${TI_COPY}${tMoney(40)}</span></div></div></div>`;
+      + `<div class="tr-st"><span class="tr-n">3</span><div><p>${L.s3}</p><small>${L.s3b}</small><div class="tr-mini" aria-hidden="true"><span class="tr-cp">${TI_COPY}${tMoney(40)}</span></div></div></div>`
+      + `<p class="tr-vc"><span class="tr-vci" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span>${L.vc}</p>`;
   }
   body.innerHTML = h;
   body.classList.toggle('back', tourBack);
@@ -172,7 +173,7 @@ function closeTour() {
   $('tour').hidden = true; document.documentElement.classList.remove('touring');
   try { localStorage.setItem(TOUR_KEY, '1'); } catch (e) {}
   if (tourFrom) tourFrom.focus({ preventScroll: true });
-  else setTimeout(swipeHint, 900);  // premier lancement : l'indice des gestes vient après la présentation
+  else setTimeout(() => swipeHint() || voiceHint(), 900);  // premier lancement : l'indice des gestes vient après la présentation
 }
 /* « Essayer avec l'exemple » : remplit la liste du volet affiché (100 en mise fixe, sans commission), avec « Annuler » pendant 3 s */
 function tourTry() {

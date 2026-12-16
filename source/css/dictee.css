@@ -61,3 +61,14 @@
 @media (max-width:1023px){#voiceBtn{display:none}}
 :root[data-mode=light] .vc-go,:root[data-mode=light] #voiceSheet .vc-mic:not(:disabled),:root[data-mode=light] .tabmic .mc{background:#8F6F1A;color:#fff}
 :root[data-mode=light] .tabmic .mc{border-color:var(--bg)}
+/* 1.52 : indice de la dictée au lancement (anneaux sur le micro du bas, bulle au-dessus) */
+.tabmic.vhint .mc{animation:vhRing 1.3s ease-in-out infinite}
+@keyframes vhRing{0%,100%{box-shadow:0 0 0 6px color-mix(in srgb,var(--gold) 30%,transparent),0 0 0 14px color-mix(in srgb,var(--gold) 12%,transparent),0 6px 18px rgba(0,0,0,.35)}50%{box-shadow:0 0 0 11px color-mix(in srgb,var(--gold) 18%,transparent),0 0 0 24px color-mix(in srgb,var(--gold) 0%,transparent),0 6px 18px rgba(0,0,0,.35)}}
+.vbub{position:fixed;z-index:45;left:50%;bottom:calc(var(--nh,64px) + 34px + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);padding:12px 16px 13px;border-radius:18px;background:#E3C66C;color:#1A1405;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,.4);font:600 16px/1.25 'Barlow',sans-serif;animation:vhIn .3s ease-out both}
+.vbub b{display:inline-flex;align-items:center;gap:7px}
+.vbub small{display:block;margin-top:4px;font-weight:500;font-size:13px;opacity:.85}
+.vbub::after{content:'';position:absolute;left:50%;bottom:-7px;width:14px;height:14px;transform:translateX(-50%) rotate(45deg);background:inherit;border-radius:2px}
+:root[data-mode=light] .vbub{background:#8F6F1A;color:#fff}
+@keyframes vhIn{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.tabmic.vhint .mc,.vbub{animation:none}}
+@media (min-width:1024px){.vbub{display:none}}

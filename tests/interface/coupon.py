@@ -12,7 +12,7 @@ with sync_playwright() as p:
     b = p.chromium.launch(executable_path=os.environ.get('CHROME_PATH', '/opt/pw-browsers/chromium'))
     pg = b.new_page(locale='fr-FR', viewport={'width': 390, 'height': 844}, device_scale_factor=2); errs = []
     pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('console', lambda m: m.type == 'error' and errs.append(m.text))
-    pg.goto(f'http://127.0.0.1:{port}/index.html'); pg.evaluate("localStorage.clear();localStorage.setItem('wanaturf.install',String(Date.now()));localStorage.setItem('wanaturf.tour','1');localStorage.setItem('wanaturf.swipehint','2');"); pg.reload(); pg.wait_for_timeout(300)
+    pg.goto(f'http://127.0.0.1:{port}/index.html'); pg.evaluate("localStorage.clear();localStorage.setItem('wanaturf.install',String(Date.now()));localStorage.setItem('wanaturf.tour','1');localStorage.setItem('wanaturf.swipehint','2');localStorage.setItem('wanaturf.voicehint','2');"); pg.reload(); pg.wait_for_timeout(300)
     pg.evaluate("document.getElementById('splash')&&document.getElementById('splash').remove()")
     pg.click('#tabbar button[data-vol=turf]'); pg.wait_for_timeout(150)  # 1.9 : en France, l'appli s'ouvre sur Sport
     for i, o in enumerate(['3.5', '4.2']): pg.locator('.rows .sel .odds').nth(i).fill(o)

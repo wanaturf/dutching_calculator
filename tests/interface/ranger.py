@@ -10,7 +10,7 @@ threading.Thread(target=srv.serve_forever, daemon=True).start()
 ok = []; bad = []
 def check(name, cond, info=''):
     (ok if cond else bad).append(name + ('' if cond else f' → {info}'))
-INIT = "localStorage.setItem('wanaturf.install', String(Date.now()));localStorage.setItem('wanaturf.tour','1');localStorage.setItem('wanaturf.swipehint','2');"
+INIT = "localStorage.setItem('wanaturf.install', String(Date.now()));localStorage.setItem('wanaturf.tour','1');localStorage.setItem('wanaturf.swipehint','2');localStorage.setItem('wanaturf.voicehint','2');"
 def page(b, w, h=780, touch=False, init=INIT):
     ctx = b.new_context(locale='fr-FR', viewport={'width': w, 'height': h}, has_touch=touch, is_mobile=touch, device_scale_factor=1)
     pg = ctx.new_page(); errs = []

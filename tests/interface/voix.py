@@ -68,6 +68,21 @@ CASES2 = [
   ('PSG à 2,10, nul à 3,40, 4 sélections', 'sport', 'hundredth', 'fr', {'rows': [('PSG', '2,10', None, None), ('Nul', '3,40', None, None)], 'count': {'op': 'set', 'n': 4}}),
   ('add 2 more rows', 'turf', 'tenth', 'en', {'rows': [], 'count': {'op': 'add', 'n': 2}}),
   ('remove one line', 'turf', 'tenth', 'en', {'rows': [], 'count': {'op': 'rm', 'n': 1}}),
+  # 1.52 : tout piloter à la voix
+  ('le 3 devient le 5', 'turf', 'tenth', 'fr', {'rows': [], 'ren': [{'from': '3', 'to': '5'}]}),
+  ('change le 3 en 8', 'turf', 'tenth', 'fr', {'rows': [], 'ren': [{'from': '3', 'to': '8'}]}),
+  ('change le 3 à 5', 'turf', 'tenth', 'fr', {'rows': [('3', '5', None, None)], 'ren': []}),
+  ("renomme l'issue 1 en PSG", 'sport', 'hundredth', 'fr', {'rows': [], 'ren': [{'from': '#1', 'to': 'PSG'}]}),
+  ("l'issue 2 s'appelle Match nul", 'sport', 'hundredth', 'fr', {'rows': [], 'ren': [{'from': '#2', 'to': 'Match nul'}], 'miss': []}),
+  ('partage les mises', 'turf', 'tenth', 'fr', {'rows': [], 'acts': ['share'], 'mode': None}),
+  ('ouvre les réglages', 'turf', 'tenth', 'fr', {'rows': [], 'acts': ['settings'], 'miss': []}),
+  ('actualise', 'turf', 'tenth', 'fr', {'rows': [], 'acts': ['reload']}),
+  ('remets à zéro', 'turf', 'tenth', 'fr', {'rows': [], 'clear': True}),
+  ('passe en paris sportifs', 'turf', 'tenth', 'fr', {'rows': [], 'vol': 'sport', 'miss': []}),
+  ('enlève la commission', 'turf', 'tenth', 'fr', {'rows': [], 'comm': {'on': False}, 'clear': False}),
+  ('désactive la commission', 'turf', 'tenth', 'fr', {'rows': [], 'comm': {'on': False}, 'miss': []}),
+  ('gain brut 50', 'turf', 'tenth', 'fr', {'rows': [], 'mode': 'target', 'target': 50}),
+  ('open settings', 'turf', 'tenth', 'en', {'rows': [], 'acts': ['settings']}),
   ('numéro 5 remboursé', 'turf', 'tenth', 'fr', {'rows': [('5', '', True, None)], 'mode': None, 'comm': None}),
   ('numéro 4 sans décote, numéro 2 pas remboursé', 'turf', 'tenth', 'fr', {'rows': [('4', '', None, 0), ('2', '', False, None)]}),
   ('gain visé 80', 'turf', 'tenth', 'fr', {'rows': [], 'mode': 'target', 'target': 80}),
@@ -100,7 +115,7 @@ with sync_playwright() as p:
         ctx = b.new_context(locale=locale, viewport={'width': w, 'height': h}, color_scheme=scheme)
         pg = ctx.new_page(); errs = []
         pg.on('pageerror', lambda e: errs.append(str(e)))
-        init = "localStorage.setItem('wanaturf.install', String(Date.now()));localStorage.setItem('wanaturf.tour','1');localStorage.setItem('wanaturf.swipehint','2');"
+        init = "localStorage.setItem('wanaturf.install', String(Date.now()));localStorage.setItem('wanaturf.tour','1');localStorage.setItem('wanaturf.swipehint','2');localStorage.setItem('wanaturf.voicehint','2');"
         if store: init += "if(!sessionStorage.getItem('x')){sessionStorage.setItem('x',1);localStorage.setItem('wanaturf.v1', %r);}" % store
         pg.add_init_script(init)
         pg.goto(f'http://127.0.0.1:{port}/index.html'); pg.wait_for_timeout(300)
@@ -160,6 +175,16 @@ with sync_playwright() as p:
     st = say('enlève 2 lignes'); check('enlève 2 lignes (les vides d’abord)', nums(st) == ['3', '7', '9', '1'], st)
     st = say('ajoute une ligne'); check('ajoute une ligne', nums(st) == ['3', '7', '9', '1', '2'], st)
     st = say('5 sélections, numéro 3 à 4,5, numéro 7 à 8'); check('5 sélections + liste', nums(st) == ['3', '7', '1', '2', '4'] and st[0][1] == '4,5', st)
+    st = say('le 3 devient le 9'); check('le 3 devient le 9', nums(st)[0] == '9' and st[0][1] == '4,5', st)
+    pg2.click('#voiceTab'); pg2.wait_for_timeout(150); pg2.fill('#vcText', 'ouvre les réglages'); pg2.wait_for_timeout(80); pg2.click('#vcGo'); pg2.wait_for_timeout(300)
+    check('ouvre les réglages', pg2.is_visible('#sheet'), '')
+    pg2.click('#sheetClose'); pg2.wait_for_timeout(150)
+    pg2.click('#voiceTab'); pg2.wait_for_timeout(150); pg2.fill('#vcText', 'passe en paris sportifs, PSG à 2,10, nul à 3,40, Marseille à 3,60'); pg2.wait_for_timeout(80); pg2.click('#vcGo'); pg2.wait_for_timeout(300)
+    st = pg2.evaluate("() => { const s = JSON.parse(localStorage.getItem('wanaturf.v1')); return [s.vol, s.vols[s.vol].rows.map(r => [r.name, r.odds])]; }")
+    check('passe en paris sportifs + liste', st[0] == 'sport' and st[1][:3] == [['PSG', '2,10'], ['Nul', '3,40'], ['Marseille', '3,60']], st)
+    pg2.click('#voiceTab'); pg2.wait_for_timeout(150); pg2.fill('#vcText', 'Marseille devient OM et partage'); pg2.wait_for_timeout(80); pg2.click('#vcGo'); pg2.wait_for_timeout(500)
+    st = pg2.evaluate("() => { const s = JSON.parse(localStorage.getItem('wanaturf.v1')); return s.vols[s.vol].rows.map(r => r.name); }")
+    check('Marseille devient OM et partage', st[2] == 'OM' and pg2.is_visible('#shareDlg'), st)
     check('sans erreur (corrections)', not pg2._errs, pg2._errs)
     # panneau : sans reconnaissance vocale (Chromium sans micro) on tape la phrase, puis « Remplir la liste »
     for w, h, scheme in ((360, 740, 'dark'), (390, 844, 'light'), (1024, 768, 'dark'), (1440, 900, 'light')):

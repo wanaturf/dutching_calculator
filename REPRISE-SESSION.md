@@ -1,22 +1,22 @@
 # Fichier de reprise : Equilibet (ex-WanaTurf)
 
-## 00. Dernière mise à jour : fil « Tester la dictée vocale des cotes » (16/12/2026, après un compactage)
+## 00. Dernière mise à jour : fil « Tester la dictée vocale des cotes » (16/12/2026, après un 2e compactage)
 
 Section la plus récente. Vérifiée par commande le 16/12/2026.
 
 - **Projet / dépôt** : Equilibet, `wanaturf/dutching_calculator` (public : aucune information personnelle, ni sous-domaine Cloudflare).
-- **Branche d'aperçu unique** : `claude/project-thread-33683s`, dernier commit `c8064cd`, **version 1.45** du 2026-12-16 (`outils/build.py`), contrôle « Workers Builds: dutching-calculator » = success. Production (`main`) inchangée.
-- **Branche de ce fil** : `claude/project-thread-127f0f` (avancée jusqu'à `c8064cd` + ce fichier). En local, le travail se fait sur une branche `apercu` qui suit l'aperçu ; envoi par `git push origin HEAD:claude/project-thread-33683s`, **seulement avec l'accord d'Arnaud**.
-- **Consignes d'Arnaud** : français, simple ; ne rien pousser, fusionner ni ouvrir de PR sans son accord ; ne jamais toucher aux formules (`source/engine.js`) sans accord ; ne pas modifier à la main les fichiers produits par le build ; un « go » sur une maquette ne vaut pas accord d'envoi.
-- **Dictée (fait)** :
-  - 1.40 (`4f6b979`) : bouton micro doré, panneau `#voiceSheet`, `parseVoice()` remplit numéros/noms, cotes, mise totale ou gain visé. Aucun calcul.
-  - 1.43 (`0c50b72`, fusion `fb14193`) : remboursé / non-partant, décote %, mise fixe / gain visé avec ou sans montant, commission ; ce qui n'est pas dit reste à l'écran ; phrase sans cote = « Appliquer » sur les lignes à l'écran.
-  - 1.45 (`c8064cd`, « G0 » d'Arnaud) : « finalement / en fait / ajoute » modifie ou ajoute sans remplacer, « supprime le 5 », « efface toute la liste », « Annuler » 3 s.
-  - Fichiers : `source/js/15-dictee.js` (`VC_TX` 8 langues, `VC_KW`, `vcTokens`, `parseVoice`, `vcFind`, `vcShow`, `vcFill`), `source/css/dictee.css`, `source/html/panneaux.html`, `source/html/selections.html` (`#voiceBtn`), test `tests/interface/voix.py`.
-- **Vérifications avant l'envoi de la 1.45** : `python tests/test_equivalence.py 200` → `"diff": 0` ; `python tests/test_mise_verrouillee.py` → `{"cas":13,"echecs":0}` ; les 14 scripts `tests/interface/*.py site <dossier>` OK (voix.py « TOUT VA BIEN »).
-- **Pièges** : la 1.44 (icône de l'appli installée, autre fil) n'est pas sur l'aperçu : ce fil-là doit fusionner la 1.45 et prendre la **1.46** (prochaine version libre). Supprimer les `*.png` de la racine après les tests d'interface. Dans `parseVoice`, la vérification `nextLab` empêche de prendre le numéro de la sélection suivante pour une cote.
-- **Où on en est** : rien en cours. **En attente du test d'Arnaud** sur la 1.45 (« le 3 finalement remboursé », « supprime le 5 », « efface toute la liste »). Pas encore testée sur iPhone (dictée souvent cassée dans l'appli installée sur iPhone ; le micro du clavier reste possible).
-- **Message à coller pour une nouvelle conversation** : « Reprends le projet Equilibet : lis REPRISE-SESSION.md sur la branche claude/project-thread-127f0f (section 00), puis CLAUDE.md. La 1.45 (dictée) est sur l'aperçu claude/project-thread-33683s, j'attends de la tester. »
+- **Branche d'aperçu unique** : `claude/project-thread-33683s`, dernier commit `e645e6f`, **version 1.59** (fil « installation »), contrôle « Workers Builds » = success. Production (`main`) inchangée (1.6.2).
+- **Branche de ce fil** : `claude/project-thread-127f0f` (ce fichier seulement). En local, travail sur une branche `apercu` qui suit l'aperçu ; envoi par `git push origin HEAD:claude/project-thread-33683s`, **seulement avec l'accord d'Arnaud**. Avant d'envoyer : `git fetch origin claude/project-thread-33683s` et fusion (garder la version la plus haute, `git checkout --theirs site apercu.html`, relancer le build).
+- **Consignes d'Arnaud** : français, simple ; ne rien pousser, fusionner ni ouvrir de PR sans son accord ; ne jamais toucher aux formules (`source/engine.js`) sans accord ; ne pas modifier à la main les fichiers produits par le build ; un « go » sur une maquette ne vaut pas accord d'envoi. Les numéros de version sont attribués entre les fils par le coordinateur et doivent toujours augmenter.
+- **Dictée, envoyée depuis la 1.45** :
+  - 1.47 (`c0b2ca1`) : plus de mots pour la décote (réduction, cut, moins 30 %, rule 4, deduction, « de côte 30 ») ; micro doré en relief au centre de la barre du bas (`#voiceTab`, `source/html/en-tete.html`, style `.tabmic` dans `source/css/volets.css`) ; fenêtre de dictée centrée ; pastille « 18+ » (`#rgHead`) dans l'en-tête du téléphone.
+  - 1.48 (`7980939`) : « Jeu responsable » ouvert depuis les Réglages les remplace au lieu de s'empiler (`openRG`/`closeRG` dans `14-presentation.js`).
+  - 1.54 (`45b4a4f`) : barre grise pour tirer vers le bas et fermer les panneaux (`SHEET_X`, fin de `12-ecran.js`) ; nombre de lignes à la voix ; tout piloter à la voix (renommer, remettre à zéro, actualiser, partager, ouvrir les réglages, changer de volet, enlever la commission, gain brut) ; indice vocal aux 2 premiers lancements (clé `wanaturf.voicehint`, posée à 2 dans tous les tests d'interface) ; ligne « Ou dicte tout au micro » dans la présentation ; sécurité iPhone (`vcWatch` 3 s puis `vcKbd()` : micro du clavier).
+  - 1.56 (`93c09d7`) : « Dicter » n'est plus coupé (rond de 54 px à `top:-23px`).
+- **Tâche en cours** (demande d'Arnaud, avec capture, appli installée en clair) : « Le montant en retour est trop proche du micro ». Donner de l'air entre le bas du ticket (Retour, Cote finale, Commission) et le micro en relief, sur téléphone (360 et 390 px, clair et sombre). Puis tests, version libre (**1.60** si personne ne l'a prise : vérifier la branche), commit, demander l'accord d'envoi.
+- **Vérifications habituelles** : `python3 outils/build.py` ; `python3 tests/test_equivalence.py 200` → `"diff": 0` ; `python3 tests/test_mise_verrouillee.py` → `{"cas":13,"echecs":0}` ; `python3 tests/interface/<nom>.py site <dossier>` pour cap, compact, coupon, glisser-mode, jeu-responsable, memo, menu-bas, mise-min, partage, plus-colle, presentation, ranger, region, theme, voix ; supprimer les `*.png` de la racine ensuite. Publication : `gh api repos/wanaturf/dutching_calculator/commits/<sha>/check-runs` (environ 85 s).
+- **Limites dites à Arnaud** : la dictée du navigateur passe par Google/Apple (pas hors connexion) ; souvent cassée dans l'appli installée sur iPhone ; pas encore testée sur iPhone.
+- **Message à coller pour une nouvelle conversation** : « Reprends le projet Equilibet : lis REPRISE-SESSION.md sur la branche claude/project-thread-127f0f (section 00), puis CLAUDE.md. Tâche en cours : éloigner le montant « Retour » du ticket du micro du bas, puis me demander l'accord d'envoi sur l'aperçu claude/project-thread-33683s. »
 
 ## 0. Dernière mise à jour : découpage de `source/app.html` (nuit du 15 au 16/12/2026)
 

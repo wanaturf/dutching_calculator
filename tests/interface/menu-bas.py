@@ -19,7 +19,7 @@ with sync_playwright() as p:
         for mode in ('dark', 'light'):
             ctx = b.new_context(locale='fr-FR', viewport={'width': w, 'height': h}, screen={'width': w, 'height': h}, is_mobile=mob, has_touch=mob, device_scale_factor=2 if w < 1024 else 1)
             pg = ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
-            pg.add_init_script("localStorage.setItem('wanaturf.install', String(Date.now()));localStorage.setItem('wanaturf.tour','1');localStorage.setItem('wanaturf.swipehint','2');localStorage.setItem('wanaturf.v1', JSON.stringify({v:3,vol:'turf',lang:'fr',cur:'eur',theme:'%s'}))" % mode)
+            pg.add_init_script("localStorage.setItem('wanaturf.install', String(Date.now()));localStorage.setItem('wanaturf.tour','1');localStorage.setItem('wanaturf.swipehint','2');localStorage.setItem('wanaturf.voicehint','2');localStorage.setItem('wanaturf.v1', JSON.stringify({v:3,vol:'turf',lang:'fr',cur:'eur',theme:'%s'}))" % mode)
             pg.goto(f'http://127.0.0.1:{port}/index.html'); pg.wait_for_timeout(400)
             pg.evaluate("document.getElementById('splash')&&document.getElementById('splash').remove()")
             if mode == 'light':

@@ -16,7 +16,7 @@ with sync_playwright() as p:
     for vol in ('turf', 'sport'):
         pg = b.new_page(locale='fr-FR', viewport={'width': 360, 'height': 763}, device_scale_factor=2); errs = []
         pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('console', lambda m: m.type == 'error' and errs.append(m.text))
-        pg.goto(f'http://127.0.0.1:{port}/index.html'); pg.evaluate("localStorage.clear();localStorage.setItem('wanaturf.install',String(Date.now()));localStorage.setItem('wanaturf.tour','1');localStorage.setItem('wanaturf.swipehint','2');"); pg.reload(); pg.wait_for_timeout(300)
+        pg.goto(f'http://127.0.0.1:{port}/index.html'); pg.evaluate("localStorage.clear();localStorage.setItem('wanaturf.install',String(Date.now()));localStorage.setItem('wanaturf.tour','1');localStorage.setItem('wanaturf.swipehint','2');localStorage.setItem('wanaturf.voicehint','2');"); pg.reload(); pg.wait_for_timeout(300)
         pg.evaluate("document.getElementById('splash')&&document.getElementById('splash').remove()")
         pg.click(f'#tabbar button[data-vol={vol}]'); pg.wait_for_timeout(150)  # 1.9 : en France, l'appli s'ouvre sur Sport
         while pg.locator('.rows .sel').count() < 3: pg.click('#add')

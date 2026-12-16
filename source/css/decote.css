@@ -9,3 +9,7 @@
 .cs-eff small{display:block;font-size:12.5px;margin-top:3px}
 .cs-eff b{flex:none;font:700 20px/1 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums;color:var(--muted)}
 .cs-eff b.pos{color:var(--pos)}.cs-eff b.neg{color:var(--neg)}
+/* 1.50 : barre grise en haut des panneaux du bas (téléphone) ; on la tire vers le bas pour fermer */
+.sheet > .cs-grab{box-sizing:content-box;padding:12px 50px;margin:-18px 0 -12px;background:color-mix(in srgb,var(--muted) 60%,transparent);background-clip:content-box;cursor:grab}
+@media (max-width:1023px){.sheet > .cs-grab,.sheet > .sh-top{touch-action:none}}
+@media (min-width:1024px){.sheet > .cs-grab{display:none}}

@@ -4,14 +4,14 @@
    Ce qui n'est pas dit reste comme à l'écran. Sans aucune cote dite (« numéro 5 remboursé »), les lignes déjà à l'écran sont modifiées. Aucun calcul nouveau : le moteur reçoit
    les mêmes champs que si on les avait tapés. La reconnaissance vocale est celle du navigateur (Web Speech API). */
 const VC_TX = {
-  fr: { more: 'Tu peux aussi dire : remboursé, décote 30 (ou réduction, cut, moins 30 %), mise fixe ou gain visé 50, commission 5 (ou sans commission). Pour revenir dessus : « le 3 finalement remboursé », « ajoute le 9 à 12 », « supprime le 5 », « efface toute la liste ».', apply: 'Appliquer', noComm: 'Sans commission', notFound: w => `${w} : pas dans la liste`, btn: 'Dicter la liste', title: 'Dicter la liste', listen: 'Je t’écoute…', tap: 'Touche le micro et dis ta liste.', again: 'Touche le micro pour recommencer, ou corrige le texte.',
+  fr: { more: 'Tu peux aussi dire : 5 sélections (ou ajoute 2 lignes, enlève une ligne), le 3 devient le 5, remboursé, décote 30 (ou réduction, cut, moins 30 %), mise fixe ou gain visé 50, commission 5 (ou sans commission). Pour revenir dessus : « le 3 finalement remboursé », « ajoute le 9 à 12 », « supprime le 5 », « efface toute la liste » (ou remets à zéro). Et aussi : partage, ouvre les réglages, actualise, passe en paris sportifs.', apply: 'Appliquer', noComm: 'Sans commission', notFound: w => `${w} : pas dans la liste`, btn: 'Dicter la liste', title: 'Dicter la liste', listen: 'Je t’écoute…', tap: 'Touche le micro et dis ta liste.', again: 'Touche le micro pour recommencer, ou corrige le texte.',
     none: 'Ce navigateur ne propose pas la dictée. Touche le texte puis le micro de ton clavier.', offline: 'Pas de connexion : la dictée du navigateur a besoin d’internet. Le micro du clavier peut marcher.',
     denied: 'Micro refusé. Autorise le micro pour ce site dans les réglages du navigateur.', silent: 'Je n’ai rien entendu. Touche le micro et réessaie.', fail: 'La dictée a échoué. Réessaie, ou tape la phrase.',
     ph: 'Ta phrase s’affiche ici. Tu peux aussi la taper ou la corriger.', fill: n => n ? `Remplir la liste (${n})` : 'Remplir la liste', miss: w => `Pas compris : « ${w} »`, filled: n => `Liste remplie (${n})`,
     stake: 'Mise', target: 'Gain visé', mic: 'Écouter', stop: 'Arrêter',
     ex: { turf: { tenth: 'numéro 3 à 4,5, numéro 7 à 12, mise 100', hundredth: 'numéro 3 à 4,25, numéro 7 à 12, mise 100', frac: 'numéro 3 à 5 contre 2, numéro 7 à 9 contre 4, mise 20', us: 'numéro 3 à plus 250, numéro 7 à plus 900, mise 50' },
       sport: { tenth: 'PSG 2,1, nul 3,4, Marseille 3,6, mise 50', hundredth: 'PSG 2,10, nul 3,40, Marseille 3,60, mise 50', frac: 'PSG 11 contre 10, nul 12 contre 5, Marseille 13 contre 5, mise 50', us: 'PSG plus 110, nul plus 240, Marseille plus 260, mise 50' } } },
-  en: { more: 'You can also say: refund, cut 30 (or deduction, reduction, minus 30 %), fixed stake or target 50, commission 5 (or no commission). To change it later: “number 3 actually refund”, “add number 9 at 12”, “remove number 5”, “clear the list”.', apply: 'Apply', noComm: 'No commission', notFound: w => `${w}: not in the list`, btn: 'Dictate the list', title: 'Dictate the list', listen: 'Listening…', tap: 'Tap the mic and say your list.', again: 'Tap the mic to start again, or edit the text.',
+  en: { more: 'You can also say: 5 rows (or add 2 rows, remove a row), number 3 becomes 5, refund, cut 30 (or deduction, reduction, minus 30 %), fixed stake or target 50, commission 5 (or no commission). To change it later: “number 3 actually refund”, “add number 9 at 12”, “remove number 5”, “clear the list”. And also: share, open settings, refresh, switch to sports.', apply: 'Apply', noComm: 'No commission', notFound: w => `${w}: not in the list`, btn: 'Dictate the list', title: 'Dictate the list', listen: 'Listening…', tap: 'Tap the mic and say your list.', again: 'Tap the mic to start again, or edit the text.',
     none: 'This browser has no dictation. Tap the text, then the mic on your keyboard.', offline: 'No connection: browser dictation needs the internet. Your keyboard mic may still work.',
     denied: 'Microphone blocked. Allow it for this site in your browser settings.', silent: 'I didn’t hear anything. Tap the mic and try again.', fail: 'Dictation failed. Try again, or type the sentence.',
     ph: 'Your sentence appears here. You can also type or edit it.', fill: n => n ? `Fill the list (${n})` : 'Fill the list', miss: w => `Not understood: “${w}”`, filled: n => `List filled (${n})`,
@@ -76,7 +76,7 @@ const VC_KW = {
   stake: ['mise', 'mises', 'miser', 'mets', 'total', 'totale', 'stake', 'stakes', 'bet', 'budget', 'einsatz', 'gesamteinsatz', 'puntata', 'posta', 'apuesta', 'importe', 'insats', 'innsats', '投注', '投注額'],
   target: ['gain', 'gains', 'gagner', 'objectif', 'cible', 'target', 'win', 'profit', 'gewinn', 'zielgewinn', 'vincita', 'ganancia', 'vinst', 'vinstmal', 'gevinst', 'gevinstmal', '目標', '盈利'],
   cur: ['€', '£', '$', 'euro', 'euros', 'livre', 'livres', 'pound', 'pounds', 'quid', 'dollar', 'dollars', 'kr', 'couronne', 'couronnes', 'krona', 'kronor', 'krone', 'kroner', 'franc', 'francs', 'franken', 'chf', 'hkd', '元', '港元', '蚊'],
-  skip: ['le', 'la', 'les', 'l', 'de', 'du', 'des', 'd', 'et', 'puis', 'ensuite', 'avec', 'pour', 'je', 'veux', 'vise', 'visee', 'the', 'and', 'then', 'with', 'for', 'of', 'i', 'want', 'my', 'ma', 'mon', 'un', 'une', 'a', 'an', 'est', 'is', 'match', 'on', 'der', 'die', 'das', 'und', 'mit', 'il', 'con', 'el', 'y', 'och', 'og', 'med', 'fixe', 'fixed', 'fija', 'fissa', 'fest', 'fester', 'fast', 'vise', 'visee', 'vises', 'obiettivo', 'objetivo', 'mal', 'ziel', 'totale', 'total', 'taux', 'rate', 'sur', 'on', 'cheval', 'est', 'passe', 'passer', 'devient', 'become', 'becomes', 'is', 'aussi', 'also', 'auch', 'anche', 'tambien', 'ocksa', 'ogsa', 'en', 'ist', 'e', 'es', 'ar', 'er'],
+  skip: ['brut', 'brute', 'gross', 'brutto', 'lordo', 'bruto', 'le', 'la', 'les', 'l', 'de', 'du', 'des', 'd', 'et', 'puis', 'ensuite', 'avec', 'pour', 'je', 'veux', 'vise', 'visee', 'the', 'and', 'then', 'with', 'for', 'of', 'i', 'want', 'my', 'ma', 'mon', 'un', 'une', 'a', 'an', 'est', 'is', 'match', 'on', 'der', 'die', 'das', 'und', 'mit', 'il', 'con', 'el', 'y', 'och', 'og', 'med', 'fixe', 'fixed', 'fija', 'fissa', 'fest', 'fester', 'fast', 'vise', 'visee', 'vises', 'obiettivo', 'objetivo', 'mal', 'ziel', 'totale', 'total', 'taux', 'rate', 'sur', 'on', 'cheval', 'est', 'passe', 'passer', 'devient', 'become', 'becomes', 'is', 'aussi', 'also', 'auch', 'anche', 'tambien', 'ocksa', 'ogsa', 'en', 'ist', 'e', 'es', 'ar', 'er'],
   refund: ['rembourse', 'remboursee', 'rembourses', 'rembourser', 'refund', 'refunded', 'void', 'nonrunner', 'erstattet', 'nichtstarter', 'rimborsato', 'reembolsado', 'aterbetald', 'refundert', '退款'],
   cut: ['decote', 'decotes', 'decotee', 'decoter', 'decotte', 'reduction', 'reductions', 'reduc', 'reduit', 'reduite', 'reduire', 'minore', 'minoree', 'minoration', 'abattement', 'rabais', 'cut', 'cuts',
     'deduction', 'deductions', 'reduced', 'r4', 'abzug', 'kurzung', 'reduzierung', 'reduziert', 'riduzione', 'ridotto', 'ridotta', 'reduccion', 'reducido', 'descuento',
@@ -85,14 +85,32 @@ const VC_KW = {
   corr: ['finalement', 'fait', 'plutot', 'maintenant', 'desormais', 'change', 'changer', 'modifie', 'modifier', 'corrige', 'corriger', 'ajoute', 'ajouter', 'rajoute', 'rajouter',
     'actually', 'now', 'instead', 'update', 'add', 'doch', 'jetzt', 'stattdessen', 'hinzufugen', 'korrigiere', 'invece', 'ora', 'aggiungi', 'cambia', 'correggi',
     'ahora', 'mejor', 'anade', 'corrige', 'istallet', 'nu', 'lagg', 'heller', 'legg', 'endre', '改', '改為', '加', '其實', '其实'],
-  del: ['efface', 'effacer', 'supprime', 'supprimer', 'enleve', 'enlever', 'retire', 'retirer', 'vide', 'vider', 'recommence', 'recommencer', 'clear', 'delete', 'remove', 'reset', 'erase',
+  del: ['reinitialise', 'reinitialiser', 'raz', 'efface', 'effacer', 'supprime', 'supprimer', 'enleve', 'enlever', 'retire', 'retirer', 'vide', 'vider', 'recommence', 'recommencer', 'clear', 'delete', 'remove', 'reset', 'erase',
     'losche', 'loschen', 'entferne', 'leere', 'cancella', 'elimina', 'togli', 'svuota', 'borra', 'quita', 'vacia', 'rensa', 'radera', 'fjern', 'slett', '清除', '清空', '刪除', '删除'],
+  act_share: ['partage', 'partager', 'partages', 'share', 'teilen', 'teile', 'condividi', 'condividere', 'comparte', 'compartir', 'dela', '分享'],
+  act_set: ['reglages', 'reglage', 'preferences', 'parametres', 'settings', 'options', 'einstellungen', 'impostazioni', 'ajustes', 'configuracion', 'installningar', 'innstillinger', '設定'],
+  act_reload: ['rafraichis', 'rafraichir', 'rafraichi', 'rafraichit', 'actualise', 'actualiser', 'reactualise', 'reactualiser', 'recharge', 'recharger', 'refresh', 'reload', 'aktualisieren', 'aktualisiere', 'aggiorna', 'ricarica', 'actualiza', 'recarga', 'uppdatera', 'ladda', 'oppdater', '重新整理', '刷新'],
+  vol_turf: ['hippique', 'hippiques', 'turf', 'courses', 'racing', 'pferdewetten', 'ippica', 'hipica', 'trav', 'galopp', '賽馬'],
+  vol_sport: ['sportif', 'sportifs', 'sport', 'sports', 'sportwetten', 'sportive', 'deportivas', 'sportspel', '體育'],
+  ren_pre: ['renomme', 'renommer', 'renumerote', 'renumeroter', 'rename', 'renumber', 'change', 'changer', 'modifie', 'modifier', 'remplace', 'remplacer', 'replace', 'umbenennen', 'benenne', 'rinomina', 'renombra', 'byt', 'dop', 'endre', '改名'],
+  ren_mid: ['devient', 'deviennent', 'appelle', 'sappelle', 'nomme', 'becomes', 'called', 'named', 'wird', 'heisst', 'diventa', 'chiama', 'llama', 'blir', 'heter', 'heter', '改為', '改做'],
+  ren_link: ['en', 'par', 'pour', 'to', 'into', 'by', 'as', 'zu', 'in', 'con', 'a', 'por', 'till', 'til', '做', '為'],
+  rowsw: ['ligne', 'lignes', 'selection', 'selections', 'chevaux', 'partants', 'issues', 'line', 'lines', 'row', 'rows', 'selections', 'horses', 'runners',
+    'zeile', 'zeilen', 'auswahl', 'auswahlen', 'pferde', 'riga', 'righe', 'selezione', 'selezioni', 'cavalli', 'linea', 'lineas', 'fila', 'filas', 'seleccion', 'selecciones', 'caballos',
+    'rad', 'rader', 'val', 'hastar', 'linje', 'linjer', 'valg', 'hester', '行', '項', '項目', '匹'],
+  rowadd: ['ajoute', 'ajouter', 'ajoutes', 'rajoute', 'rajouter', 'encore', 'add', 'another', 'hinzufugen', 'fuge', 'noch', 'aggiungi', 'ancora', 'anade', 'anadir', 'otra', 'otras', 'lagg', 'till', 'legg', 'til', '加', '增加'],
+  rowfill: ['nouvelle', 'nouvelles', 'nouveau', 'nouveaux', 'autre', 'autres', 'vide', 'vides', 'supplementaire', 'supplementaires', 'new', 'more', 'extra', 'empty', 'other', 'neue', 'weitere', 'leere',
+    'nuova', 'nuove', 'altra', 'altre', 'vuote', 'nueva', 'nuevas', 'vacias', 'mas', 'nya', 'fler', 'tomma', 'nye', 'flere', 'tomme', '新'],
   listw: ['liste', 'list', 'tout', 'toute', 'tous', 'toutes', 'all', 'everything', 'alles', 'tutto', 'tutta', 'lista', 'todo', 'toda', 'allt', 'alt', '全部', '清單', 'selections', 'selection'],
-  neg: ['sans', 'pas', 'non', 'not', 'nicht', 'ikke', 'inte', 'aucune', 'aucun', 'no', 'without', 'ohne', 'keine', 'kein', 'senza', 'sin', 'utan', 'uten', 'ingen', '無', '冇', '不'],
+  neg: ['desactive', 'desactiver', 'desactivee', 'coupe', 'couper', 'disable', 'deactivate', 'deaktiviere', 'deaktivieren', 'disattiva', 'desactiva', 'avaktivera', 'deaktiver', 'sans', 'pas', 'non', 'not', 'nicht', 'ikke', 'inte', 'aucune', 'aucun', 'no', 'without', 'ohne', 'keine', 'kein', 'senza', 'sin', 'utan', 'uten', 'ingen', '無', '冇', '不'],
   off: ['off', 'coupee', 'aus', 'spenta', 'apagada', 'av'],
   pct: ['%', 'pourcent', 'pourcents', 'percent', 'prozent', 'procent', 'prosent', 'porcentaje'],
   plus: ['plus', 'pluss', 'piu', 'mas', '+'], minus: ['moins', 'minus', 'meno', 'menos', '-']
 };
+/* mots autour d'une action ou d'un volet, ignorés (« ouvre les réglages », « passe en paris sportifs », « partage les mises ») */
+const VC_NEAR = ['ouvre', 'ouvrir', 'ouvres', 'open', 'affiche', 'afficher', 'montre', 'show', 'lance', 'lancer', 'fais', 'go', 'va', 'aller', 'vers', 'dans', 'mes', 'volet', 'onglet', 'tab', 'mode',
+  'paris', 'pari', 'bets', 'betting', 'wetten', 'scommesse', 'apuestas', 'spel', 'mises', 'resultat', 'image', 'ticket', 'stakes', 'app', 'appli', 'application', 'page', 'ecran', 'screen',
+  'offne', 'apri', 'abre', 'oppna', 'apne', 'gehe', 'vai', 've', 'ga', 'passe', 'passer', 'switch', 'zu'];
 const vcKey = w => w.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const vcIs = (k, list) => VC_KW[list].includes(k);
 /* découpe et met en forme : chaque élément est { k: type, v, a, b, w (mot d'origine) } */
@@ -100,6 +118,7 @@ function vcTokens(text, lang) {
   let s = ' ' + String(text || '') + ' ';
   if (lang === 'en' || lang === 'zh') s = s.replace(/(\d),(\d{3})(?!\d)/g, '$1$2');  // 1,000 = mille en anglais
   s = s.replace(/\b(?:non|pas)[\s-]?(?:partants?|runners?)\b/gi, ' nonrunner ').replace(/\b(?:pour|per|por)\s?(?:cents?|cento|ciento)\b/gi, ' % ').replace(/%/g, ' % ');
+  s = s.replace(/\b(?:remets?|remettre|remise|mets?|mettre)\s+(?:tout\s+|la\s+liste\s+)?(?:à|a)\s+z[ée]ro\b/gi, ' efface tout ').replace(/\bs\s?['’]\s?appelle\b/gi, ' sappelle ');
   /* décote mal transcrite : « à 8 de côte 30 », « des côtes 30 » après un nombre ; « rule 4 » (déduction anglaise) */
   s = s.replace(/(\d)\s+d[eé]s?\s+c[oô]tt?[eé]?s?\s+(?=(?:de\s+|à\s+)?\d{1,2}(?![.,]?\d)(?!\s*(?:virgule|point)))/gi, '$1 decote ')
     .replace(/\brule\s*(?:4|four|iv)\b/gi, ' cut ');
@@ -189,9 +208,10 @@ const vcOddsTok = x => x && (x.k === 'num' || x.k === 'frac' || x.k === 'us' || 
    Rien n'est calculé ici : ce sont les valeurs des champs, comme si on les avait tapées. */
 function parseVoice(text, o) {
   o = o || {};
-  const fmt = o.fmt || S.oddsFmt, sport = (o.vol || S.vol) === 'sport';
+  let fmt = o.fmt || S.oddsFmt, sport = (o.vol || S.vol) === 'sport';
   const T = vcTokens(text, o.lang || S.lang), used = new Array(T.length).fill(false), res = { rows: [], mode: null, total: null, target: null, comm: null, miss: [] };
   const isSkip = x => x && x.k === 'w' && vcIs(x.key, 'skip');
+  const kw0 = (x, l) => x && x.k === 'w' && vcIs(x.key, l);
   const negW = z => z && (z.k === 'w' || z.k === 'sel') && vcIs(vcKey(z.w), 'neg');
   const isNeg = i => negW(T[i - 1]) || (isSkip(T[i - 1]) && negW(T[i - 2]));  // « sans décote », « pas de commission »
   /* nombre placé après le mot (« décote de 30 % », « commission 5 ») ou avant (« 30 % de décote ») ; marque les mots pris */
@@ -205,12 +225,101 @@ function parseVoice(text, o) {
     if (T[j] && T[j].k === 'num' && !used[j]) { for (let q = j; q <= i; q++) used[q] = true; return T[j].v; }
     return null;
   };
+  /* -2. actions et renommage (1.52, demande d'Arnaud : tout piloter à la voix) */
+  res.acts = []; res.vol = null; res.ren = [];
+  const mark = (a, b) => { for (let q = a; q <= b; q++) { T[q] = { k: 'cm', w: T[q].w }; used[q] = true; } };
+  for (let i = 0; i < T.length; i++) {
+    const x = T[i];
+    if (x.k !== 'w') continue;
+    let a = null;
+    if (vcIs(x.key, 'act_share')) a = 'share'; else if (vcIs(x.key, 'act_set')) a = 'settings'; else if (vcIs(x.key, 'act_reload')) a = 'reload';
+    const v = vcIs(x.key, 'vol_turf') ? 'turf' : vcIs(x.key, 'vol_sport') ? 'sport' : null;
+    if (!a && !v) continue;
+    if (a) { if (!res.acts.includes(a)) res.acts.push(a); } else res.vol = v;
+    let b = i;  // « ouvre les réglages », « passe en paris sportifs », « partage les mises »
+    const near = y => y && (y.k === 'w' || y.k === 'stake') && (isSkip(y) || VC_NEAR.includes(vcKey(y.w)));
+    while (b > 0 && i - b < 3 && near(T[b - 1])) b--;
+    let e = i;
+    while (T[e + 1] && e - i < 3 && near(T[e + 1])) e++;
+    mark(b, e);
+  }
+  if (res.vol) { const v = res.vol; sport = v === 'sport'; if (!o.fmt && S.vols && S.vols[v] && v !== S.vol) fmt = S.vols[v].oddsFmt || fmt; }
+  /* référence d'une ligne : numéro (Turf) ; nom, ou « issue 2 » / « ligne 2 » (Sport) → [texte, fin] */
+  const ref = j => {
+    while (T[j] && (isSkip(T[j]) || T[j].k === 'sel')) j++;
+    if (!T[j]) return null;
+    if (!sport) return T[j].k === 'num' && T[j].int ? [String(T[j].v), j] : null;
+    if (kw0(T[j], 'rowsw') || (T[j].k === 'w' && ['issue', 'resultat', 'equipe', 'team', 'outcome', 'option'].includes(T[j].key))) { if (T[j + 1] && T[j + 1].k === 'num' && T[j + 1].int) return ['#' + T[j + 1].v, j + 1]; }
+    let k = j, nm = [];
+    while (T[k] && (T[k].k === 'w' && !vcIs(T[k].key, 'ren_mid') && !vcIs(T[k].key, 'ren_link') && !isSkip(T[k]) || (T[k].k === 'num' && T[k].int) || T[k].k === 'dash')) { nm.push(T[k].k === 'dash' ? T[k].a + '-' + T[k].b : T[k].w); k++; }
+    return nm.length ? [nm.join(' '), k - 1] : null;
+  };
+  const val = j => {
+    while (T[j] && ((isSkip(T[j]) && (!sport || ['le', 'la', 'les', 'l', 'the', 'de', 'en', 'der', 'die', 'das', 'il', 'el'].includes(T[j].key))) || T[j].k === 'sel' || (T[j].k === 'at' && !sport))) j++;
+    if (!T[j]) return null;
+    if (!sport) return T[j].k === 'num' && T[j].int && T[j].v >= 1 && T[j].v <= 99 ? [String(T[j].v), j] : null;
+    let k = j, nm = [];
+    while (T[k] && (T[k].k === 'w' || (T[k].k === 'num' && T[k].int) || T[k].k === 'dash')) { nm.push(T[k]); k++; }
+    while (nm.length && isSkip(nm[nm.length - 1])) { nm.pop(); k--; }  // « … et », « … the » en fin de nom
+    return nm.length ? [nm.map(x => x.k === 'dash' ? x.a + '-' + x.b : x.w).join(' '), k - 1] : null;
+  };
+  for (let i = 0; i < T.length; i++) {
+    if (used[i]) continue;
+    let r = null, v = null, st = i;
+    if (kw0(T[i], 'ren_pre')) {  // « renomme l'issue 1 en PSG », « change le 3 en 5 »
+      r = ref(i + 1); if (!r) continue;
+      let j = r[1] + 1;
+      if (!(T[j] && ((T[j].k === 'w' && (vcIs(T[j].key, 'ren_link') || vcIs(T[j].key, 'ren_mid'))) || (T[j].k === 'at' && ['a', 'to'].includes(vcKey(T[j].w)) && sport)))) continue;
+      v = val(j + 1);
+    } else if (kw0(T[i], 'ren_mid')) {  // « le 3 devient le 5 », « l'issue 1 s'appelle PSG »
+      let b = i - 1; while (b > 0 && T[b - 1] && !used[b - 1] && !(T[b - 1].k === 'sep') && b > i - 4) b--;
+      for (let a = b; a < i; a++) { const rr = ref(a); if (rr && rr[1] === i - 1) { r = rr; st = a; break; } }
+      if (!r) continue;
+      v = val(i + 1);
+    } else continue;
+    if (!v || v[0] === r[0]) continue;
+    res.ren.push({ from: r[0], to: v[0] });
+    mark(st, v[1]); i = v[1];
+  }
+  /* -1. nombre de lignes (1.51, demande d'Arnaud) : « je veux 5 sélections » (5 lignes à l'écran), « ajoute 2 lignes », « une ligne de plus »,
+     « enlève une ligne », « 2 lignes de moins » ; les mots pris deviennent « cm » pour ne pas être lus comme une cote ou un numéro */
+  res.count = null;
+  const one = x => x && ((x.k === 'w' && ['un', 'une', 'a', 'an', 'ein', 'eine', 'einen', 'uno', 'una', 'ett', 'ei', '一'].includes(x.key)) || (x.k === 'at' && ['a', 'an'].includes(vcKey(x.w))));
+  for (let i = 0; i < T.length; i++) {
+    const x = T[i]; let n = null;
+    if (x.k === 'num' && x.int && x.v >= 1 && x.v <= 30) n = x.v; else if (one(x)) n = 1; else continue;
+    let j = i + 1, op = 'set';
+    if (kw0(T[j], 'rowfill')) { if (['more', 'extra', 'supplementaire', 'supplementaires', 'autre', 'autres', 'weitere', 'altre', 'altra', 'mas', 'fler', 'flere'].includes(T[j].key)) op = 'add'; j++; }
+    if (!kw0(T[j], 'rowsw')) continue;
+    const take = [i, ...Array.from({ length: j - i }, (_, q) => i + 1 + q)], seen = [];
+    for (let b = i - 1; b >= Math.max(0, i - 3); b--) {
+      const y = T[b];
+      if (kw0(y, 'rowadd')) { op = 'add'; take.push(b, ...seen); break; }
+      if (kw0(y, 'del')) { op = 'rm'; take.push(b, ...seen); break; }
+      if (y.k === 'stake' && ['mets', 'mettre', 'met'].includes(vcKey(y.w))) { take.push(b, ...seen); seen.length = 0; continue; }  // « mets 5 lignes »
+      if (y.k === 'at' || (y.k === 'w' && ['veux', 'voudrais', 'faut', 'want', 'need', 'passe', 'passer', 'affiche', 'show', 'give', 'donne', 'moi', 'me', 'mir', 'voglio', 'quiero', 'vill', 'onsker'].includes(y.key))) { take.push(b, ...seen); seen.length = 0; continue; }
+      if (isSkip(y)) { seen.push(b); continue; }
+      break;
+    }
+    let k = j + 1;
+    if (kw0(T[k], 'rowfill') && vcKey(T[k].w) === 'more') { op = op === 'set' ? 'add' : op; take.push(k); }
+    else {
+      if (T[k] && T[k].k === 'w' && ['de', 'en'].includes(T[k].key)) k++;
+      if (T[k] && T[k].k === 'w' && (vcIs(T[k].key, 'plus') || ['more', 'extra'].includes(T[k].key))) { if (op === 'set') op = 'add'; for (let q = j + 1; q <= k; q++) take.push(q); }
+      else if (T[k] && T[k].k === 'w' && (vcIs(T[k].key, 'minus') || ['less', 'fewer', 'weniger'].includes(T[k].key))) { op = 'rm'; for (let q = j + 1; q <= k; q++) take.push(q); }
+    }
+    if (op === 'set' && one(x)) continue;  // « une sélection » seule ne fixe pas le nombre de lignes
+    res.count = { op, n };
+    take.forEach(q => { T[q] = { k: 'cm', w: T[q].w }; used[q] = true; });
+  }
   /* 0. corrections (« finalement », « ajoute ») et effacement (« supprime le 5 », « efface toute la liste ») */
   res.edit = false; res.clear = false; res.del = [];
   const kw = (x, l) => x && x.k === 'w' && vcIs(x.key, l);
   for (let i = 0; i < T.length; i++) {
     if (kw(T[i], 'corr')) { used[i] = true; res.edit = true; continue; }
     if (!kw(T[i], 'del')) continue;
+    { let j = i + 1; while (T[j] && isSkip(T[j])) j++;  // « enlève la commission », « retire la décote » : c'est « sans », pas « efface »
+      if (T[j] && ['comm', 'cutk', 'refund'].includes(T[j].k)) { T[i] = { k: 'w', key: 'sans', w: 'sans' }; continue; } }
     used[i] = true;
     let j = i + 1;
     while (T[j] && (isSkip(T[j]) || kw(T[j], 'listw'))) j++;
@@ -340,14 +449,14 @@ let vcRec = null, vcOn = false, vcRes = null, vcErr = '';
 const VT = () => VC_TX[S.lang] || VC_TX.en;
 /* 1.47 : fenêtre centrée, exemples courts en pastilles, aide repliée, bouton Annuler */
 const VC_UI = {
-  fr: { help: 'Que puis-je dire ?', cancel: 'Annuler', chips: ['remboursé', 'décote 30'] },
-  en: { help: 'What can I say?', cancel: 'Cancel', chips: ['refund', 'cut 30'] },
-  de: { help: 'Was kann ich sagen?', cancel: 'Abbrechen', chips: ['erstattet', 'Abzug 30'] },
-  it: { help: 'Cosa posso dire?', cancel: 'Annulla', chips: ['rimborsato', 'riduzione 30'] },
-  es: { help: '¿Qué puedo decir?', cancel: 'Cancelar', chips: ['reembolsado', 'reducción 30'] },
-  sv: { help: 'Vad kan jag säga?', cancel: 'Avbryt', chips: ['återbetald', 'avdrag 30'] },
-  nb: { help: 'Hva kan jeg si?', cancel: 'Avbryt', chips: ['refundert', 'fradrag 30'] },
-  zh: { help: '可以說甚麼？', cancel: '取消', chips: ['退款', '扣減 30'] }
+  fr: { kbd: 'Utilise le micro de ton clavier : touche le texte ci-dessous, puis 🎤 sur le clavier.', hintT: 'Pilote toute l’appli à la voix', hintS: 'Touche le micro et dis : ', reload: 'Actualiser', rows: c => (c.op === 'add' ? '+' : c.op === 'rm' ? '−' : '') + c.n + (c.n > 1 ? ' lignes' : ' ligne'), help: 'Que puis-je dire ?', cancel: 'Annuler', chips: ['remboursé', 'décote 30'] },
+  en: { kbd: 'Use your keyboard’s mic: tap the text below, then 🎤 on the keyboard.', hintT: 'Control the whole app by voice', hintS: 'Tap the mic and say: ', reload: 'Refresh', rows: c => (c.op === 'add' ? '+' : c.op === 'rm' ? '−' : '') + c.n + (c.n > 1 ? ' rows' : ' row'), help: 'What can I say?', cancel: 'Cancel', chips: ['refund', 'cut 30'] },
+  de: { kbd: 'Nutze das Mikrofon deiner Tastatur: Tippe auf den Text unten, dann auf 🎤.', hintT: 'Steuere die ganze App per Stimme', hintS: 'Tippe aufs Mikrofon und sag: ', reload: 'Aktualisieren', rows: c => (c.op === 'add' ? '+' : c.op === 'rm' ? '−' : '') + c.n + (c.n > 1 ? ' Zeilen' : ' Zeile'), help: 'Was kann ich sagen?', cancel: 'Abbrechen', chips: ['erstattet', 'Abzug 30'] },
+  it: { kbd: 'Usa il microfono della tastiera: tocca il testo qui sotto, poi 🎤 sulla tastiera.', hintT: 'Comanda tutta l’app con la voce', hintS: 'Tocca il microfono e di’: ', reload: 'Aggiorna', rows: c => (c.op === 'add' ? '+' : c.op === 'rm' ? '−' : '') + c.n + (c.n > 1 ? ' righe' : ' riga'), help: 'Cosa posso dire?', cancel: 'Annulla', chips: ['rimborsato', 'riduzione 30'] },
+  es: { kbd: 'Usa el micrófono del teclado: toca el texto de abajo y luego 🎤 en el teclado.', hintT: 'Controla toda la app con la voz', hintS: 'Toca el micrófono y di: ', reload: 'Actualizar', rows: c => (c.op === 'add' ? '+' : c.op === 'rm' ? '−' : '') + c.n + (c.n > 1 ? ' filas' : ' fila'), help: '¿Qué puedo decir?', cancel: 'Cancelar', chips: ['reembolsado', 'reducción 30'] },
+  sv: { kbd: 'Använd tangentbordets mikrofon: tryck på texten nedan och sedan på 🎤.', hintT: 'Styr hela appen med rösten', hintS: 'Tryck på mikrofonen och säg: ', reload: 'Uppdatera', rows: c => (c.op === 'add' ? '+' : c.op === 'rm' ? '−' : '') + c.n + (c.n > 1 ? ' rader' : ' rad'), help: 'Vad kan jag säga?', cancel: 'Avbryt', chips: ['återbetald', 'avdrag 30'] },
+  nb: { kbd: 'Bruk mikrofonen på tastaturet: trykk på teksten under, så på 🎤.', hintT: 'Styr hele appen med stemmen', hintS: 'Trykk på mikrofonen og si: ', reload: 'Oppdater', rows: c => (c.op === 'add' ? '+' : c.op === 'rm' ? '−' : '') + c.n + (c.n > 1 ? ' rader' : ' rad'), help: 'Hva kan jeg si?', cancel: 'Avbryt', chips: ['refundert', 'fradrag 30'] },
+  zh: { kbd: '請用鍵盤的咪高峰：按下面的文字，再按鍵盤上的 🎤。', hintT: '用聲音操控整個應用程式', hintS: '按咪高峰，然後說：', reload: '重新整理', rows: c => (c.op === 'add' ? '+' : c.op === 'rm' ? '−' : '') + c.n + ' 行', help: '可以說甚麼？', cancel: '取消', chips: ['退款', '扣減 30'] }
 };
 const VU = () => VC_UI[S.lang] || VC_UI.en;
 function vcLang() {
@@ -372,20 +481,32 @@ function vcStart() {
   vcErr = '';
   const r = new SR(); vcRec = r;
   r.lang = vcLang(); r.interimResults = true; r.continuous = false; r.maxAlternatives = 1;
-  r.onstart = () => { vcOn = true; vcPaintMic(); vcMsg(V.listen); };
+  /* 1.53 (sécurité iPhone, accord d'Arnaud) : si la dictée du navigateur ne démarre pas (souvent dans l'appli installée sur iPhone),
+     on passe au micro du clavier : message, et le texte prend le focus pour ouvrir le clavier */
+  let started = false;
+  clearTimeout(vcWatch); vcWatch = setTimeout(() => { if (started || vcRec !== r) return; r.onerror = r.onend = r.onresult = null; vcRec = null; try { r.abort(); } catch (e) {} vcKbd(); }, 3000);
+  r.onstart = () => { started = true; clearTimeout(vcWatch); vcOn = true; vcPaintMic(); vcMsg(V.listen); };
   r.onresult = e => { let s = ''; for (let i = 0; i < e.results.length; i++) s += e.results[i][0].transcript; $('vcText').value = s.trim(); vcShow(); };
-  r.onerror = e => { vcErr = e.error; vcMsg(e.error === 'not-allowed' ? V.denied : e.error === 'service-not-allowed' || e.error === 'language-not-supported' ? V.none : e.error === 'no-speech' ? V.silent : e.error === 'network' ? V.offline : e.error === 'aborted' ? V.again : V.fail, e.error !== 'aborted'); };
+  r.onerror = e => { vcErr = e.error; clearTimeout(vcWatch); if (!['no-speech', 'aborted'].includes(e.error)) { vcKbd(e.error === 'not-allowed' ? V.denied : e.error === 'network' ? V.offline : ''); return; } vcMsg(e.error === 'not-allowed' ? V.denied : e.error === 'service-not-allowed' || e.error === 'language-not-supported' ? V.none : e.error === 'no-speech' ? V.silent : e.error === 'network' ? V.offline : e.error === 'aborted' ? V.again : V.fail, e.error !== 'aborted'); };
   r.onend = () => { vcOn = false; vcPaintMic(); if (!vcErr) vcMsg(V.again); if (vcRec === r) vcRec = null; };
-  try { r.start(); } catch (e) { vcMsg(V.fail, true); }
+  try { r.start(); } catch (e) { clearTimeout(vcWatch); vcKbd(); }
+}
+let vcWatch = 0;
+function vcKbd(first) {  // passer au micro du clavier
+  vcOn = false; vcPaintMic();
+  vcMsg((first ? first + ' ' : '') + VU().kbd, !!first);
+  $('vcSt').classList.add('kbd');
+  try { const ta = $('vcText'); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } catch (e) {}
 }
 function vcStop() { try { if (vcRec) vcRec.stop(); } catch (e) {} }
 /* lignes déjà à l'écran visées par une phrase sans cote (« numéro 5 remboursé ») */
-const vcFind = lab => { const k = vcKey(String(lab).trim()); return S.rows.findIndex((r, i) => sp() ? vcKey((r.name || '').trim()) === k && k !== '' : String(label(r, i)) === String(lab)); };
+const vcFind = lab => { if (/^#\d+$/.test(lab)) { const i = +lab.slice(1) - 1; return i < S.rows.length ? i : -1; } const k = vcKey(String(lab).trim()); return S.rows.findIndex((r, i) => sp() ? vcKey((r.name || '').trim()) === k && k !== '' : String(label(r, i)) === String(lab)); };
 const vcNum = x => lc().dc === ',' ? String(x).replace('.', ',') : String(x);
 const vcEmpty = r => !r.num && !r.name && !r.odds && !r.cut && !r.refund && !r.manual;
 function vcShow() {
   const V = VT(), L = t(), txt = $('vcText').value;
-  vcRes = txt.trim() ? parseVoice(txt) : { rows: [], mode: null, total: null, target: null, comm: null, miss: [], del: [], clear: false, edit: false };
+  vcRes = txt.trim() ? parseVoice(txt) : { rows: [], mode: null, total: null, target: null, comm: null, miss: [], del: [], clear: false, edit: false, acts: [], ren: [], vol: null };
+  if (vcRes.vol && vcRes.vol !== S.vol) vcRes = parseVoice(txt, { vol: vcRes.vol });  // « en paris sportifs : PSG 2,10… » se lit comme du Sport
   const R = vcRes, fresh = R.rows.some(r => r.odds) && !R.edit, lost = [];
   R.fresh = fresh;
   let h = R.rows.map(r => {
@@ -401,6 +522,11 @@ function vcShow() {
   let delOk = 0;
   R.del.forEach(d => { const ko = R.clear || vcFind(d) < 0; if (ko) lost.push(sp() ? d : L.no + ' ' + d); else delOk++;
     h += sp() ? `<li class="del${ko ? ' ko' : ''}"><span class="nm">${esc(d)}</span></li>` : (() => { const [bg, fg] = clothOf(d); return `<li class="del${ko ? ' ko' : ''}"><span class="no" style="background:${bg};color:${fg}">${esc(d)}</span></li>`; })(); });
+  if (R.vol && R.vol !== S.vol) h = `<li class="amt">${esc(R.vol === 'sport' ? L.volSport : L.volTurf)}</li>` + h;
+  R.ren.forEach(x => { const from = /^#\d+$/.test(x.from) ? (sp() ? L.outcome + ' ' + x.from.slice(1) : x.from.slice(1)) : x.from, ko = R.vol === S.vol || !R.vol ? vcFind(x.from) < 0 : false;
+    h += `<li class="amt${ko ? ' ko' : ''}">${esc((sp() || R.vol === 'sport' ? '' : L.no + ' ') + from + ' → ' + x.to)}</li>`; if (ko) lost.push(from); });
+  if (R.count) h += `<li class="amt">${esc(VU().rows(R.count))}</li>`;
+  R.acts.forEach(a => { h += `<li class="amt">${esc(a === 'share' ? L.shareBtn : a === 'settings' ? L.settings : VU().reload)}</li>`; });
   if (R.total != null) h += `<li class="amt">${esc(L.fixed)} ${esc(money(R.total))}</li>`;
   else if (R.target != null) h += `<li class="amt">${esc(L.target)} ${esc(money(R.target))}</li>`;
   else if (R.mode) h += `<li class="amt">${esc(R.mode === 'stake' ? L.fixed : L.target)}</li>`;
@@ -411,7 +537,7 @@ function vcShow() {
   $('vcMiss').textContent = [miss, lost.length ? V.notFound(lost.join(', ')) : ''].filter(Boolean).join(' — ');
   const n = R.rows.filter(r => r.odds).length;
   $('vcGo').textContent = fresh ? V.fill(R.rows.length) : V.apply;
-  $('vcGo').disabled = !(fresh || R.clear || delOk || R.rows.some(r => r.odds || (!R.clear && vcFind(r.lab) >= 0)) || R.mode || R.total != null || R.target != null || R.comm);
+  $('vcGo').disabled = !(fresh || R.clear || delOk || R.rows.some(r => r.odds || (!R.clear && vcFind(r.lab) >= 0)) || R.mode || R.total != null || R.target != null || R.comm || R.count || R.ren.length || R.acts.length || (R.vol && R.vol !== S.vol));
 }
 let vcFrom = null;
 function openVoice(e) {
@@ -429,16 +555,18 @@ function openVoice(e) {
   $('vcCancel').textContent = U.cancel;
   vcShow(); vcPaintMic();
   $('scrim').hidden = false; $('voiceSheet').hidden = false;
-  if (SR && navigator.onLine) vcStart(); else { vcMsg(SR ? V.offline : V.none, true); }
+  $('vcSt').classList.remove('kbd');
+  if (SR && navigator.onLine) vcStart(); else vcKbd(SR ? V.offline : '');
 }
 function closeVoice() {
   if ($('voiceSheet').hidden) return;
   try { if (vcRec) vcRec.abort(); } catch (e) {}
-  vcOn = false; $('voiceSheet').hidden = true; $('scrim').hidden = true;
+  clearTimeout(vcWatch); vcOn = false; $('voiceSheet').hidden = true; $('scrim').hidden = true;
   (vcFrom || $('voiceBtn')).focus({ preventScroll: true });
 }
 function vcFill() {
   if (!vcRes) return;
+  if (vcRes.vol && vcRes.vol !== S.vol) { setVol(vcRes.vol); vcRes = parseVoice($('vcText').value); }  // 1.52 : changer de volet d'abord
   const R = vcRes, before = JSON.stringify({ rows: S.rows, mode: S.mode, total: S.total, target: S.target, commOn: S.commOn, rate: S.rate }), vol = S.vol;
   const setMods = (row, r) => {
     if (r.refund != null) row.refund = r.refund;
@@ -465,11 +593,27 @@ function vcFill() {
     if (r.odds) S.rows[i].odds = r.odds;
     setMods(S.rows[i], r); n++;
   });
+  R.ren.forEach(x => { const i = vcFind(x.from); if (i < 0) return; if (sp()) S.rows[i].name = x.to; else S.rows[i].num = x.to; n++; });  // 1.52 : « le 3 devient le 5 », « renomme l'issue 1 en PSG »
+  if (R.count) {  // 1.51 : nombre de lignes (« je veux 5 sélections », « ajoute 2 lignes », « enlève une ligne »)
+    const c = R.count, len = S.rows.length;
+    const want = Math.max(2, Math.min(30, c.op === 'set' ? c.n : c.op === 'add' ? len + c.n : len - c.n));
+    const free = r => !r.odds && !r.cut && !r.refund && !r.manual && (!sp() || !r.name);
+    while (S.rows.length < want) {
+      const row = newRow();
+      if (!sp() && S.rows.some(r => r.num)) { const taken = new Set(S.rows.map((r, i) => String(label(r, i)))); let k = 1; while (taken.has(String(k))) k++; row.num = String(k); }
+      S.rows.push(row);
+    }
+    while (S.rows.length > want) { let i = -1; for (let q = S.rows.length - 1; q >= 0; q--) if (free(S.rows[q])) { i = q; break; } S.rows.splice(i >= 0 ? i : S.rows.length - 1, 1); }
+    if (want !== len || R.fresh) n = Math.max(n, 1);
+  }
   if (R.mode) S.mode = R.mode;
   if (R.total != null) { S.mode = 'stake'; S.total = vcNum(R.total); }
   if (R.target != null) { S.mode = 'target'; S.target = vcNum(R.target); }
   if (R.comm) { S.commOn = R.comm.on; if (R.comm.rate != null) S.rate = vcNum(R.comm.rate); }
   closeVoice(); applyStatic(); renderRows(); update();
+  const changed = n || R.clear || R.del.length || R.mode || R.total != null || R.target != null || R.comm || R.count;
+  if (R.acts.length) setTimeout(() => { if (R.acts.includes('reload')) { save(); location.reload(); return; } if (R.acts.includes('settings')) openSheet(); else if (R.acts.includes('share')) openShare(); }, changed ? 350 : 60);
+  if (!changed) return;
   toast(R.fresh ? VT().filled(n) : R.clear && !n && !R.rows.length ? t().cleared : VT().apply + ' ✓', () => { if (S.vol !== vol) return; const b = JSON.parse(before); S.rows = b.rows.map(r => Object.assign(r, { id: ++uid })); S.mode = b.mode; S.total = b.total; S.target = b.target; S.commOn = b.commOn; S.rate = b.rate; applyStatic(); renderRows(); update(); });
 }
 $('voiceBtn').addEventListener('click', openVoice);
@@ -482,5 +626,24 @@ $('vcText').addEventListener('input', vcShow);
 $('vcGo').addEventListener('click', vcFill);
 $('scrim').addEventListener('click', closeVoice);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('voiceSheet').hidden) closeVoice(); });
+/* 1.52 (choix d'Arnaud) : indice de la dictée aux 2 premiers lancements (téléphone), après l'indice des gestes :
+   anneaux dorés autour du micro du bas et bulle « Pilote toute l'appli à la voix » ; un toucher l'arrête. Clé 'wanaturf.voicehint'. */
+const VH_KEY = 'wanaturf.voicehint';
+let vhRun = null;
+function voiceHint() {
+  let c = 2; try { c = +localStorage.getItem(VH_KEY) || 0; } catch (e) {}
+  if (vhRun || c >= 2 || !narrow.matches || tourOn() || document.body.classList.contains('typing')) return;
+  if (['sheet', 'voiceSheet', 'rgSheet', 'cutSheet', 'shareDlg', 'winDlg'].some(id => $(id) && !$(id).hidden)) return;
+  try { localStorage.setItem(VH_KEY, String(c + 1)); } catch (e) {}
+  document.body.classList.remove('navhide');
+  const U = VU(), V = VT(), ex = V.ex[sp() ? 'sport' : 'turf'][S.oddsFmt].split(/,\s+|\s*，\s*/), q = S.lang === 'fr' ? ['« ', ' »'] : ['“', '”'];
+  const b = document.createElement('div');
+  b.className = 'vbub'; b.setAttribute('role', 'status');
+  b.innerHTML = `<b>${ICON_MIC}${esc(U.hintT)}</b><small>${esc(U.hintS + q[0] + ex[0] + ', ' + ex[ex.length - 1] + q[1])}</small>`;
+  document.body.appendChild(b); $('voiceTab').classList.add('vhint');
+  vhRun = setTimeout(endVoiceHint, 4500);
+}
+function endVoiceHint() { if (!vhRun) return; clearTimeout(vhRun); vhRun = null; $('voiceTab').classList.remove('vhint'); document.querySelectorAll('.vbub').forEach(x => x.remove()); }
+document.addEventListener('pointerdown', endVoiceHint, true);
 window.__parseVoice = parseVoice;  // pour les tests
 

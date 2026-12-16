@@ -58,6 +58,31 @@ CASES2 = [
   ('numéro 3 à 4,5 numéro 7 à 8 avec 30 % de réduction', 'turf', 'tenth', 'fr', {'rows': [('3', '4,5', None, None), ('7', '8', None, 0.3)]}),
   ('numéro 3 de cote 4,5 numéro 7 à 8', 'turf', 'tenth', 'fr', {'rows': [('3', '4,5', None, None), ('7', '8', None, None)]}),
   ('number 3 at 4.5 number 7 at 8 rule 4 deduction 30', 'turf', 'tenth', 'en', {'rows': [('3', '4,5', None, None), ('7', '8', None, 0.3)]}),
+  # 1.51 : nombre de lignes (« 5 sélections » n'est plus une cote)
+  ('je veux 5 sélections', 'turf', 'tenth', 'fr', {'rows': [], 'count': {'op': 'set', 'n': 5}}),
+  ('ajoute 2 lignes', 'turf', 'tenth', 'fr', {'rows': [], 'count': {'op': 'add', 'n': 2}}),
+  ('une ligne de plus', 'turf', 'tenth', 'fr', {'rows': [], 'count': {'op': 'add', 'n': 1}}),
+  ('enlève une ligne', 'turf', 'tenth', 'fr', {'rows': [], 'count': {'op': 'rm', 'n': 1}, 'del': [], 'clear': False}),
+  ('2 lignes de moins', 'turf', 'tenth', 'fr', {'rows': [], 'count': {'op': 'rm', 'n': 2}}),
+  ('passe à 3 lignes', 'turf', 'tenth', 'fr', {'rows': [], 'count': {'op': 'set', 'n': 3}, 'miss': []}),
+  ('PSG à 2,10, nul à 3,40, 4 sélections', 'sport', 'hundredth', 'fr', {'rows': [('PSG', '2,10', None, None), ('Nul', '3,40', None, None)], 'count': {'op': 'set', 'n': 4}}),
+  ('add 2 more rows', 'turf', 'tenth', 'en', {'rows': [], 'count': {'op': 'add', 'n': 2}}),
+  ('remove one line', 'turf', 'tenth', 'en', {'rows': [], 'count': {'op': 'rm', 'n': 1}}),
+  # 1.52 : tout piloter à la voix
+  ('le 3 devient le 5', 'turf', 'tenth', 'fr', {'rows': [], 'ren': [{'from': '3', 'to': '5'}]}),
+  ('change le 3 en 8', 'turf', 'tenth', 'fr', {'rows': [], 'ren': [{'from': '3', 'to': '8'}]}),
+  ('change le 3 à 5', 'turf', 'tenth', 'fr', {'rows': [('3', '5', None, None)], 'ren': []}),
+  ("renomme l'issue 1 en PSG", 'sport', 'hundredth', 'fr', {'rows': [], 'ren': [{'from': '#1', 'to': 'PSG'}]}),
+  ("l'issue 2 s'appelle Match nul", 'sport', 'hundredth', 'fr', {'rows': [], 'ren': [{'from': '#2', 'to': 'Match nul'}], 'miss': []}),
+  ('partage les mises', 'turf', 'tenth', 'fr', {'rows': [], 'acts': ['share'], 'mode': None}),
+  ('ouvre les réglages', 'turf', 'tenth', 'fr', {'rows': [], 'acts': ['settings'], 'miss': []}),
+  ('actualise', 'turf', 'tenth', 'fr', {'rows': [], 'acts': ['reload']}),
+  ('remets à zéro', 'turf', 'tenth', 'fr', {'rows': [], 'clear': True}),
+  ('passe en paris sportifs', 'turf', 'tenth', 'fr', {'rows': [], 'vol': 'sport', 'miss': []}),
+  ('enlève la commission', 'turf', 'tenth', 'fr', {'rows': [], 'comm': {'on': False}, 'clear': False}),
+  ('désactive la commission', 'turf', 'tenth', 'fr', {'rows': [], 'comm': {'on': False}, 'miss': []}),
+  ('gain brut 50', 'turf', 'tenth', 'fr', {'rows': [], 'mode': 'target', 'target': 50}),
+  ('open settings', 'turf', 'tenth', 'en', {'rows': [], 'acts': ['settings']}),
   ('numéro 5 remboursé', 'turf', 'tenth', 'fr', {'rows': [('5', '', True, None)], 'mode': None, 'comm': None}),
   ('numéro 4 sans décote, numéro 2 pas remboursé', 'turf', 'tenth', 'fr', {'rows': [('4', '', None, 0), ('2', '', False, None)]}),
   ('gain visé 80', 'turf', 'tenth', 'fr', {'rows': [], 'mode': 'target', 'target': 80}),
@@ -90,7 +115,7 @@ with sync_playwright() as p:
         ctx = b.new_context(locale=locale, viewport={'width': w, 'height': h}, color_scheme=scheme)
         pg = ctx.new_page(); errs = []
         pg.on('pageerror', lambda e: errs.append(str(e)))
-        init = "localStorage.setItem('wanaturf.install', String(Date.now()));localStorage.setItem('wanaturf.tour','1');localStorage.setItem('wanaturf.swipehint','2');"
+        init = "localStorage.setItem('wanaturf.install', String(Date.now()));localStorage.setItem('wanaturf.tour','1');localStorage.setItem('wanaturf.swipehint','2');localStorage.setItem('wanaturf.voicehint','2');"
         if store: init += "if(!sessionStorage.getItem('x')){sessionStorage.setItem('x',1);localStorage.setItem('wanaturf.v1', %r);}" % store
         pg.add_init_script(init)
         pg.goto(f'http://127.0.0.1:{port}/index.html'); pg.wait_for_timeout(300)
@@ -144,6 +169,22 @@ with sync_playwright() as p:
     pg2.click('.toast button'); pg2.wait_for_timeout(250)
     st = pg2.evaluate("() => { const s = JSON.parse(localStorage.getItem('wanaturf.v1')); return s.vols[s.vol].rows.filter(r => r.num).length; }")
     check('Annuler rend la liste', st == 3, st)
+    # 1.51 : nombre de lignes à la voix
+    nums = lambda st: [r[0] for r in st]
+    st = say('je veux 6 sélections'); check('je veux 6 sélections', nums(st) == ['3', '7', '9', '1', '2', '4'], st)
+    st = say('enlève 2 lignes'); check('enlève 2 lignes (les vides d’abord)', nums(st) == ['3', '7', '9', '1'], st)
+    st = say('ajoute une ligne'); check('ajoute une ligne', nums(st) == ['3', '7', '9', '1', '2'], st)
+    st = say('5 sélections, numéro 3 à 4,5, numéro 7 à 8'); check('5 sélections + liste', nums(st) == ['3', '7', '1', '2', '4'] and st[0][1] == '4,5', st)
+    st = say('le 3 devient le 9'); check('le 3 devient le 9', nums(st)[0] == '9' and st[0][1] == '4,5', st)
+    pg2.click('#voiceTab'); pg2.wait_for_timeout(150); pg2.fill('#vcText', 'ouvre les réglages'); pg2.wait_for_timeout(80); pg2.click('#vcGo'); pg2.wait_for_timeout(300)
+    check('ouvre les réglages', pg2.is_visible('#sheet'), '')
+    pg2.click('#sheetClose'); pg2.wait_for_timeout(150)
+    pg2.click('#voiceTab'); pg2.wait_for_timeout(150); pg2.fill('#vcText', 'passe en paris sportifs, PSG à 2,10, nul à 3,40, Marseille à 3,60'); pg2.wait_for_timeout(80); pg2.click('#vcGo'); pg2.wait_for_timeout(300)
+    st = pg2.evaluate("() => { const s = JSON.parse(localStorage.getItem('wanaturf.v1')); return [s.vol, s.vols[s.vol].rows.map(r => [r.name, r.odds])]; }")
+    check('passe en paris sportifs + liste', st[0] == 'sport' and st[1][:3] == [['PSG', '2,10'], ['Nul', '3,40'], ['Marseille', '3,60']], st)
+    pg2.click('#voiceTab'); pg2.wait_for_timeout(150); pg2.fill('#vcText', 'Marseille devient OM et partage'); pg2.wait_for_timeout(80); pg2.click('#vcGo'); pg2.wait_for_timeout(500)
+    st = pg2.evaluate("() => { const s = JSON.parse(localStorage.getItem('wanaturf.v1')); return s.vols[s.vol].rows.map(r => r.name); }")
+    check('Marseille devient OM et partage', st[2] == 'OM' and pg2.is_visible('#shareDlg'), st)
     check('sans erreur (corrections)', not pg2._errs, pg2._errs)
     # panneau : sans reconnaissance vocale (Chromium sans micro) on tape la phrase, puis « Remplir la liste »
     for w, h, scheme in ((360, 740, 'dark'), (390, 844, 'light'), (1024, 768, 'dark'), (1440, 900, 'light')):

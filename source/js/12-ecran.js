@@ -102,3 +102,38 @@ const setStuck = () => { const on = narrow.matches && selTop.getBoundingClientRe
 window.addEventListener('scroll', setStuck, { passive: true });
 narrow.addEventListener('change', setStuck); setStuck();
 
+/* 1.50 (demande d'Arnaud) : téléphone, les panneaux qui montent du bas se ferment en les tirant vers le bas,
+   par la barre grise du haut ou par le titre ; au-delà d'un quart (ou d'un geste rapide), ils se ferment comme avec la croix */
+const SHEET_X = { sheet: 'sheetClose', regSheet: 'regClose', rgSheet: 'rgClose', cutSheet: 'csClose', shareDlg: 'shClose' };
+Object.keys(SHEET_X).forEach(id => {
+  const el = $(id);
+  if (!el.querySelector('.cs-grab')) el.prepend(Object.assign(document.createElement('div'), { className: 'cs-grab' }));
+  el.querySelector('.cs-grab').setAttribute('aria-hidden', 'true');
+  let y0 = null, dy = 0, t0 = 0, pid = null;
+  el.addEventListener('pointerdown', e => {
+    if (!narrow.matches || e.button || !e.target.closest('.cs-grab, .sh-top') || e.target.closest('button, a, input, textarea, select')) return;
+    y0 = e.clientY; dy = 0; t0 = Date.now(); pid = e.pointerId;
+    try { el.setPointerCapture(pid); } catch (er) {}
+    el.style.transition = 'none';
+  });
+  el.addEventListener('pointermove', e => {
+    if (y0 == null || e.pointerId !== pid) return;
+    dy = Math.max(0, e.clientY - y0);
+    el.style.transform = `translate(-50%, ${dy}px)`;
+  });
+  const end = () => {
+    if (y0 == null) return;
+    y0 = null;
+    const fast = dy > 30 && dy / Math.max(1, Date.now() - t0) > 0.6, shut = fast || dy > Math.min(120, el.offsetHeight / 4);
+    el.style.transition = 'transform .2s ease';
+    if (shut) {
+      el.style.transform = 'translate(-50%, 100%)';
+      setTimeout(() => { $(SHEET_X[id]).click(); el.style.transition = el.style.transform = ''; }, 190);
+    } else {
+      el.style.transform = '';
+      setTimeout(() => { el.style.transition = ''; }, 220);
+    }
+  };
+  el.addEventListener('pointerup', end);
+  el.addEventListener('pointercancel', end);
+});

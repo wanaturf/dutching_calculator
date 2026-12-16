@@ -1,4 +1,4 @@
-/* 1.62 (à confirmer) : « Mentions légales et confidentialité ». Lien discret sous le crédit : en bas des Réglages (téléphone) et dans le pied de page (PC),
+/* 1.64 : « Mentions légales et confidentialité ». Lien discret sous le crédit : en bas des Réglages (téléphone) et dans le pied de page (PC),
    pour que les Réglages tiennent toujours sans défiler à 360 × 740.
    Textes en français et en anglais ; les autres langues affichent l'anglais en attendant une traduction relue.
    LEGAL_INFO : ce que l'éditeur choisit d'afficher. Un champ vide s'affiche « à compléter » (surligné) : à remplir avant la production.
@@ -6,7 +6,7 @@
 function legalInfo() {
   return {
     editor: '',       // vide = éditeur anonyme (particulier, identité donnée à l'hébergeur). Sinon : le nom à afficher.
-    contact: '',      // adresse e-mail de contact (obligatoire pour exercer ses droits) : à compléter
+    contact: 'contact@equilibet.com',  // adresse e-mail de contact (obligatoire pour exercer ses droits)
     updated: '2026-12-16'
   };
 }

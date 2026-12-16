@@ -84,7 +84,7 @@ Equilibet (anciennement WanaTurf, renommée en 1.41 ; créateur : WanaCreations)
 ### Saisie
 
 - Cotes au dixième (PMU), au centième, anglaises (5/2) ou américaines (+150), réglées par volet. − et + avancent de 0,1 ou 0,01 (cote minimale 1,1 ou 1,01), ou suivent l'échelle anglaise ou américaine (`FRAC_LADDER`, `US_LADDER`). Le texte saisi reste dans `r.odds` ; `oddsVal()` le lit selon le format, `oddsEng()` envoie au moteur la cote décimale exacte (rien ne change en dixièmes et centièmes). Saisie : la virgule écrit « / » en anglais, « − » en américain (`cleanOdds`). Changer de format convertit les cotes (`convertRows`).
-- Une cote hors format n'est jamais modifiée d'elle-même ; elle se cale au prochain appui sur − ou +.
+- Une cote hors format n'est jamais modifiée d'elle-même. Au dixième, une cote tapée au centième (deux décimales, ex. 5,01 ou 5,10) avance de 0,01 avec − et + (`fineOdds`, 1.70, demande d'Arnaud) ; test `tests/interface/pas-cote.py`.
 - + sur une cote vide met 2 ; appui long = défilement de plus en plus rapide. Sur PC : flèches haut et bas = un pas, avec Maj = dix pas.
 - Entrée passe à la cote suivante (au numéro de tapis suivant depuis un numéro de tapis, au nom suivant depuis un nom d'issue en Sport, 1.30) ; sur la dernière ligne, ferme le clavier. Une ligne ne s'ajoute que par le bouton Ajouter, qui n'ouvre pas le clavier.
 - Toucher une mise la copie. Pas de case « Placé ».

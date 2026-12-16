@@ -85,14 +85,17 @@ const US_LADDER = (() => {
 })();
 const ladder = () => S.oddsFmt === 'frac' ? FRAC_LADDER : S.oddsFmt === 'us' ? US_LADDER : null;
 /* dixièmes et centièmes : calcul en centimes, comme avant */
-const oddsStepC = () => S.oddsFmt === 'hundredth' ? 1 : 10;
-const oddsMin = () => S.oddsFmt === 'hundredth' ? 101 : 110;
-const fmtOdds = c => oddsText(c / 100, S.oddsFmt);
+/* le pas suit la précision saisie : en dixièmes, une cote tapée au centième (5,01 ou 5,10) avance de 0,01
+   et garde ses deux décimales, pour que 5,09 + donne 5,10 puis 5,11 (demande d'Arnaud, 1.70) */
+const fineOdds = r => S.oddsFmt === 'hundredth' || /[.,]\d{2}/.test(String(r && r.odds != null ? r.odds : ''));
+const oddsStepC = r => fineOdds(r) ? 1 : 10;
+const oddsMin = r => fineOdds(r) ? 101 : 110;
+const fmtOdds = (c, r) => oddsText(c / 100, fineOdds(r) ? 'hundredth' : S.oddsFmt);
 function oddsBounds(r) {
   const v = oddsVal(r.odds), L = ladder();
   if (L) return { down: v > 0 && v > L[0][1] + 1e-9, up: !(v > 0) || v < L[L.length - 1][1] - 1e-9 };
   const c = v > 0 ? Math.round(v * 100) : 0;
-  return { down: c > oddsMin(), up: c < 100000 };
+  return { down: c > oddsMin(r), up: c < 100000 };
 }
 function paintOdds(art, r) {
   const b = oddsBounds(r), [mi, pl] = art.querySelectorAll('.ob[data-k=odds]');
@@ -114,12 +117,12 @@ function stepOdds(art, r, dir, big) {
     let nc;
     if (!(v > 0)) { if (dir < 0) return false; nc = 200; }
     else {
-      const k = Math.round(v * 100), st = oddsStepC(), n = big ? 10 : 1;
+      const k = Math.round(v * 100), st = oddsStepC(r), n = big ? 10 : 1;
       nc = dir > 0 ? (Math.floor(k / st) + n) * st : (Math.ceil(k / st) - n) * st;
-      nc = Math.min(100000, Math.max(oddsMin(), nc));
+      nc = Math.min(100000, Math.max(oddsMin(r), nc));
       if (dir > 0 ? nc <= k : nc >= k) return false;
     }
-    str = fmtOdds(nc);
+    str = fmtOdds(nc, r);
   }
   r.odds = str;
   art.querySelector('.odds').value = str;

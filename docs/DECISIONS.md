@@ -14,7 +14,7 @@ Ce document garde la trace des décisions prises pendant la refonte, pour ne pas
 
 ## Saisie
 
-- **Cotes au dixième** (PMU, par défaut) **ou au centième** (bookmakers étrangers), dans les Réglages. Les boutons − et + avancent de 0,1 ou 0,01. Cote minimale : 1,1 ou 1,01.
+- **Cotes au dixième** (PMU, par défaut) **ou au centième** (bookmakers étrangers), dans les Réglages. Les boutons − et + avancent de 0,1 ou 0,01. Cote minimale : 1,1 ou 1,01. Le pas suit la précision saisie (1.70) : au dixième, une cote tapée au centième (5,01) avance de 0,01 (5,02, 5,00) et garde ses deux décimales (5,09 + donne 5,10, puis 5,11) ; minimum 1,01.
 - Une cote saisie hors du format n'est jamais modifiée d'elle-même ; elle se cale sur le format au prochain appui sur − ou +.
 - **+ sur une cote vide** met 2. Garder le doigt appuyé fait défiler, de plus en plus vite.
 - Sur PC : flèches haut et bas = un pas ; avec Maj = dix pas.

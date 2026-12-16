@@ -37,7 +37,9 @@ let segNoClick = 0;
   const seg = $('modeSeg'), knob = document.createElement('i');
   knob.className = 'knob'; knob.setAttribute('aria-hidden', 'true'); seg.prepend(knob);
   const btn = m => seg.querySelector(`button[data-mode="${m}"]`);
-  const place = () => { const b = btn(S.mode); if (!b || !b.offsetWidth) return; knob.style.cssText = `left:${b.offsetLeft}px;top:${b.offsetTop}px;width:${b.offsetWidth}px;height:${b.offsetHeight}px`; };
+  // (1.53) ne touche pas au décalage du doigt : avant, réécrire tout le style effaçait le translate en plein glissement, la pastille
+  // revenait d'un coup à son point de départ au passage de la moitié (l'« effet rebond » vu par Arnaud)
+  const place = () => { const b = btn(S.mode); if (!b || !b.offsetWidth) return; Object.assign(knob.style, { left: b.offsetLeft + 'px', top: b.offsetTop + 'px', width: b.offsetWidth + 'px', height: b.offsetHeight + 'px' }); };
   new ResizeObserver(place).observe(seg);
   new MutationObserver(place).observe(seg, { subtree: true, attributes: true, attributeFilter: ['aria-pressed'] });
   let d = null;

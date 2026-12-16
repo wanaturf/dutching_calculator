@@ -1,4 +1,4 @@
-# Inciter à installer l'appli (1.55) : fenêtre après le 1er calcul, guide iPhone, entrée Réglages, rappels, PC et appli installée exclus.
+# Inciter à installer l'appli (1.57) : fenêtre après le 1er calcul, guide iPhone, entrée Réglages, rappels, PC et appli installée exclus.
 # Usage : python tests/interface/installer.py site <dossier_captures>
 import os, sys, threading, http.server, functools, json, time
 from playwright.sync_api import sync_playwright

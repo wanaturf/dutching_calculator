@@ -6,7 +6,7 @@ try { if (standalone && Math.min(screen.width, screen.height) < 600 && screen.or
 const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const isIPad = /ipad/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const isPhone = isIOS || /android/i.test(navigator.userAgent) || !!(navigator.userAgentData && navigator.userAgentData.mobile);
-/* Inciter à installer l'appli (1.55, maquette validée par Arnaud) : téléphone et tablette, dans le navigateur seulement (jamais sur PC,
+/* Inciter à installer l'appli (1.57, maquette validée par Arnaud) : téléphone et tablette, dans le navigateur seulement (jamais sur PC,
    jamais une fois installée). Fenêtre centrée après le 1er calcul, pas au démarrage. Android (Chrome) : « Installer » ouvre la fenêtre
    d'installation du navigateur ; iPhone : un guide en 3 étapes. Fermée : revient 3 jours après, puis 7 jours ; après 3 refus elle ne revient
    plus d'elle-même. L'entrée « Installer l'appli » des Réglages reste tant que l'appli n'est pas installée.

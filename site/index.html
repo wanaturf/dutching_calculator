@@ -134,7 +134,7 @@ html.turn body{overflow:hidden}
 .install svg.share{display:inline;vertical-align:-3px;margin:0 2px}
 .btn-s{height:40px;padding:0 16px;border-radius:20px;border:0;background:var(--grad);color:#1A1405;font-weight:600;font-size:14px;flex:none}
 .x{flex:none;width:36px;height:40px;border:0;background:none;color:var(--muted);display:flex;align-items:center;justify-content:center;padding:0}
-/* 1.55 : inciter à installer l'appli. Fenêtre centrée (#instDlg) et guide en panneau du bas (#instGuide), centré sur grand écran. */
+/* 1.57 : inciter à installer l'appli. Fenêtre centrée (#instDlg) et guide en panneau du bas (#instGuide), centré sur grand écran. */
 .wdlg.instdlg{width:min(320px,calc(100% - 40px));padding:26px 20px 12px;gap:0}
 .id-x{position:absolute;top:8px;right:8px}
 .id-ic{justify-self:center;width:72px;height:72px;border-radius:18px;margin-bottom:12px;box-shadow:0 6px 18px rgba(0,0,0,.25)}
@@ -594,9 +594,9 @@ body.typing .t-stats,body.typing .t-note,body.typing .t-rnd{display:none}
 :root[data-mode=light] .tabbar{box-shadow:0 -6px 20px rgba(8,17,44,.06)}
 body.typing .tabbar{display:none}
 /* 1.47 : micro de la dictée au centre de la barre du bas, en relief (téléphone seulement) */
-.tabbar .tabmic{flex:none;width:84px;justify-content:flex-end;padding-bottom:3px;color:var(--gink);font-weight:600}
+.tabbar .tabmic{flex:none;width:84px;justify-content:flex-end;padding-bottom:1px;color:var(--gink);font-weight:600}
 .tabbar .tabmic::before,.tabbar .tabmic+button::before{display:none}
-.tabmic .mc{position:absolute;left:50%;top:-20px;transform:translateX(-50%);width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:var(--grad);color:#1A1405;border:4px solid var(--bg);box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.tabmic .mc{position:absolute;left:50%;top:-23px;transform:translateX(-50%);width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:var(--grad);color:#1A1405;border:4px solid var(--bg);box-shadow:0 6px 18px rgba(0,0,0,.35)}
 .tabmic:active .mc{transform:translateX(-50%) scale(.94)}
 .tabmic .ml{font-size:12.5px}
 /* Téléphone : la barre se cache quand on fait défiler vers le bas et le ticket descend tout en bas ; elle revient dès qu'on remonte un peu.
@@ -833,7 +833,7 @@ body.navhide .toast,body.navhide .copybox{bottom:calc(var(--th,190px) - var(--nh
   <p class="vc-miss" id="vcMiss" hidden></p>
   <div class="vc-btns"><button type="button" class="vc-cancel" id="vcCancel"></button><button type="button" class="vc-go" id="vcGo"></button></div>
 </section>
-<!-- 1.55 : inciter à installer l'appli (téléphone et tablette, dans le navigateur seulement). Fenêtre centrée après le 1er calcul ; sur iPhone, « Installer » ouvre le guide #instGuide -->
+<!-- 1.57 : inciter à installer l'appli (téléphone et tablette, dans le navigateur seulement). Fenêtre centrée après le 1er calcul ; sur iPhone, « Installer » ouvre le guide #instGuide -->
 <section class="wdlg instdlg" id="instDlg" role="dialog" aria-modal="true" aria-labelledby="idTitle" hidden>
   <button type="button" class="x id-x" id="idClose"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <img class="id-ic" src="icons/icon-192.png" alt="" width="72" height="72">
@@ -1243,7 +1243,7 @@ if (typeof module !== 'undefined') module.exports = WTEngine;
 <script>
 {
 const KEY = 'wanaturf.v1';
-const APPVER = { v: '1.55', d: '2026-12-16' };
+const APPVER = { v: '1.57', d: '2026-12-16' };
 const dchipTxt = (c, on) => on ? t().cut + ' ' + cutTxt(c) : t().cut;
 const cutTxt = c => (c > 0 ? '−' : '') + Math.round(c * 100) + lc().pct;
 const CLOTH = [['#D7263D','#fff'],['#F2F2EE','#111'],['#1F5FBF','#fff'],['#F6D02F','#111'],['#1E8A4C','#fff'],['#141414','#F6D02F'],['#F28C28','#111'],['#F4A6C1','#111'],['#2BB3B1','#111'],['#6B3FA0','#fff'],['#A3A8AE','#6E0B1C'],['#B5D334','#111'],['#7A4A2A','#fff'],['#7B1E3A','#F6D02F'],['#C8B88A','#111'],['#8EC5F0','#7A0F22'],['#22337A','#fff'],['#1F4D2B','#F6D02F'],['#3B5BDB','#fff'],['#D4A017','#111']];
@@ -3141,7 +3141,7 @@ try { if (standalone && Math.min(screen.width, screen.height) < 600 && screen.or
 const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const isIPad = /ipad/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const isPhone = isIOS || /android/i.test(navigator.userAgent) || !!(navigator.userAgentData && navigator.userAgentData.mobile);
-/* Inciter à installer l'appli (1.55, maquette validée par Arnaud) : téléphone et tablette, dans le navigateur seulement (jamais sur PC,
+/* Inciter à installer l'appli (1.57, maquette validée par Arnaud) : téléphone et tablette, dans le navigateur seulement (jamais sur PC,
    jamais une fois installée). Fenêtre centrée après le 1er calcul, pas au démarrage. Android (Chrome) : « Installer » ouvre la fenêtre
    d'installation du navigateur ; iPhone : un guide en 3 étapes. Fermée : revient 3 jours après, puis 7 jours ; après 3 refus elle ne revient
    plus d'elle-même. L'entrée « Installer l'appli » des Réglages reste tant que l'appli n'est pas installée.

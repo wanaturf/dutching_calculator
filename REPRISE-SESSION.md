@@ -1,4 +1,22 @@
-# Fichier de reprise : WanaTurf
+# Fichier de reprise : Equilibet (ex-WanaTurf)
+
+## 00. Dernière mise à jour : fil « Tester la dictée vocale des cotes » (16/12/2026, après un compactage)
+
+Section la plus récente. Vérifiée par commande le 16/12/2026.
+
+- **Projet / dépôt** : Equilibet, `wanaturf/dutching_calculator` (public : aucune information personnelle, ni sous-domaine Cloudflare).
+- **Branche d'aperçu unique** : `claude/project-thread-33683s`, dernier commit `c8064cd`, **version 1.45** du 2026-12-16 (`outils/build.py`), contrôle « Workers Builds: dutching-calculator » = success. Production (`main`) inchangée.
+- **Branche de ce fil** : `claude/project-thread-127f0f` (avancée jusqu'à `c8064cd` + ce fichier). En local, le travail se fait sur une branche `apercu` qui suit l'aperçu ; envoi par `git push origin HEAD:claude/project-thread-33683s`, **seulement avec l'accord d'Arnaud**.
+- **Consignes d'Arnaud** : français, simple ; ne rien pousser, fusionner ni ouvrir de PR sans son accord ; ne jamais toucher aux formules (`source/engine.js`) sans accord ; ne pas modifier à la main les fichiers produits par le build ; un « go » sur une maquette ne vaut pas accord d'envoi.
+- **Dictée (fait)** :
+  - 1.40 (`4f6b979`) : bouton micro doré, panneau `#voiceSheet`, `parseVoice()` remplit numéros/noms, cotes, mise totale ou gain visé. Aucun calcul.
+  - 1.43 (`0c50b72`, fusion `fb14193`) : remboursé / non-partant, décote %, mise fixe / gain visé avec ou sans montant, commission ; ce qui n'est pas dit reste à l'écran ; phrase sans cote = « Appliquer » sur les lignes à l'écran.
+  - 1.45 (`c8064cd`, « G0 » d'Arnaud) : « finalement / en fait / ajoute » modifie ou ajoute sans remplacer, « supprime le 5 », « efface toute la liste », « Annuler » 3 s.
+  - Fichiers : `source/js/15-dictee.js` (`VC_TX` 8 langues, `VC_KW`, `vcTokens`, `parseVoice`, `vcFind`, `vcShow`, `vcFill`), `source/css/dictee.css`, `source/html/panneaux.html`, `source/html/selections.html` (`#voiceBtn`), test `tests/interface/voix.py`.
+- **Vérifications avant l'envoi de la 1.45** : `python tests/test_equivalence.py 200` → `"diff": 0` ; `python tests/test_mise_verrouillee.py` → `{"cas":13,"echecs":0}` ; les 14 scripts `tests/interface/*.py site <dossier>` OK (voix.py « TOUT VA BIEN »).
+- **Pièges** : la 1.44 (icône de l'appli installée, autre fil) n'est pas sur l'aperçu : ce fil-là doit fusionner la 1.45 et prendre la **1.46** (prochaine version libre). Supprimer les `*.png` de la racine après les tests d'interface. Dans `parseVoice`, la vérification `nextLab` empêche de prendre le numéro de la sélection suivante pour une cote.
+- **Où on en est** : rien en cours. **En attente du test d'Arnaud** sur la 1.45 (« le 3 finalement remboursé », « supprime le 5 », « efface toute la liste »). Pas encore testée sur iPhone (dictée souvent cassée dans l'appli installée sur iPhone ; le micro du clavier reste possible).
+- **Message à coller pour une nouvelle conversation** : « Reprends le projet Equilibet : lis REPRISE-SESSION.md sur la branche claude/project-thread-127f0f (section 00), puis CLAUDE.md. La 1.45 (dictée) est sur l'aperçu claude/project-thread-33683s, j'attends de la tester. »
 
 ## 0. Dernière mise à jour : découpage de `source/app.html` (nuit du 15 au 16/12/2026)
 

@@ -40,9 +40,26 @@ CASES = [
   ('3號 4.5，7號 12，投注100', 'turf', 'tenth', [('3', '4,5'), ('7', '12')], 100, None, 'zh'),
   ('傑志 2.10，和局 3.40，東方 3.60，投注 50', 'sport', 'hundredth', [('傑志', '2,10'), ('和局', '3,40'), ('東方', '3,60')], 50, None, 'zh'),
   ('number 2 at 3.5 number 4 at 6 stake 1,000', 'turf', 'tenth', [('2', '3,5'), ('4', '6')], 1000, None),
+  # 1.69 : relecture des 6 langues (nombres en mots, virgule dite, chinois sans espaces)
+  ('Nummer drei auf 4,5, Nummer sieben zu 12, Einsatz hundert', 'turf', 'tenth', [('3', '4,5'), ('7', '12')], 100, None, 'de'),
+  ('numero tre a 4 virgola 5 numero sette a 12 puntata cento', 'turf', 'tenth', [('3', '4,5'), ('7', '12')], 100, None, 'it'),
+  ('número tres a 4 coma 5 número siete a 12 apuesta cien', 'turf', 'tenth', [('3', '4,5'), ('7', '12')], 100, None, 'es'),
+  ('nummer tre på 4 komma 5 nummer sju på 12 insats hundra', 'turf', 'tenth', [('3', '4,5'), ('7', '12')], 100, None, 'sv'),
+  ('nummer tre på 4,5 nummer sju på 12 innsats hundre', 'turf', 'tenth', [('3', '4,5'), ('7', '12')], 100, None, 'nb'),
+  ('三號 四點五 七號 十二 注碼 一百', 'turf', 'tenth', [('3', '4,5'), ('7', '12')], 100, None, 'zh'),
+  ('3號賠率4.5，7號賠率12，投注100蚊', 'turf', 'tenth', [('3', '4,5'), ('7', '12')], 100, None, 'zh'),
+  ('Inter 2,10 pareggio 3,40 Milan 3,60 guadagno 40', 'sport', 'hundredth', [('Inter', '2,10'), ('Pareggio', '3,40'), ('Milan', '3,60')], None, 40, 'it'),
+  ('AIK 2,10 oavgjort 3,40 Malmö 3,60 målvinst 30', 'sport', 'hundredth', [('AIK', '2,10'), ('Oavgjort', '3,40'), ('Malmö', '3,60')], None, 30, 'sv'),
+  ('Brann 2,10 uavgjort 3,40 Molde 3,60 målgevinst 30', 'sport', 'hundredth', [('Brann', '2,10'), ('Uavgjort', '3,40'), ('Molde', '3,60')], None, 30, 'nb'),
+  ('傑志 2.10 和局 3.40 東方 3.60 目標盈利 30', 'sport', 'hundredth', [('傑志', '2,10'), ('和局', '3,40'), ('東方', '3,60')], None, 30, 'zh'),
 ]
 # 1.43 : remboursé, décote, mode, commission. (phrase, volet, format, langue, résultat attendu : sous-ensemble)
 CASES2 = [
+  ('numero 3 a 4,5 numero 5 a 6 non partente', 'turf', 'tenth', 'it', {'rows': [('3', '4,5', None, None), ('5', '6', True, None)]}),
+  ('número 3 a 4,5 número 5 a 6 no corre', 'turf', 'tenth', 'es', {'rows': [('3', '4,5', None, None), ('5', '6', True, None)]}),
+  ('nummer 3 på 4,5 nummer 5 på 6 struken', 'turf', 'tenth', 'sv', {'rows': [('3', '4,5', None, None), ('5', '6', True, None)]}),
+  ('nummer 3 på 4,5 nummer 5 på 6 strøket', 'turf', 'tenth', 'nb', {'rows': [('3', '4,5', None, None), ('5', '6', True, None)]}),
+  ('3號 4.5 5號 6 退款 7號 8 扣減 30 不收佣金', 'turf', 'tenth', 'zh', {'rows': [('3', '4,5', None, None), ('5', '6', True, None), ('7', '8', None, 0.3)], 'comm': {'on': False}}),
   ('numéro 3 à 4,5 numéro 5 à 6 remboursé numéro 7 à 8 décote 30 mise fixe 100 commission 5', 'turf', 'tenth', 'fr',
    {'rows': [('3', '4,5', None, None), ('5', '6', True, None), ('7', '8', None, 0.3)], 'mode': 'stake', 'total': 100, 'comm': {'on': True, 'rate': 5}}),
   ('numéro 3 décote de 20 % à 4,5 numéro 5 remboursé à 6 gain visé 50 sans commission', 'turf', 'tenth', 'fr',
@@ -111,6 +128,16 @@ CASES2 = [
 ]
 # 1.68 : commandes de toute l'appli (phrase, volet, langue, commandes attendues [(clé, valeur)], lignes attendues)
 CMDS = [
+  # 1.69 : commandes dans les 6 autres langues
+  ('dunkler Modus', 'turf', 'de', [('theme', 'dark')], []), ('auf Englisch', 'turf', 'de', [('lang', 'en')], []),
+  ('kopiere den Einsatz von Nummer 3', 'turf', 'de', [('copy', {'lab': '3'})], []),
+  ('ordina per quota', 'turf', 'it', [('sort', 'odds')], []), ('modalità scura', 'turf', 'it', [('theme', 'dark')], []),
+  ('blocca il numero 3 a 20', 'turf', 'it', [('lock', {'lab': '3', 'amt': 20})], []),
+  ('bloquea el número 3 a 20', 'turf', 'es', [('lock', {'lab': '3', 'amt': 20})], []),
+  ('på engelska', 'turf', 'sv', [('lang', 'en')], []), ('lås nummer 3 på 20', 'turf', 'sv', [('lock', {'lab': '3', 'amt': 20})], []),
+  ('minsta insats 2', 'turf', 'sv', [('min', '2')], []), ('minste innsats 2', 'turf', 'nb', [('min', '2')], []),
+  ('按賠率排序', 'turf', 'zh', [('sort', 'odds')], []), ('轉英文', 'turf', 'zh', [('lang', 'en')], []),
+  ('鎖定 3號 20', 'turf', 'zh', [('lock', {'lab': '3', 'amt': 20})], []), ('最低注碼 2', 'turf', 'zh', [('min', '2')], []),
   ('ouvre les mentions légales', 'turf', 'fr', [('legal', True)], []),
   ('jeu responsable', 'turf', 'fr', [('rg', True)], []),
   ("installe l'appli", 'turf', 'fr', [('install', True)], []),

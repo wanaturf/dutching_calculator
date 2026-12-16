@@ -1270,7 +1270,7 @@ if (typeof module !== 'undefined') module.exports = WTEngine;
 <script>
 {
 const KEY = 'wanaturf.v1';
-const APPVER = { v: '1.68', d: '2026-12-16' };
+const APPVER = { v: '1.69', d: '2026-12-16' };
 const dchipTxt = (c, on) => on ? t().cut + ' ' + cutTxt(c) : t().cut;
 const cutTxt = c => (c > 0 ? '−' : '') + Math.round(c * 100) + lc().pct;
 const CLOTH = [['#D7263D','#fff'],['#F2F2EE','#111'],['#1F5FBF','#fff'],['#F6D02F','#111'],['#1E8A4C','#fff'],['#141414','#F6D02F'],['#F28C28','#111'],['#F4A6C1','#111'],['#2BB3B1','#111'],['#6B3FA0','#fff'],['#A3A8AE','#6E0B1C'],['#B5D334','#111'],['#7A4A2A','#fff'],['#7B1E3A','#F6D02F'],['#C8B88A','#111'],['#8EC5F0','#7A0F22'],['#22337A','#fff'],['#1F4D2B','#F6D02F'],['#3B5BDB','#fff'],['#D4A017','#111']];
@@ -1302,6 +1302,8 @@ const LANG_UI = { fr: 'fr', en: 'en', de: 'de', it: 'it', es: 'es', sv: 'sv', nb
 const lc = () => LC[S.lang] || LC.en;
 const fmtDate = (d, lang) => !d ? '' : lang === 'fr' ? d.split('-').reverse().join('/') : new Date(d + 'T12:00:00Z').toLocaleDateString((LC[lang] || LC.en).tag, { day: 'numeric', month: lang === 'zh' ? 'long' : 'short', year: 'numeric', timeZone: 'UTC' });
 const joinWith = (list, word) => list.length < 2 ? list.join('') : list.slice(0, -1).join(', ') + word + list[list.length - 1];
+/* 1.69 : en chinois, on sépare par « 、 » et non par une virgule (3號、7號 或 11號) */
+const joinZh = list => list.length < 2 ? list.join('') : list.slice(0, -1).join('、') + ' 或 ' + list[list.length - 1];
 const TX = {
   en: {
     how: 'How does it work?', howSub: 'See the dutching guide again',
@@ -1370,33 +1372,33 @@ const TX = {
     txtStakes: 'Mes mises', txtOdds: 'cote', colNo: 'N°', colSel: 'Sélection', colOdds: 'Cote', colStake: 'Mise', fileName: 'equilibet-mises'
   },
   de: {
-    how: 'Wie funktioniert es?', howSub: 'Die Dutching-Anleitung noch einmal ansehen',
+    how: 'Wie funktioniert es?', howSub: 'Dutching-Anleitung erneut ansehen',
     settings: 'Einstellungen', language: 'Sprache', currency: 'Währung', region: 'Region', regionAuto: 'Von deinem Handy erkannt.', regionHint: 'Sie legt Sprache, Währung und Quotenformat fest.', langName: LANG_NAMES, oddsFmtVol: s => s ? 'Quotenformat (Sportwetten)' : 'Quotenformat (Pferdewetten)',
     minVol: s => 'Mindesteinsatz', rndVol: s => 'Einsätze runden', stkVol: s => s ? 'Einsätze (Sportwetten)' : 'Einsätze (Pferdewetten)', accLoc: 'Sprache, Währung und Quoten', regSub: 'Legt Sprache, Währung und Quoten fest', regSubAuto: 'Von deinem Handy erkannt', noMin: 'Kein Minimum', minSum: v => `Minimum ${v}`, rndSum: v => `gerundet auf ${v}`,
-    minHint: 'Dein Wettanbieter lehnt kleinere Einsätze ab. Leer lassen, wenn es keinen gibt.', rndHint: 'Auf den Cent ändert sich nichts. Gröber schwankt der Gewinn je nach Sieger ein wenig.',
+    minHint: 'Dein Wettanbieter lehnt kleinere Einsätze ab. Leer lassen, wenn es keinen gibt.', rndHint: 'Auf den Cent genau ändert sich nichts. Bei gröberer Rundung schwankt der Gewinn je nach Sieger leicht.',
     minShort: v => `min. ${v}`, floorOne: (n, v) => sp() ? `${n} auf ${v} setzen` : `Nr. ${n} auf ${v} setzen`, floorMany: v => `Auf ${v} setzen`, atMin: 'auf Minimum', underOne: (n, v) => sp() ? `Einsatz auf ${n} unter deinem Minimum von ${v}` : `Einsatz auf Nr. ${n} unter deinem Minimum von ${v}`, underMany: (k, v) => `${k} Einsätze unter deinem Minimum von ${v}`,
     zeroOne: n => sp() ? `Einsatz auf ${n} auf 0 gerundet` : `Einsatz auf Nr. ${n} auf 0 gerundet`, zeroMany: k => `${k} Einsätze auf 0 gerundet`,
     goTo: v => `Auf ${v} erhöhen`, goTarget: v => `${v} anpeilen`, rndLine: v => `Einsätze auf ${v} gerundet`, rndRange: (a, b) => ` · Gewinn von ${a} bis ${b}`, curEUR: 'Euro', curGBP: 'Pfund Sterling', curUSD: 'Dollar', curKR: 'Krone (kr)', curCHF: 'Schweizer Franken', curHKD: 'Hongkong-Dollar', theme: 'Darstellung', system: 'System', thSys: m => `Folgt deinem Handy · gerade ${m ? 'dunkel' : 'hell'}`, thFix: m => `Immer ${m ? 'dunkel' : 'hell'}, egal wie dein Handy eingestellt ist`, light: 'Hell', dark: 'Dunkel', euro: 'Euro', pound: 'Pfund',
     subtitle: 'Verteile deine Einsätze', fixed: 'Fester Einsatz', target: 'Zielgewinn', tTgt: 'Zielgewinn', totalStake: 'Gesamteinsatz', targetLbl: 'Zielgewinn (brutto)', amtPhS: 'Einsatz', amtPhT: 'Zielgewinn',
-    commission: 'Provision', commOn: 'Provision abziehen', selections: 'Auswahl', cover: p => `${p} der Chancen abgedeckt`, noOdds: 'Gib die Quote jedes Pferdes ein', noOddsSp: 'Gib die Quote jedes Ausgangs ein',
+    commission: 'Provision', commOn: 'Provision abziehen', selections: 'Auswahl', cover: p => `${p} der Chancen abgedeckt`, noOdds: 'Gib die Quote für jedes Pferd ein', noOddsSp: 'Gib die Quote für jeden Ausgang ein',
     add: 'Hinzufügen', copyStake: n => sp() ? `Einsatz kopieren: ${n}` : `Einsatz für Nr. ${n} kopieren`, stakeCopied: (n, v) => sp() ? `Einsatz kopiert (${n}): ${v}` : `Einsatz für Nr. ${n} kopiert: ${v}`,
     version: (v, d) => d ? `Version ${v} vom ${fmtDate(d, 'de')}` : `Version ${v}`,
     updTitle: 'Update verfügbar', updText: (v, d) => `Version ${v} vom ${fmtDate(d, 'de')} ist bereit. Lade die Seite neu, um sie zu nutzen.`, updGo: 'Neu laden', updated: (v, d) => `App aktualisiert: Version ${v} vom ${fmtDate(d, 'de')}`,
-    oddsFormat: 'Quotenformat', tenthsEx: 'Zehntel (3,5)', hundredthsEx: 'Hundertstel (3,45)', ex1: '3,5', ex2: '3,45', ex3: '5/2', ex4: '+150', tenthTip: 'Quoten auf Zehntel (3,5)', hundredthTip: 'Quoten auf Hundertstel (3,45)', fracTip: 'Britische Quoten (5/2)', usTip: 'Amerikanische Quoten (+150)', oddsUp: 'Quote erhöhen', oddsDown: 'Quote senken', cutUp: 'Abzug erhöhen', cutDown: 'Abzug verringern', cutNone: 'Keiner', cutFor: n => sp() ? `Abzug: ${n}` : `Abzug für Nr. ${n}`, cutIf: n => sp() ? `Wenn das Ergebnis ${n} ist` : `Wenn Nr. ${n} gewinnt`, cutWithout: v => `ohne Abzug: ${v}`,
+    oddsFormat: 'Quotenformat', tenthsEx: 'Zehntel (3,5)', hundredthsEx: 'Hundertstel (3,45)', ex1: '3,5', ex2: '3,45', ex3: '5/2', ex4: '+150', tenthTip: 'Quoten auf Zehntel (3,5)', hundredthTip: 'Quoten auf Hundertstel (3,45)', fracTip: 'Britische Quoten (5/2)', usTip: 'Amerikanische Quoten (+150)', oddsUp: 'Quote erhöhen', oddsDown: 'Quote senken', cutUp: 'Abzug erhöhen', cutDown: 'Abzug verringern', cutNone: 'Kein', cutFor: n => sp() ? `Abzug: ${n}` : `Abzug für Nr. ${n}`, cutIf: n => sp() ? `Wenn das Ergebnis ${n} ist` : `Wenn Nr. ${n} gewinnt`, cutWithout: v => `ohne Abzug: ${v}`,
     clearBtn: 'Leeren', volTurf: 'Pferdewetten', volSport: 'Sportwetten', volNav: 'Wettart', namePh: 'Name (z. B. FCB)', outcome: 'Ausgang', clearLbl: 'Gesamte Auswahl leeren', cleared: 'Auswahl geleert', undo: 'Rückgängig',
     no: 'Nr.', odds: 'Quote', chance: 'Chance', cut: 'Abzug', cutHead: 'Abzug',
-    winTitle: 'Dein Gewinn hängt vom Sieger ab', lossTitle: 'Achtung: Verlust möglich', winCol: 'Wenn dieses Pferd gewinnt', winColSp: 'Wenn das das Ergebnis ist', winNet: 'Nettogewinn', gotIt: 'Verstanden', infoBtn: 'Gewinn je nach Sieger',
+    winTitle: 'Dein Gewinn hängt vom Sieger ab', lossTitle: 'Achtung: Verlust möglich', winCol: 'Wenn dieses Pferd gewinnt', winColSp: 'Bei diesem Ergebnis', winNet: 'Nettogewinn', gotIt: 'Verstanden', infoBtn: 'Gewinn je nach Sieger',
     stake: 'Einsatz', ret: 'Auszahlung', gross: 'Brutto', refund: 'Erstattet', refundOff: 'Erstattung aufheben', runner: 'Startnummer', options: n => sp() ? `Optionen: ${n}` : `Optionen für Nr. ${n}`,
-    lockShort: 'Fest', lockOn: n => 'Fester Einsatz · ' + n, lockTot: 'Gesamteinsatz', manualOn: 'Einsatz festlegen', manualOff: 'Einsatz freigeben', clear: 'Leeren', remove: 'Löschen', removed: 'Zeile gelöscht', keepTwo: 'Mindestens 2 Zeilen', sortBtn: 'Sortieren', sortBy: 'Sortieren nach', sOdds: 'Quote', sOddsH: 'Favorit zuerst', sNum: 'Nummer', sNumH: '1, 2, 3…', sName: 'Name', sNameH: 'A → Z', sStake: 'Einsatz', sStakeH: 'größter zuerst', sorted: k => `Nach ${k} sortiert`, moveRow: 'Verschieben', hintMove: 'Lange drücken, dann ziehen zum Ordnen',
-    lossLine: (n, v) => sp() ? `Wenn das Ergebnis ${n} ist: ${v} Verlust` : `Wenn Nr. ${n} gewinnt: ${v} Verlust`, net: 'Nettogewinn', tNet: 'Reingewinn', finalOdds: 'Gesamtquote', commStat: 'Provision', totalStat: 'Gesamteinsatz',
+    lockShort: 'Fixiert', lockOn: n => 'Fixierter Einsatz · ' + n, lockTot: 'Gesamteinsatz', manualOn: 'Einsatz fixieren', manualOff: 'Fixierung lösen', clear: 'Leeren', remove: 'Löschen', removed: 'Zeile gelöscht', keepTwo: 'Mindestens 2 Zeilen', sortBtn: 'Sortieren', sortBy: 'Sortieren nach', sOdds: 'Quote', sOddsH: 'Favorit zuerst', sNum: 'Nummer', sNumH: '1, 2, 3…', sName: 'Name', sNameH: 'A → Z', sStake: 'Einsatz', sStakeH: 'größter zuerst', sorted: k => `Nach ${k} sortiert`, moveRow: 'Verschieben', hintMove: 'Lange drücken, dann zum Sortieren ziehen',
+    lossLine: (n, v) => sp() ? `Wenn das Ergebnis ${n} ist: ${v} Verlust` : `Wenn Nr. ${n} gewinnt: ${v} Verlust`, net: 'Nettogewinn', tNet: 'Netto', finalOdds: 'Gesamtquote', commStat: 'Provision', totalStat: 'Gesamteinsatz',
     copy: 'Einsätze kopieren', copied: 'Einsätze kopiert', copyBlocked: 'Kopieren ist hier gesperrt: markiere den Text und kopiere ihn.', close: 'Schließen',
     ifWins: (v, ns) => sp() ? `${v}, wenn das Ergebnis ${joinWith(ns, ' oder ')} ist` : `${v}, wenn ${joinWith(ns.map(n => 'Nr. ' + n), ' oder ')} gewinnt`, lossIf: (v, ns) => sp() ? `${v} Verlust, wenn das Ergebnis ${joinWith(ns, ' oder ')} ist` : `${v} Verlust, wenn ${joinWith(ns.map(n => 'Nr. ' + n), ' oder ')} gewinnt`,
     hintOdds: 'Gib die Quoten ein, um deine Einsätze zu sehen', hintStake: 'Gib einen Gesamteinsatz ein', hintTarget: 'Gib einen Zielgewinn ein', targetTotal: 'Zu setzender Gesamteinsatz',
-    oddsRange: 'Die Quote muss zwischen 1,01 und 1000 liegen.', oddsRangeFrac: 'Gib eine britische Quote wie 5/2 ein (von 1/100 bis 999/1).', oddsRangeUs: 'Gib eine amerikanische Quote wie +150 oder −200 ein (von −10000 bis +99900).', manualTooHigh: 'Der von Hand eingegebene Einsatz ist höher als der Gesamteinsatz.',
+    oddsRange: 'Die Quote muss zwischen 1,01 und 1000 liegen.', oddsRangeFrac: 'Gib eine britische Quote wie 5/2 ein (von 1/100 bis 999/1).', oddsRangeUs: 'Gib eine amerikanische Quote wie +150 oder −200 ein (von −10000 bis +99900).', manualTooHigh: 'Der fixierte Einsatz ist höher als der Gesamteinsatz.',
     refundInvalid: 'Zu viele erstattete Pferde: Für die anderen bleibt nichts mehr übrig.', refundInvalidSp: 'Zu viele erstattete Ausgänge: Für die anderen bleibt nichts mehr übrig.', targetUnreachable: 'Dieser Zielgewinn ist mit diesen Quoten nicht erreichbar.',
     negativeProfit: 'Achtung: Der Nettogewinn ist negativ.', credit: 'Erstellt von WanaCreations • 2026 • Alle Rechte vorbehalten',
     langBtn: 'Sprache: Deutsch', curBtn: c => 'Währung wechseln', themeBtn: d => d ? 'Zum hellen Modus wechseln' : 'Zum dunklen Modus wechseln',
-    copyHead: 'Equilibet', copyLine: (n, o, s) => sp() ? `${n} zu ${o}: ${s}` : `Nr. ${n} zu ${o}: ${s}`, copyTotal: 'Gesamt', pct: x => x + ' %', numW: n => 'Nr. ' + n,
+    copyHead: 'Equilibet', copyLine: (n, o, s) => sp() ? `${n} @ ${o}: ${s}` : `Nr. ${n} @ ${o}: ${s}`, copyTotal: 'Gesamt', pct: x => x + ' %', numW: n => 'Nr. ' + n,
     shareBtn: 'Teilen', shareLbl: 'Meine Einsätze teilen', shareTitle: 'Meine Einsätze teilen', shareGo: 'Teilen', copyImg: 'Bild kopieren', dlImg: 'Herunterladen', copyTxt: 'Text kopieren',
     imgCopied: 'Bild kopiert', imgSaved: 'Bild heruntergeladen', pcNote: 'Füge das Bild in WhatsApp Web, eine E-Mail oder eine Nachricht ein.',
     anyWin: 'egal, wer gewinnt', anyWinSp: 'egal, wie es ausgeht', noComm: 'Ohne Provision', commDed: r => `${r} Provision abgezogen`, madeWith: 'Berechnet mit Equilibet',
@@ -1406,10 +1408,10 @@ const TX = {
     how: 'Come funziona?', howSub: 'Rivedi la guida al dutching',
     settings: 'Impostazioni', language: 'Lingua', currency: 'Valuta', region: 'Regione', regionAuto: 'Rilevata dal tuo telefono.', regionHint: 'Imposta lingua, valuta e formato delle quote.', langName: LANG_NAMES, oddsFmtVol: s => s ? 'Formato quote (sport)' : 'Formato quote (ippica)',
     minVol: s => 'Puntata minima', rndVol: s => 'Arrotondamento puntate', stkVol: s => s ? 'Puntate (sport)' : 'Puntate (ippica)', accLoc: 'Lingua, valuta e quote', regSub: 'Imposta lingua, valuta e quote', regSubAuto: 'Rilevata dal tuo telefono', noMin: 'Nessun minimo', minSum: v => `Minimo ${v}`, rndSum: v => `arrotondate a ${v}`,
-    minHint: 'Il tuo bookmaker rifiuta puntate più piccole. Lascia vuoto se non c’è.', rndHint: 'Al centesimo non cambia nulla. Più grande, il guadagno varia un po’ secondo il vincitore.',
+    minHint: 'Il tuo bookmaker rifiuta puntate più piccole. Lascia vuoto se non c’è.', rndHint: 'Al centesimo non cambia nulla. Con un arrotondamento più ampio, il guadagno varia un po’ a seconda del vincitore.',
     minShort: v => `min ${v}`, floorOne: (n, v) => sp() ? `Porta ${n} a ${v}` : `Porta il n. ${n} a ${v}`, floorMany: v => `Portale a ${v}`, atMin: 'al minimo', underOne: (n, v) => sp() ? `Puntata su ${n} sotto il tuo minimo di ${v}` : `Puntata sul n. ${n} sotto il tuo minimo di ${v}`, underMany: (k, v) => `${k} puntate sotto il tuo minimo di ${v}`,
     zeroOne: n => sp() ? `Puntata su ${n} arrotondata a 0` : `Puntata sul n. ${n} arrotondata a 0`, zeroMany: k => `${k} puntate arrotondate a 0`,
-    goTo: v => `Passa a ${v}`, goTarget: v => `Punta a ${v}`, rndLine: v => `Puntate arrotondate a ${v}`, rndRange: (a, b) => ` · guadagno da ${a} a ${b}`, curEUR: 'Euro', curGBP: 'Sterlina', curUSD: 'Dollaro', curKR: 'Corona (kr)', curCHF: 'Franco svizzero', curHKD: 'Dollaro di Hong Kong', theme: 'Aspetto', system: 'Sistema', thSys: m => `Segue il telefono · ora ${m ? 'scuro' : 'chiaro'}`, thFix: m => `Sempre ${m ? 'scuro' : 'chiaro'}, qualunque sia l’impostazione del telefono`, light: 'Chiaro', dark: 'Scuro', euro: 'Euro', pound: 'Sterlina',
+    goTo: v => `Passa a ${v}`, goTarget: v => `Obiettivo ${v}`, rndLine: v => `Puntate arrotondate a ${v}`, rndRange: (a, b) => ` · guadagno da ${a} a ${b}`, curEUR: 'Euro', curGBP: 'Sterlina', curUSD: 'Dollaro', curKR: 'Corona (kr)', curCHF: 'Franco svizzero', curHKD: 'Dollaro di Hong Kong', theme: 'Aspetto', system: 'Sistema', thSys: m => `Segue il telefono · ora ${m ? 'scuro' : 'chiaro'}`, thFix: m => `Sempre ${m ? 'scuro' : 'chiaro'}, qualunque sia l’impostazione del telefono`, light: 'Chiaro', dark: 'Scuro', euro: 'Euro', pound: 'Sterlina',
     subtitle: 'Ripartisci le puntate', fixed: 'Puntata fissa', target: 'Guadagno obiettivo', tTgt: 'Obiettivo', totalStake: 'Puntata totale', targetLbl: 'Guadagno obiettivo (lordo)', amtPhS: 'Puntata', amtPhT: 'Obiettivo',
     commission: 'Commissione', commOn: 'Applica la commissione', selections: 'Selezioni', cover: p => `${p} delle probabilità coperte`, noOdds: 'Inserisci la quota di ogni cavallo', noOddsSp: 'Inserisci la quota di ogni esito',
     add: 'Aggiungi', copyStake: n => sp() ? `Copia la puntata: ${n}` : `Copia la puntata del n. ${n}`, stakeCopied: (n, v) => sp() ? `Puntata copiata (${n}): ${v}` : `Puntata del n. ${n} copiata: ${v}`,
@@ -1419,14 +1421,14 @@ const TX = {
     clearBtn: 'Svuota', volTurf: 'Ippica', volSport: 'Sport', volNav: 'Tipo di scommessa', namePh: 'Nome (es. Inter)', outcome: 'Esito', clearLbl: 'Svuota tutte le selezioni', cleared: 'Selezioni svuotate', undo: 'Annulla',
     no: 'N.', odds: 'Quota', chance: 'Prob.', cut: 'Riduzione', cutHead: 'Riduzione',
     winTitle: 'Il tuo guadagno dipende dal vincitore', lossTitle: 'Attenzione: possibile perdita', winCol: 'Se vince questo cavallo', winColSp: 'Se è questo il risultato', winNet: 'Guadagno netto', gotIt: 'Ho capito', infoBtn: 'Guadagno secondo il vincitore',
-    stake: 'Puntata', ret: 'Vincita', gross: 'Lordo', refund: 'Rimborsato', refundOff: 'Togli Rimborsato', runner: 'Numero del cavallo', options: n => sp() ? `Opzioni: ${n}` : `Opzioni del n. ${n}`,
-    lockShort: 'Bloccata', lockOn: n => 'Puntata bloccata · ' + n, lockTot: 'Puntata totale da giocare', manualOn: 'Blocca la puntata', manualOff: 'Sblocca la puntata', clear: 'Svuota', remove: 'Elimina', removed: 'Riga eliminata', keepTwo: 'Almeno 2 righe', sortBtn: 'Ordina', sortBy: 'Ordina per', sOdds: 'Quota', sOddsH: 'favorito prima', sNum: 'Numero', sNumH: '1, 2, 3…', sName: 'Nome', sNameH: 'A → Z', sStake: 'Puntata', sStakeH: 'la più alta prima', sorted: k => `Ordinato per ${k.toLowerCase()}`, moveRow: 'Sposta', hintMove: 'Tieni premuto, poi trascina per riordinare',
+    stake: 'Puntata', ret: 'Vincita', gross: 'Lordo', refund: 'Rimborsato', refundOff: 'Annulla il rimborso', runner: 'Numero del cavallo', options: n => sp() ? `Opzioni: ${n}` : `Opzioni del n. ${n}`,
+    lockShort: 'Bloccata', lockOn: n => 'Puntata bloccata · ' + n, lockTot: 'Puntata totale da giocare', manualOn: 'Blocca la puntata', manualOff: 'Sblocca la puntata', clear: 'Svuota', remove: 'Elimina', removed: 'Riga eliminata', keepTwo: 'Almeno 2 righe', sortBtn: 'Ordina', sortBy: 'Ordina per', sOdds: 'Quota', sOddsH: 'favorito prima', sNum: 'Numero', sNumH: '1, 2, 3…', sName: 'Nome', sNameH: 'A → Z', sStake: 'Puntata', sStakeH: 'la più alta prima', sorted: k => `Ordinate per ${k.toLowerCase()}`, moveRow: 'Sposta', hintMove: 'Tieni premuto, poi trascina per riordinare',
     lossLine: (n, v) => sp() ? `Se il risultato è ${n}: perdita di ${v}` : `Se vince il n. ${n}: perdita di ${v}`, net: 'Guadagno netto', tNet: 'Netto', finalOdds: 'Quota finale', commStat: 'Commissione', totalStat: 'Puntata totale',
     copy: 'Copia le puntate', copied: 'Puntate copiate', copyBlocked: 'Qui la copia è bloccata: seleziona il testo e copialo.', close: 'Chiudi',
     ifWins: (v, ns) => sp() ? `${v} se il risultato è ${joinWith(ns, ' o ')}` : `${v} se vince ${joinWith(ns.map(n => 'il n. ' + n), ' o ')}`, lossIf: (v, ns) => sp() ? `Perdita di ${v} se il risultato è ${joinWith(ns, ' o ')}` : `Perdita di ${v} se vince ${joinWith(ns.map(n => 'il n. ' + n), ' o ')}`,
     hintOdds: 'Inserisci le quote per vedere le puntate', hintStake: 'Inserisci una puntata totale', hintTarget: 'Inserisci un guadagno obiettivo', targetTotal: 'Puntata totale da giocare',
-    oddsRange: 'La quota deve essere tra 1,01 e 1000.', oddsRangeFrac: 'Inserisci una quota inglese come 5/2 (da 1/100 a 999/1).', oddsRangeUs: 'Inserisci una quota americana come +150 o −200 (da −10000 a +99900).', manualTooHigh: 'La puntata inserita a mano supera la puntata totale.',
-    refundInvalid: 'Troppi cavalli rimborsati: non resta nulla da puntare sugli altri.', refundInvalidSp: 'Troppi esiti rimborsati: non resta nulla da puntare sugli altri.', targetUnreachable: 'Questo guadagno obiettivo è impossibile con queste quote.',
+    oddsRange: 'La quota deve essere tra 1,01 e 1000.', oddsRangeFrac: 'Inserisci una quota inglese come 5/2 (da 1/100 a 999/1).', oddsRangeUs: 'Inserisci una quota americana come +150 o −200 (da −10000 a +99900).', manualTooHigh: 'La puntata bloccata supera la puntata totale.',
+    refundInvalid: 'Troppi cavalli rimborsati: non resta nulla da puntare sugli altri.', refundInvalidSp: 'Troppi esiti rimborsati: non resta nulla da puntare sugli altri.', targetUnreachable: 'Con queste quote non si può raggiungere questo obiettivo.',
     negativeProfit: 'Attenzione: il guadagno netto è negativo.', credit: 'Creato da WanaCreations • 2026 • Tutti i diritti riservati',
     langBtn: 'Lingua: italiano', curBtn: c => 'Cambia valuta', themeBtn: d => d ? 'Passa alla modalità chiara' : 'Passa alla modalità scura',
     copyHead: 'Equilibet', copyLine: (n, o, s) => sp() ? `${n} a ${o}: ${s}` : `N. ${n} a ${o}: ${s}`, copyTotal: 'Totale', pct: x => x + '%', numW: n => 'N. ' + n,
@@ -1439,27 +1441,27 @@ const TX = {
     how: '¿Cómo funciona?', howSub: 'Volver a ver la guía del dutching',
     settings: 'Ajustes', language: 'Idioma', currency: 'Moneda', region: 'Región', regionAuto: 'Detectada según tu teléfono.', regionHint: 'Ajusta el idioma, la moneda y el formato de cuotas.', langName: LANG_NAMES, oddsFmtVol: s => s ? 'Formato de cuotas (deportes)' : 'Formato de cuotas (hípica)',
     minVol: s => 'Apuesta mínima', rndVol: s => 'Redondeo de apuestas', stkVol: s => s ? 'Apuestas (deportes)' : 'Apuestas (hípica)', accLoc: 'Idioma, moneda y cuotas', regSub: 'Ajusta el idioma, la moneda y las cuotas', regSubAuto: 'Detectada según tu teléfono', noMin: 'Sin mínimo', minSum: v => `Mínimo ${v}`, rndSum: v => `redondeo a ${v}`,
-    minHint: 'Tu casa de apuestas rechaza importes menores. Déjalo vacío si no tiene.', rndHint: 'Al céntimo no cambia nada. Más grande, la ganancia varía un poco según el ganador.',
+    minHint: 'Tu casa de apuestas no acepta importes menores. Déjalo vacío si no hay mínimo.', rndHint: 'Al céntimo no cambia nada. Con un redondeo mayor, la ganancia varía un poco según el ganador.',
     minShort: v => `mín. ${v}`, floorOne: (n, v) => sp() ? `Poner ${n} a ${v}` : `Poner el n.º ${n} a ${v}`, floorMany: v => `Ponerlas a ${v}`, atMin: 'al mínimo', underOne: (n, v) => sp() ? `Apuesta a ${n} por debajo de tu mínimo de ${v}` : `Apuesta al n.º ${n} por debajo de tu mínimo de ${v}`, underMany: (k, v) => `${k} apuestas por debajo de tu mínimo de ${v}`,
     zeroOne: n => sp() ? `Apuesta a ${n} redondeada a 0` : `Apuesta al n.º ${n} redondeada a 0`, zeroMany: k => `${k} apuestas redondeadas a 0`,
-    goTo: v => `Pasar a ${v}`, goTarget: v => `Buscar ${v}`, rndLine: v => `Apuestas redondeadas a ${v}`, rndRange: (a, b) => ` · ganancia de ${a} a ${b}`, curEUR: 'Euro', curGBP: 'Libra esterlina', curUSD: 'Dólar', curKR: 'Corona (kr)', curCHF: 'Franco suizo', curHKD: 'Dólar de Hong Kong', theme: 'Apariencia', system: 'Sistema', thSys: m => `Sigue a tu teléfono · ahora ${m ? 'oscuro' : 'claro'}`, thFix: m => `Siempre ${m ? 'oscuro' : 'claro'}, sin importar el ajuste del teléfono`, light: 'Claro', dark: 'Oscuro', euro: 'Euro', pound: 'Libra',
+    goTo: v => `Pasar a ${v}`, goTarget: v => `Objetivo ${v}`, rndLine: v => `Apuestas redondeadas a ${v}`, rndRange: (a, b) => ` · ganancia de ${a} a ${b}`, curEUR: 'Euro', curGBP: 'Libra esterlina', curUSD: 'Dólar', curKR: 'Corona (kr)', curCHF: 'Franco suizo', curHKD: 'Dólar de Hong Kong', theme: 'Apariencia', system: 'Sistema', thSys: m => `Sigue a tu teléfono · ahora ${m ? 'oscuro' : 'claro'}`, thFix: m => `Siempre ${m ? 'oscuro' : 'claro'}, sin importar el ajuste del teléfono`, light: 'Claro', dark: 'Oscuro', euro: 'Euro', pound: 'Libra',
     subtitle: 'Reparte tus apuestas', fixed: 'Apuesta fija', target: 'Ganancia objetivo', tTgt: 'Objetivo', totalStake: 'Apuesta total', targetLbl: 'Ganancia objetivo (bruta)', amtPhS: 'Apuesta', amtPhT: 'Objetivo',
-    commission: 'Comisión', commOn: 'Aplicar la comisión', selections: 'Selecciones', cover: p => `${p} de las probabilidades cubiertas`, noOdds: 'Escribe la cuota de cada caballo', noOddsSp: 'Escribe la cuota de cada resultado',
+    commission: 'Comisión', commOn: 'Aplicar la comisión', selections: 'Selección', cover: p => `${p} de las probabilidades cubiertas`, noOdds: 'Escribe la cuota de cada caballo', noOddsSp: 'Escribe la cuota de cada resultado',
     add: 'Añadir', copyStake: n => sp() ? `Copiar la apuesta: ${n}` : `Copiar la apuesta del n.º ${n}`, stakeCopied: (n, v) => sp() ? `Apuesta copiada (${n}): ${v}` : `Apuesta del n.º ${n} copiada: ${v}`,
     version: (v, d) => d ? `Versión ${v} del ${fmtDate(d, 'es')}` : `Versión ${v}`,
     updTitle: 'Actualización disponible', updText: (v, d) => `La versión ${v} del ${fmtDate(d, 'es')} está lista. Recarga la página para usarla.`, updGo: 'Recargar', updated: (v, d) => `Aplicación actualizada: versión ${v} del ${fmtDate(d, 'es')}`,
     oddsFormat: 'Formato de cuotas', tenthsEx: 'Décimas (3,5)', hundredthsEx: 'Centésimas (3,45)', ex1: '3,5', ex2: '3,45', ex3: '5/2', ex4: '+150', tenthTip: 'Cuotas en décimas (3,5)', hundredthTip: 'Cuotas en centésimas (3,45)', fracTip: 'Cuotas fraccionarias (5/2)', usTip: 'Cuotas americanas (+150)', oddsUp: 'Subir la cuota', oddsDown: 'Bajar la cuota', cutUp: 'Aumentar la reducción', cutDown: 'Disminuir la reducción', cutNone: 'Ninguna', cutFor: n => sp() ? `Reducción: ${n}` : `Reducción del n.º ${n}`, cutIf: n => sp() ? `Si el resultado es ${n}` : `Si gana el n.º ${n}`, cutWithout: v => `sin reducción: ${v}`,
     clearBtn: 'Vaciar', volTurf: 'Hípica', volSport: 'Deportes', volNav: 'Tipo de apuesta', namePh: 'Nombre (p. ej. Betis)', outcome: 'Resultado', clearLbl: 'Vaciar todas las selecciones', cleared: 'Selecciones vaciadas', undo: 'Deshacer',
     no: 'N.º', odds: 'Cuota', chance: 'Prob.', cut: 'Reducción', cutHead: 'Reducción',
-    winTitle: 'Tu ganancia depende del ganador', lossTitle: 'Atención: posible pérdida', winCol: 'Si gana este caballo', winColSp: 'Si es este el resultado', winNet: 'Ganancia neta', gotIt: 'Entendido', infoBtn: 'Ganancia según el ganador',
-    stake: 'Apuesta', ret: 'Retorno', gross: 'Bruto', refund: 'Reembolsado', refundOff: 'Quitar Reembolsado', runner: 'Número del caballo', options: n => sp() ? `Opciones: ${n}` : `Opciones del n.º ${n}`,
-    lockShort: 'Bloqueada', lockOn: n => 'Apuesta bloqueada · ' + n, lockTot: 'Apuesta total a jugar', manualOn: 'Bloquear la apuesta', manualOff: 'Desbloquear la apuesta', clear: 'Vaciar', remove: 'Eliminar', removed: 'Línea eliminada', keepTwo: 'Al menos 2 líneas', sortBtn: 'Ordenar', sortBy: 'Ordenar por', sOdds: 'Cuota', sOddsH: 'favorito primero', sNum: 'Número', sNumH: '1, 2, 3…', sName: 'Nombre', sNameH: 'A → Z', sStake: 'Apuesta', sStakeH: 'la mayor primero', sorted: k => `Ordenado por ${k.toLowerCase()}`, moveRow: 'Mover', hintMove: 'Mantén pulsado y arrastra para ordenar',
+    winTitle: 'Tu ganancia depende del ganador', lossTitle: 'Atención: posible pérdida', winCol: 'Si gana este caballo', winColSp: 'Si este es el resultado', winNet: 'Ganancia neta', gotIt: 'Entendido', infoBtn: 'Ganancia según el ganador',
+    stake: 'Apuesta', ret: 'Retorno', gross: 'Bruto', refund: 'Reembolsado', refundOff: 'Anular el reembolso', runner: 'Número del caballo', options: n => sp() ? `Opciones: ${n}` : `Opciones del n.º ${n}`,
+    lockShort: 'Bloqueada', lockOn: n => 'Apuesta bloqueada · ' + n, lockTot: 'Apuesta total a jugar', manualOn: 'Bloquear la apuesta', manualOff: 'Desbloquear la apuesta', clear: 'Vaciar', remove: 'Eliminar', removed: 'Línea eliminada', keepTwo: 'Al menos 2 líneas', sortBtn: 'Ordenar', sortBy: 'Ordenar por', sOdds: 'Cuota', sOddsH: 'favorito primero', sNum: 'Número', sNumH: '1, 2, 3…', sName: 'Nombre', sNameH: 'A → Z', sStake: 'Apuesta', sStakeH: 'la mayor primero', sorted: k => `Ordenadas por ${k.toLowerCase()}`, moveRow: 'Mover', hintMove: 'Mantén pulsado y arrastra para ordenar',
     lossLine: (n, v) => sp() ? `Si el resultado es ${n}: pérdida de ${v}` : `Si gana el n.º ${n}: pérdida de ${v}`, net: 'Ganancia neta', tNet: 'Neto', finalOdds: 'Cuota final', commStat: 'Comisión', totalStat: 'Apuesta total',
     copy: 'Copiar apuestas', copied: 'Apuestas copiadas', copyBlocked: 'Aquí no se puede copiar: selecciona el texto y cópialo.', close: 'Cerrar',
     ifWins: (v, ns) => sp() ? `${v} si el resultado es ${joinWith(ns, ' o ')}` : `${v} si gana ${joinWith(ns.map(n => 'el n.º ' + n), ' o ')}`, lossIf: (v, ns) => sp() ? `Pérdida de ${v} si el resultado es ${joinWith(ns, ' o ')}` : `Pérdida de ${v} si gana ${joinWith(ns.map(n => 'el n.º ' + n), ' o ')}`,
     hintOdds: 'Escribe las cuotas para ver tus apuestas', hintStake: 'Escribe una apuesta total', hintTarget: 'Escribe una ganancia objetivo', targetTotal: 'Apuesta total a jugar',
-    oddsRange: 'La cuota debe estar entre 1,01 y 1000.', oddsRangeFrac: 'Escribe una cuota fraccionaria como 5/2 (de 1/100 a 999/1).', oddsRangeUs: 'Escribe una cuota americana como +150 o −200 (de −10000 a +99900).', manualTooHigh: 'La apuesta escrita a mano supera la apuesta total.',
-    refundInvalid: 'Demasiados caballos reembolsados: no queda nada para apostar a los demás.', refundInvalidSp: 'Demasiados resultados reembolsados: no queda nada para apostar a los demás.', targetUnreachable: 'Esta ganancia objetivo es imposible con estas cuotas.',
+    oddsRange: 'La cuota debe estar entre 1,01 y 1000.', oddsRangeFrac: 'Escribe una cuota fraccionaria como 5/2 (de 1/100 a 999/1).', oddsRangeUs: 'Escribe una cuota americana como +150 o −200 (de −10000 a +99900).', manualTooHigh: 'La apuesta bloqueada supera la apuesta total.',
+    refundInvalid: 'Demasiados caballos reembolsados: no queda nada para apostar a los demás.', refundInvalidSp: 'Demasiados resultados reembolsados: no queda nada para apostar a los demás.', targetUnreachable: 'Con estas cuotas no se puede alcanzar esta ganancia objetivo.',
     negativeProfit: 'Atención: la ganancia neta es negativa.', credit: 'Creado por WanaCreations • 2026 • Todos los derechos reservados',
     langBtn: 'Idioma: español', curBtn: c => 'Cambiar de moneda', themeBtn: d => d ? 'Pasar al modo claro' : 'Pasar al modo oscuro',
     copyHead: 'Equilibet', copyLine: (n, o, s) => sp() ? `${n} a ${o}: ${s}` : `N.º ${n} a ${o}: ${s}`, copyTotal: 'Total', pct: x => x + ' %', numW: n => 'N.º ' + n,
@@ -1472,8 +1474,8 @@ const TX = {
     how: 'Hur fungerar det?', howSub: 'Se guiden om dutching igen',
     settings: 'Inställningar', language: 'Språk', currency: 'Valuta', region: 'Region', regionAuto: 'Hämtad från din telefon.', regionHint: 'Den styr språk, valuta och oddsformat.', langName: LANG_NAMES, oddsFmtVol: s => s ? 'Oddsformat (sport)' : 'Oddsformat (hästspel)',
     minVol: s => 'Minsta insats', rndVol: s => 'Avrundning av insatser', stkVol: s => s ? 'Insatser (sport)' : 'Insatser (hästspel)', accLoc: 'Språk, valuta och odds', regSub: 'Styr språk, valuta och odds', regSubAuto: 'Hämtad från din telefon', noMin: 'Ingen minsta insats', minSum: v => `Minst ${v}`, rndSum: v => `avrundat till ${v}`,
-    minHint: 'Ditt spelbolag godtar inte mindre insatser. Lämna tomt om det inte finns någon gräns.', rndHint: 'På öret ändras ingenting. Större avrundning gör att vinsten varierar lite med vinnaren.',
-    minShort: v => `min ${v}`, floorOne: (n, v) => sp() ? `Sätt ${n} till ${v}` : `Sätt nr ${n} till ${v}`, floorMany: v => `Sätt dem till ${v}`, atMin: 'på minsta', underOne: (n, v) => sp() ? `Insatsen på ${n} är under din minsta insats på ${v}` : `Insatsen på nr ${n} är under din minsta insats på ${v}`, underMany: (k, v) => `${k} insatser under din minsta insats på ${v}`,
+    minHint: 'Ditt spelbolag tar inte emot mindre insatser. Lämna tomt om det inte finns någon gräns.', rndHint: 'På öret ändras ingenting. Större avrundning gör att vinsten varierar lite med vinnaren.',
+    minShort: v => `min ${v}`, floorOne: (n, v) => sp() ? `Sätt ${n} till ${v}` : `Sätt nr ${n} till ${v}`, floorMany: v => `Sätt dem till ${v}`, atMin: 'på lägsta nivån', underOne: (n, v) => sp() ? `Insatsen på ${n} är under din minsta insats på ${v}` : `Insatsen på nr ${n} är under din minsta insats på ${v}`, underMany: (k, v) => `${k} insatser under din minsta insats på ${v}`,
     zeroOne: n => sp() ? `Insatsen på ${n} avrundad till 0` : `Insatsen på nr ${n} avrundad till 0`, zeroMany: k => `${k} insatser avrundade till 0`,
     goTo: v => `Ändra till ${v}`, goTarget: v => `Sikta på ${v}`, rndLine: v => `Insatser avrundade till ${v}`, rndRange: (a, b) => ` · vinst från ${a} till ${b}`, curEUR: 'Euro', curGBP: 'Brittiskt pund', curUSD: 'Dollar', curKR: 'Krona (kr)', curCHF: 'Schweizisk franc', curHKD: 'Hongkongdollar', theme: 'Utseende', system: 'System', thSys: m => `Följer din telefon · ${m ? 'mörkt' : 'ljust'} just nu`, thFix: m => `Alltid ${m ? 'mörkt' : 'ljust'}, oavsett telefonens inställning`, light: 'Ljust', dark: 'Mörkt', euro: 'Euro', pound: 'Pund',
     subtitle: 'Fördela dina insatser', fixed: 'Fast insats', target: 'Målvinst', tTgt: 'Målvinst', totalStake: 'Total insats', targetLbl: 'Målvinst (brutto)', amtPhS: 'Total insats', amtPhT: 'Bruttovinst',
@@ -1482,16 +1484,16 @@ const TX = {
     version: (v, d) => d ? `Version ${v} från ${fmtDate(d, 'sv')}` : `Version ${v}`,
     updTitle: 'Uppdatering finns', updText: (v, d) => `Version ${v} från ${fmtDate(d, 'sv')} är klar. Ladda om sidan för att använda den.`, updGo: 'Ladda om', updated: (v, d) => `Appen uppdaterad: version ${v} från ${fmtDate(d, 'sv')}`,
     oddsFormat: 'Oddsformat', tenthsEx: 'Tiondelar (3,5)', hundredthsEx: 'Hundradelar (3,45)', ex1: '3,5', ex2: '3,45', ex3: '5/2', ex4: '+150', tenthTip: 'Odds i tiondelar (3,5)', hundredthTip: 'Odds i hundradelar (3,45)', fracTip: 'Brittiska odds (5/2)', usTip: 'Amerikanska odds (+150)', oddsUp: 'Höj oddset', oddsDown: 'Sänk oddset', cutUp: 'Öka avdraget', cutDown: 'Minska avdraget', cutNone: 'Inget', cutFor: n => sp() ? `Avdrag: ${n}` : `Avdrag för nr ${n}`, cutIf: n => sp() ? `Om resultatet blir ${n}` : `Om nr ${n} vinner`, cutWithout: v => `utan avdrag: ${v}`,
-    clearBtn: 'Töm', volTurf: 'Hästspel', volSport: 'Sport', volNav: 'Speltyp', namePh: 'Namn (t.ex. AIK)', outcome: 'Utfall', clearLbl: 'Töm alla val', cleared: 'Alla val tömda', undo: 'Ångra',
+    clearBtn: 'Töm', volTurf: 'Hästspel', volSport: 'Sport', volNav: 'Speltyp', namePh: 'Namn (t.ex. AIK)', outcome: 'Utfall', clearLbl: 'Töm alla val', cleared: 'Alla val rensade', undo: 'Ångra',
     no: 'Nr', odds: 'Odds', chance: 'Chans', cut: 'Avdrag', cutHead: 'Avdrag',
-    winTitle: 'Din vinst beror på vinnaren', lossTitle: 'Obs! Du kan förlora', winCol: 'Om den här hästen vinner', winColSp: 'Om det blir resultatet', winNet: 'Nettovinst', gotIt: 'Uppfattat', infoBtn: 'Vinst för varje vinnare',
-    stake: 'Insats', ret: 'Utdelning', gross: 'Brutto', refund: 'Återbetald', refundOff: 'Ta bort Återbetald', runner: 'Startnummer', options: n => sp() ? `Alternativ: ${n}` : `Alternativ för nr ${n}`,
-    lockShort: 'Låst', lockOn: n => 'Låst insats · ' + n, lockTot: 'Total insats att spela', manualOn: 'Lås insatsen', manualOff: 'Lås upp insatsen', clear: 'Töm', remove: 'Ta bort', removed: 'Rad borttagen', keepTwo: 'Minst 2 rader', sortBtn: 'Sortera', sortBy: 'Sortera efter', sOdds: 'Odds', sOddsH: 'favorit först', sNum: 'Nummer', sNumH: '1, 2, 3…', sName: 'Namn', sNameH: 'A → Ö', sStake: 'Insats', sStakeH: 'störst först', sorted: k => `Sorterat efter ${k.toLowerCase()}`, moveRow: 'Flytta', hintMove: 'Håll in och dra för att ordna',
+    winTitle: 'Din vinst beror på vinnaren', lossTitle: 'Obs! Du kan förlora', winCol: 'Om den här hästen vinner', winColSp: 'Om det här blir resultatet', winNet: 'Nettovinst', gotIt: 'Jag förstår', infoBtn: 'Vinst för varje vinnare',
+    stake: 'Insats', ret: 'Utdelning', gross: 'Brutto', refund: 'Återbetald', refundOff: 'Ångra återbetalning', runner: 'Startnummer', options: n => sp() ? `Alternativ: ${n}` : `Alternativ för nr ${n}`,
+    lockShort: 'Låst', lockOn: n => 'Låst insats · ' + n, lockTot: 'Total insats att spela', manualOn: 'Lås insatsen', manualOff: 'Lås upp insatsen', clear: 'Töm', remove: 'Ta bort', removed: 'Rad borttagen', keepTwo: 'Minst 2 rader', sortBtn: 'Sortera', sortBy: 'Sortera efter', sOdds: 'Odds', sOddsH: 'favorit först', sNum: 'Nummer', sNumH: '1, 2, 3…', sName: 'Namn', sNameH: 'A → Ö', sStake: 'Insats', sStakeH: 'störst först', sorted: k => `Sorterat efter ${k.toLowerCase()}`, moveRow: 'Flytta', hintMove: 'Håll in och dra för att flytta',
     lossLine: (n, v) => sp() ? `Om resultatet blir ${n}: förlust på ${v}` : `Om nr ${n} vinner: förlust på ${v}`, net: 'Nettovinst', tNet: 'Nettovinst', finalOdds: 'Slutodds', commStat: 'Provision', totalStat: 'Total insats',
     copy: 'Kopiera insatser', copied: 'Insatser kopierade', copyBlocked: 'Kopiering är blockerad här: markera texten och kopiera den.', close: 'Stäng',
     ifWins: (v, ns) => sp() ? `${v} om resultatet blir ${joinWith(ns, ' eller ')}` : `${v} om ${joinWith(ns.map(n => 'nr ' + n), ' eller ')} vinner`, lossIf: (v, ns) => sp() ? `Förlust på ${v} om resultatet blir ${joinWith(ns, ' eller ')}` : `Förlust på ${v} om ${joinWith(ns.map(n => 'nr ' + n), ' eller ')} vinner`,
     hintOdds: 'Skriv in oddsen för att se dina insatser', hintStake: 'Skriv in en total insats', hintTarget: 'Skriv in en målvinst', targetTotal: 'Total insats att spela',
-    oddsRange: 'Oddset måste vara mellan 1,01 och 1000.', oddsRangeFrac: 'Skriv ett brittiskt odds som 5/2 (från 1/100 till 999/1).', oddsRangeUs: 'Skriv ett amerikanskt odds som +150 eller −200 (från −10000 till +99900).', manualTooHigh: 'Insatsen du skrev in är högre än den totala insatsen.',
+    oddsRange: 'Oddset måste vara mellan 1,01 och 1000.', oddsRangeFrac: 'Skriv ett brittiskt odds som 5/2 (från 1/100 till 999/1).', oddsRangeUs: 'Skriv ett amerikanskt odds som +150 eller −200 (från −10000 till +99900).', manualTooHigh: 'Den låsta insatsen är högre än den totala insatsen.',
     refundInvalid: 'För många återbetalda hästar: det finns inget kvar att satsa på de andra.', refundInvalidSp: 'För många återbetalda utfall: det finns inget kvar att satsa på de andra.', targetUnreachable: 'Den här målvinsten går inte att nå med de här oddsen.',
     negativeProfit: 'Obs! Nettovinsten är negativ.', credit: 'Skapad av WanaCreations • 2026 • Alla rättigheter förbehållna',
     langBtn: 'Språk: svenska', curBtn: c => 'Byt valuta', themeBtn: d => d ? 'Byt till ljust läge' : 'Byt till mörkt läge',
@@ -1506,7 +1508,7 @@ const TX = {
     settings: 'Innstillinger', language: 'Språk', currency: 'Valuta', region: 'Region', regionAuto: 'Hentet fra telefonen din.', regionHint: 'Den styrer språk, valuta og oddsformat.', langName: LANG_NAMES, oddsFmtVol: s => s ? 'Oddsformat (sport)' : 'Oddsformat (hestespill)',
     minVol: s => 'Minste innsats', rndVol: s => 'Avrunding av innsatser', stkVol: s => s ? 'Innsatser (sport)' : 'Innsatser (hestespill)', accLoc: 'Språk, valuta og odds', regSub: 'Styrer språk, valuta og odds', regSubAuto: 'Hentet fra telefonen din', noMin: 'Ingen minste innsats', minSum: v => `Minst ${v}`, rndSum: v => `avrundet til ${v}`,
     minHint: 'Spillselskapet ditt godtar ikke mindre innsatser. La stå tomt hvis det ikke finnes en grense.', rndHint: 'På øret endres ingenting. Større avrunding gjør at gevinsten varierer litt med vinneren.',
-    minShort: v => `min ${v}`, floorOne: (n, v) => sp() ? `Sett ${n} til ${v}` : `Sett nr. ${n} til ${v}`, floorMany: v => `Sett dem til ${v}`, atMin: 'på minste', underOne: (n, v) => sp() ? `Innsatsen på ${n} er under din minste innsats på ${v}` : `Innsatsen på nr. ${n} er under din minste innsats på ${v}`, underMany: (k, v) => `${k} innsatser under din minste innsats på ${v}`,
+    minShort: v => `min ${v}`, floorOne: (n, v) => sp() ? `Sett ${n} til ${v}` : `Sett nr. ${n} til ${v}`, floorMany: v => `Sett dem til ${v}`, atMin: 'på laveste nivå', underOne: (n, v) => sp() ? `Innsatsen på ${n} er under din minste innsats på ${v}` : `Innsatsen på nr. ${n} er under din minste innsats på ${v}`, underMany: (k, v) => `${k} innsatser under din minste innsats på ${v}`,
     zeroOne: n => sp() ? `Innsatsen på ${n} avrundet til 0` : `Innsatsen på nr. ${n} avrundet til 0`, zeroMany: k => `${k} innsatser avrundet til 0`,
     goTo: v => `Endre til ${v}`, goTarget: v => `Sikt mot ${v}`, rndLine: v => `Innsatser avrundet til ${v}`, rndRange: (a, b) => ` · gevinst fra ${a} til ${b}`, curEUR: 'Euro', curGBP: 'Britisk pund', curUSD: 'Dollar', curKR: 'Krone (kr)', curCHF: 'Sveitsisk franc', curHKD: 'Hongkongdollar', theme: 'Utseende', system: 'System', thSys: m => `Følger telefonen · ${m ? 'mørkt' : 'lyst'} akkurat nå`, thFix: m => `Alltid ${m ? 'mørkt' : 'lyst'}, uansett telefonens innstilling`, light: 'Lyst', dark: 'Mørkt', euro: 'Euro', pound: 'Pund',
     subtitle: 'Fordel innsatsene', fixed: 'Fast innsats', target: 'Målgevinst', tTgt: 'Målgevinst', totalStake: 'Total innsats', targetLbl: 'Målgevinst (brutto)', amtPhS: 'Total innsats', amtPhT: 'Målgevinst',
@@ -1517,14 +1519,14 @@ const TX = {
     oddsFormat: 'Oddsformat', tenthsEx: 'Tideler (3,5)', hundredthsEx: 'Hundredeler (3,45)', ex1: '3,5', ex2: '3,45', ex3: '5/2', ex4: '+150', tenthTip: 'Odds i tideler (3,5)', hundredthTip: 'Odds i hundredeler (3,45)', fracTip: 'Britiske odds (5/2)', usTip: 'Amerikanske odds (+150)', oddsUp: 'Øk oddsen', oddsDown: 'Senk oddsen', cutUp: 'Øk fradraget', cutDown: 'Reduser fradraget', cutNone: 'Ingen', cutFor: n => sp() ? `Fradrag: ${n}` : `Fradrag for nr. ${n}`, cutIf: n => sp() ? `Hvis resultatet blir ${n}` : `Hvis nr. ${n} vinner`, cutWithout: v => `uten fradrag: ${v}`,
     clearBtn: 'Tøm', volTurf: 'Hestespill', volSport: 'Sport', volNav: 'Spilltype', namePh: 'Navn (f.eks. RBK)', outcome: 'Utfall', clearLbl: 'Tøm alle valg', cleared: 'Alle valg tømt', undo: 'Angre',
     no: 'Nr.', odds: 'Odds', chance: 'Sjanse', cut: 'Fradrag', cutHead: 'Fradrag',
-    winTitle: 'Gevinsten din avhenger av vinneren', lossTitle: 'Obs: mulig tap', winCol: 'Hvis denne hesten vinner', winColSp: 'Hvis det blir resultatet', winNet: 'Nettogevinst', gotIt: 'Skjønner', infoBtn: 'Gevinst for hver vinner',
-    stake: 'Innsats', ret: 'Utbetaling', gross: 'Brutto', refund: 'Refundert', refundOff: 'Fjern Refundert', runner: 'Startnummer', options: n => sp() ? `Valg: ${n}` : `Valg for nr. ${n}`,
-    lockShort: 'Låst', lockOn: n => 'Låst innsats · ' + n, lockTot: 'Total innsats å spille', manualOn: 'Lås innsatsen', manualOff: 'Lås opp innsatsen', clear: 'Tøm', remove: 'Slett', removed: 'Rad slettet', keepTwo: 'Minst 2 rader', sortBtn: 'Sorter', sortBy: 'Sorter etter', sOdds: 'Odds', sOddsH: 'favoritt først', sNum: 'Nummer', sNumH: '1, 2, 3…', sName: 'Navn', sNameH: 'A → Å', sStake: 'Innsats', sStakeH: 'størst først', sorted: k => `Sortert etter ${k.toLowerCase()}`, moveRow: 'Flytt', hintMove: 'Hold inne og dra for å ordne',
+    winTitle: 'Gevinsten din avhenger av vinneren', lossTitle: 'Obs: mulig tap', winCol: 'Hvis denne hesten vinner', winColSp: 'Hvis dette blir resultatet', winNet: 'Nettogevinst', gotIt: 'Forstått', infoBtn: 'Gevinst for hver vinner',
+    stake: 'Innsats', ret: 'Utbetaling', gross: 'Brutto', refund: 'Refundert', refundOff: 'Angre refusjon', runner: 'Startnummer', options: n => sp() ? `Valg: ${n}` : `Valg for nr. ${n}`,
+    lockShort: 'Låst', lockOn: n => 'Låst innsats · ' + n, lockTot: 'Total innsats å spille', manualOn: 'Lås innsatsen', manualOff: 'Lås opp innsatsen', clear: 'Tøm', remove: 'Slett', removed: 'Rad slettet', keepTwo: 'Minst 2 rader', sortBtn: 'Sorter', sortBy: 'Sorter etter', sOdds: 'Odds', sOddsH: 'favoritt først', sNum: 'Nummer', sNumH: '1, 2, 3…', sName: 'Navn', sNameH: 'A → Å', sStake: 'Innsats', sStakeH: 'størst først', sorted: k => `Sortert etter ${k.toLowerCase()}`, moveRow: 'Flytt', hintMove: 'Hold inne og dra for å flytte',
     lossLine: (n, v) => sp() ? `Hvis resultatet blir ${n}: tap på ${v}` : `Hvis nr. ${n} vinner: tap på ${v}`, net: 'Nettogevinst', tNet: 'Nettogevinst', finalOdds: 'Sluttodds', commStat: 'Provisjon', totalStat: 'Total innsats',
     copy: 'Kopier innsatser', copied: 'Innsatser kopiert', copyBlocked: 'Kopiering er blokkert her: merk teksten og kopier den.', close: 'Lukk',
     ifWins: (v, ns) => sp() ? `${v} hvis resultatet blir ${joinWith(ns, ' eller ')}` : `${v} hvis ${joinWith(ns.map(n => 'nr. ' + n), ' eller ')} vinner`, lossIf: (v, ns) => sp() ? `Tap på ${v} hvis resultatet blir ${joinWith(ns, ' eller ')}` : `Tap på ${v} hvis ${joinWith(ns.map(n => 'nr. ' + n), ' eller ')} vinner`,
     hintOdds: 'Skriv inn oddsene for å se innsatsene', hintStake: 'Skriv inn en total innsats', hintTarget: 'Skriv inn en målgevinst', targetTotal: 'Total innsats å spille',
-    oddsRange: 'Oddsen må være mellom 1,01 og 1000.', oddsRangeFrac: 'Skriv et britisk odds som 5/2 (fra 1/100 til 999/1).', oddsRangeUs: 'Skriv et amerikansk odds som +150 eller −200 (fra −10000 til +99900).', manualTooHigh: 'Innsatsen du skrev inn, er høyere enn den totale innsatsen.',
+    oddsRange: 'Oddsen må være mellom 1,01 og 1000.', oddsRangeFrac: 'Skriv et britisk odds som 5/2 (fra 1/100 til 999/1).', oddsRangeUs: 'Skriv et amerikansk odds som +150 eller −200 (fra −10000 til +99900).', manualTooHigh: 'Den låste innsatsen er høyere enn den totale innsatsen.',
     refundInvalid: 'For mange refunderte hester: det er ingenting igjen å satse på de andre.', refundInvalidSp: 'For mange refunderte utfall: det er ingenting igjen å satse på de andre.', targetUnreachable: 'Denne målgevinsten kan ikke nås med disse oddsene.',
     negativeProfit: 'Obs: nettogevinsten er negativ.', credit: 'Laget av WanaCreations • 2026 • Alle rettigheter forbeholdt',
     langBtn: 'Språk: norsk', curBtn: c => 'Bytt valuta', themeBtn: d => d ? 'Bytt til lys modus' : 'Bytt til mørk modus',
@@ -1536,36 +1538,36 @@ const TX = {
   },
   zh: {
     how: '如何使用？', howSub: '重溫分注投注（Dutching）介紹',
-    settings: '設定', language: '語言', currency: '貨幣', region: '地區', regionAuto: '按你的手機偵測。', regionHint: '用於設定語言、貨幣及賠率格式。', langName: LANG_NAMES, oddsFmtVol: s => s ? '賠率格式（體育）' : '賠率格式（賽馬）',
-    minVol: s => '最低注碼', rndVol: s => '注碼調整單位', stkVol: s => s ? '注碼（體育）' : '注碼（賽馬）', accLoc: '語言、貨幣及賠率', regSub: '設定語言、貨幣及賠率', regSubAuto: '按你的手機偵測', noMin: '沒有最低注碼', minSum: v => `最低 ${v}`, rndSum: v => `以 ${v} 為單位`,
+    settings: '設定', language: '語言', currency: '貨幣', region: '地區', regionAuto: '根據你的手機偵測。', regionHint: '用於設定語言、貨幣及賠率格式。', langName: LANG_NAMES, oddsFmtVol: s => s ? '賠率格式（體育）' : '賠率格式（賽馬）',
+    minVol: s => '最低注碼', rndVol: s => '注碼調整單位', stkVol: s => s ? '注碼（體育）' : '注碼（賽馬）', accLoc: '語言、貨幣及賠率', regSub: '設定語言、貨幣及賠率', regSubAuto: '根據你的手機偵測', noMin: '沒有最低注碼', minSum: v => `最低 ${v}`, rndSum: v => `以 ${v} 為單位`,
     minHint: '你的投注商不接受較小的注碼。如沒有限制，請留空。', rndHint: '以一仙為單位時沒有分別。單位較大時，盈利會因勝出者而略有不同。',
     minShort: v => `最低 ${v}`, floorOne: (n, v) => sp() ? `將 ${n} 調至 ${v}` : `將${n}號調至 ${v}`, floorMany: v => `全部調至 ${v}`, atMin: '已調至最低', underOne: (n, v) => sp() ? `${n} 的注碼低於你的最低注碼 ${v}` : `${n}號的注碼低於你的最低注碼 ${v}`, underMany: (k, v) => `${k} 注低於你的最低注碼 ${v}`,
     zeroOne: n => sp() ? `${n} 的注碼調整後為 0` : `${n}號的注碼調整後為 0`, zeroMany: k => `${k} 注調整後為 0`,
-    goTo: v => `改為 ${v}`, goTarget: v => `目標 ${v}`, rndLine: v => `注碼以 ${v} 為單位`, rndRange: (a, b) => ` · 盈利 ${a} 至 ${b}`, curEUR: '歐元', curGBP: '英鎊', curUSD: '美元', curKR: '克朗（kr）', curCHF: '瑞士法郎', curHKD: '港元', theme: '外觀', system: '系統', thSys: m => `跟隨手機 · 現為${m ? '深色' : '淺色'}`, thFix: m => `一律${m ? '深色' : '淺色'}，不受手機設定影響`, light: '淺色', dark: '深色', euro: '歐元', pound: '英鎊',
+    goTo: v => `改為 ${v}`, goTarget: v => `以 ${v} 為目標`, rndLine: v => `注碼以 ${v} 為單位`, rndRange: (a, b) => ` · 盈利 ${a} 至 ${b}`, curEUR: '歐元', curGBP: '英鎊', curUSD: '美元', curKR: '克朗（kr）', curCHF: '瑞士法郎', curHKD: '港元', theme: '外觀', system: '系統', thSys: m => `跟隨手機 · 現為${m ? '深色' : '淺色'}`, thFix: m => `一律${m ? '深色' : '淺色'}，不受手機設定影響`, light: '淺色', dark: '深色', euro: '歐元', pound: '英鎊',
     subtitle: '分配你的注碼', fixed: '固定注碼', target: '目標盈利', tTgt: '目標盈利', totalStake: '總注碼', targetLbl: '目標盈利（未扣佣金）', amtPhS: '總注碼', amtPhT: '毛盈利',
-    commission: '佣金', commOn: '計算佣金', selections: '選項', cover: p => `已覆蓋 ${p} 勝出機會`, noOdds: '輸入每匹馬的賠率', noOddsSp: '輸入每個賽果的賠率',
+    commission: '佣金', commOn: '計算佣金', selections: '投注選擇', cover: p => `已覆蓋 ${p} 勝出機會`, noOdds: '輸入每匹馬的賠率', noOddsSp: '輸入每個賽果的賠率',
     add: '新增', copyStake: n => sp() ? `複製注碼：${n}` : `複製 ${n}號的注碼`, stakeCopied: (n, v) => sp() ? `已複製注碼（${n}）：${v}` : `已複製 ${n}號的注碼：${v}`,
     version: (v, d) => d ? `版本 ${v}（${fmtDate(d, 'zh')}）` : `版本 ${v}`,
     updTitle: '有新版本', updText: (v, d) => `版本 ${v}（${fmtDate(d, 'zh')}）已準備就緒。請重新載入頁面使用。`, updGo: '重新載入', updated: (v, d) => `已更新至版本 ${v}（${fmtDate(d, 'zh')}）`,
     oddsFormat: '賠率格式', tenthsEx: '一位小數（3.5）', hundredthsEx: '兩位小數（3.45）', ex1: '3.5', ex2: '3.45', ex3: '5/2', ex4: '+150', tenthTip: '一位小數賠率（3.5）', hundredthTip: '兩位小數賠率（3.45）', fracTip: '英式賠率（5/2）', usTip: '美式賠率（+150）', oddsUp: '調高賠率', oddsDown: '調低賠率', cutUp: '增加扣減', cutDown: '減少扣減', cutNone: '無', cutFor: n => sp() ? `扣減：${n}` : `${n}號的扣減`, cutIf: n => sp() ? `如賽果為 ${n}` : `如 ${n}號勝出`, cutWithout: v => `不扣減：${v}`,
-    clearBtn: '清除', volTurf: '賽馬', volSport: '體育', volNav: '投注類別', namePh: '名稱（例如：傑志）', outcome: '賽果', clearLbl: '清除所有選項', cleared: '已清除選項', undo: '還原',
+    clearBtn: '清除', volTurf: '賽馬', volSport: '體育', volNav: '投注類別', namePh: '名稱（例如：傑志）', outcome: '賽果', clearLbl: '清除所有選擇', cleared: '已清除所有選擇', undo: '還原',
     no: '號碼', odds: '賠率', chance: '機會', cut: '扣減', cutHead: '扣減',
     winTitle: '你的盈利視乎勝出者', lossTitle: '注意：可能出現虧損', winCol: '如此馬勝出', winColSp: '如賽果為此', winNet: '淨盈利', gotIt: '明白', infoBtn: '各勝出者的盈利',
     stake: '注碼', ret: '派彩', gross: '毛利', refund: '退款', refundOff: '取消退款', runner: '馬匹號碼', options: n => sp() ? `選項：${n}` : `${n}號的選項`,
-    lockShort: '已鎖定', lockOn: n => '鎖定注碼 · ' + n, lockTot: '需投注總額', manualOn: '鎖定注碼', manualOff: '解除鎖定', clear: '清除', remove: '刪除', removed: '已刪除', keepTwo: '最少保留 2 行', sortBtn: '排序', sortBy: '排序方式', sOdds: '賠率', sOddsH: '大熱門先', sNum: '號碼', sNumH: '1、2、3…', sName: '名稱', sNameH: 'A → Z', sStake: '注碼', sStakeH: '最大先', sorted: k => `已按${k}排序`, moveRow: '移動', hintMove: '長按後拖動即可排序',
+    lockShort: '已鎖定', lockOn: n => '鎖定注碼 · ' + n, lockTot: '需投注總額', manualOn: '鎖定注碼', manualOff: '解除鎖定', clear: '清除', remove: '刪除', removed: '已刪除此行', keepTwo: '最少保留 2 行', sortBtn: '排序', sortBy: '排序方式', sOdds: '賠率', sOddsH: '熱門優先', sNum: '號碼', sNumH: '1、2、3…', sName: '名稱', sNameH: 'A → Z', sStake: '注碼', sStakeH: '最高優先', sorted: k => `已按${k}排序`, moveRow: '移動', hintMove: '長按後拖動即可排序',
     lossLine: (n, v) => sp() ? `如賽果為 ${n}：虧損 ${v}` : `如 ${n}號勝出：虧損 ${v}`, net: '淨盈利', tNet: '淨盈利', finalOdds: '最終賠率', commStat: '佣金', totalStat: '總注碼',
     copy: '複製注碼', copied: '已複製注碼', copyBlocked: '此處無法複製：請選取文字後再複製。', close: '關閉',
-    ifWins: (v, ns) => sp() ? `如賽果為 ${joinWith(ns, ' 或 ')}：${v}` : `如 ${joinWith(ns.map(n => n + '號'), ' 或 ')} 勝出：${v}`, lossIf: (v, ns) => sp() ? `如賽果為 ${joinWith(ns, ' 或 ')}：虧損 ${v}` : `如 ${joinWith(ns.map(n => n + '號'), ' 或 ')} 勝出：虧損 ${v}`,
+    ifWins: (v, ns) => sp() ? `如賽果為 ${joinZh(ns)}：${v}` : `如 ${joinZh(ns.map(n => n + '號'))} 勝出：${v}`, lossIf: (v, ns) => sp() ? `如賽果為 ${joinZh(ns)}：虧損 ${v}` : `如 ${joinZh(ns.map(n => n + '號'))} 勝出：虧損 ${v}`,
     hintOdds: '輸入賠率即可看到注碼', hintStake: '輸入總注碼', hintTarget: '輸入目標盈利', targetTotal: '需投注的總注碼',
-    oddsRange: '賠率必須介乎 1.01 至 1000。', oddsRangeFrac: '請輸入英式賠率，例如 5/2（1/100 至 999/1）。', oddsRangeUs: '請輸入美式賠率，例如 +150 或 −200（−10000 至 +99900）。', manualTooHigh: '自行輸入的注碼高於總注碼。',
+    oddsRange: '賠率必須介乎 1.01 至 1000。', oddsRangeFrac: '請輸入英式賠率，例如 5/2（1/100 至 999/1）。', oddsRangeUs: '請輸入美式賠率，例如 +150 或 −200（−10000 至 +99900）。', manualTooHigh: '鎖定的注碼高於總注碼。',
     refundInvalid: '退款的馬匹太多：已沒有注碼可投注其他馬匹。', refundInvalidSp: '退款的賽果太多：已沒有注碼可投注其他賽果。', targetUnreachable: '以這些賠率無法達到此目標盈利。',
     negativeProfit: '注意：淨盈利為負數。', credit: 'WanaCreations 製作 • 2026 • 版權所有',
     langBtn: '語言：繁體中文', curBtn: c => '轉換貨幣', themeBtn: d => d ? '轉為淺色模式' : '轉為深色模式',
-    copyHead: 'Equilibet', copyLine: (n, o, s) => sp() ? `${n} @ ${o}：${s}` : `${n}號 @ ${o}：${s}`, copyTotal: '總數', pct: x => x + '%', numW: n => n + '號',
+    copyHead: 'Equilibet', copyLine: (n, o, s) => sp() ? `${n} @ ${o}：${s}` : `${n}號 @ ${o}：${s}`, copyTotal: '總注碼', pct: x => x + '%', numW: n => n + '號',
     shareBtn: '分享', shareLbl: '分享我的注碼', shareTitle: '分享我的注碼', shareGo: '分享', copyImg: '複製圖片', dlImg: '下載', copyTxt: '複製文字',
     imgCopied: '已複製圖片', imgSaved: '已下載圖片', pcNote: '把圖片貼到 WhatsApp Web、電郵或訊息中。',
     anyWin: '無論哪匹馬勝出', anyWinSp: '無論賽果如何', noComm: '不計佣金', commDed: r => `已扣除 ${r} 佣金`, madeWith: '以 Equilibet 計算',
-    txtStakes: '我的注碼', txtOdds: '賠率', colNo: '號碼', colSel: '選項', colOdds: '賠率', colStake: '注碼', fileName: 'equilibet-stakes'
+    txtStakes: '我的注碼', txtOdds: '賠率', colNo: '號碼', colSel: '選擇', colOdds: '賠率', colStake: '注碼', fileName: 'equilibet-stakes'
   }
 };
 
@@ -3266,16 +3268,16 @@ const INST_TX = {
     i1: s => 'Tocca ' + s + ' Condividi, in basso in Safari', i1b: 'o «···» e poi Condividi', i2: 'Scorri e tocca:', iRow: 'Aggiungi alla schermata Home', i3: 'Tocca «Aggiungi», in alto a destra',
     a1: d => 'Apri il menu ' + d + ' del browser', a1b: 'in alto a destra in Chrome', a2: 'Tocca:', aRow: 'Installa app', a2b: 'o «Aggiungi a schermata Home»', a3: 'Conferma con «Installa»',
     end: 'Poi apri Equilibet dalla sua icona.', ok: 'Ho capito', close: 'Chiudi' },
-  sv: { t: 'Installera Equilibet', subA: 'Gratis, utan Play Butik.', subI: 'Gratis, utan App Store.', b1: 'Helskärm, utan webbläsarens fält', b2: 'Fungerar även offline', b3: 'En ikon på hemskärmen', go: 'Installera', later: 'Inte nu',
+  sv: { t: 'Installera Equilibet', subA: 'Gratis, utan Play Butik.', subI: 'Gratis, utan App Store.', b1: 'Helskärm, utan webbläsarens adressfält', b2: 'Fungerar även offline', b3: 'En ikon på hemskärmen', go: 'Installera', later: 'Inte nu',
     li: 'Installera appen', liS: 'Helskärm, även offline', gI: d => 'Installera på ' + d, gA: 'Installera Equilibet', gSub: 'Gratis, med 3 tryck.',
     i1: s => 'Tryck på ' + s + ' Dela, längst ner i Safari', i1b: 'eller ”···” och sedan Dela', i2: 'Skrolla ner och tryck på:', iRow: 'Lägg till på hemskärmen', i3: 'Tryck på ”Lägg till” uppe till höger',
     a1: d => 'Öppna webbläsarens meny ' + d, a1b: 'uppe till höger i Chrome', a2: 'Tryck på:', aRow: 'Installera app', a2b: 'eller ”Lägg till på startskärmen”', a3: 'Bekräfta med ”Installera”',
     end: 'Öppna sedan Equilibet från ikonen.', ok: 'Jag förstår', close: 'Stäng' },
-  nb: { t: 'Installer Equilibet', subA: 'Gratis, uten Play Butikk.', subI: 'Gratis, uten App Store.', b1: 'Fullskjerm, uten nettleserlinjen', b2: 'Virker også uten nett', b3: 'Et ikon på startskjermen', go: 'Installer', later: 'Ikke nå',
+  nb: { t: 'Installer Equilibet', subA: 'Gratis, uten Play Butikk.', subI: 'Gratis, uten App Store.', b1: 'Fullskjerm, uten nettleserlinjen', b2: 'Fungerer også uten nett', b3: 'Et ikon på startskjermen', go: 'Installer', later: 'Ikke nå',
     li: 'Installer appen', liS: 'Fullskjerm, også uten nett', gI: d => 'Installer på ' + d, gA: 'Installer Equilibet', gSub: 'Gratis, med 3 trykk.',
     i1: s => 'Trykk på ' + s + ' Del, nederst i Safari', i1b: 'eller «···» og så Del', i2: 'Rull ned og trykk på:', iRow: 'Legg til på Hjem-skjerm', i3: 'Trykk på «Legg til» øverst til høyre',
     a1: d => 'Åpne nettlesermenyen ' + d, a1b: 'øverst til høyre i Chrome', a2: 'Trykk på:', aRow: 'Installer appen', a2b: 'eller «Legg til på startskjermen»', a3: 'Bekreft med «Installer»',
-    end: 'Åpne så Equilibet fra ikonet.', ok: 'Skjønner', close: 'Lukk' },
+    end: 'Åpne så Equilibet fra ikonet.', ok: 'Forstått', close: 'Lukk' },
   zh: { t: '安裝 Equilibet', subA: '免費，無需經 Play 商店。', subI: '免費，無需經 App Store。', b1: '全螢幕，沒有瀏覽器列', b2: '離線亦可使用', b3: '主畫面上的圖示', go: '安裝', later: '稍後',
     li: '安裝 App', liS: '全螢幕，離線亦可使用', gI: d => '在 ' + d + ' 上安裝', gA: '安裝 Equilibet', gSub: '免費，3 個步驟。',
     i1: s => '按 Safari 底部的 ' + s + '「分享」', i1b: '或「···」再按「分享」', i2: '向下捲動，然後按：', iRow: '加至主畫面', i3: '按右上角的「新增」',
@@ -3596,20 +3598,20 @@ const TOUR_TX = {
     whoN: ns => joinWith(ns.map(x => 'Nr. ' + x), ' oder '), loaded: 'Beispiel geladen' },
   it: { vc: 'Oppure detta tutto al microfono', skip: 'Salta', next: 'Avanti', go: 'Iniziamo!', tryEx: 'Prova con l’esempio', dlg: 'Come funziona il dutching',
     t1: s => s ? 'Indeciso tra più risultati?' : 'Indeciso tra più cavalli?',
-    p1: s => `Il <b>dutching</b> consiste nel giocarli <b>tutti insieme</b>, dividendo la puntata per vincere <b>la stessa somma</b>, ${s ? 'qualunque sia il risultato' : 'chiunque vinca'}.`,
+    p1: s => `Il <b>dutching</b> consiste nel puntare su <b>più selezioni insieme</b>, dividendo la puntata per vincere <b>la stessa somma</b>, ${s ? 'qualunque sia il risultato' : 'chiunque vinca'}.`,
     k1: 'Equilibet fa i calcoli per te.',
     t2: m => `Un esempio con ${m}`, h2: s => s ? 'Tocca un risultato per farlo uscire' : 'Tocca un cavallo per farlo vincere',
     odds: 'Quota', stake: 'Puntata', ifWin: s => s ? 'Se esce questo' : 'Se vince', calcAt: (st, o, r) => `${st} a ${o} rendono ${r}`,
     r2: s => s ? 'Qualunque sia il risultato' : 'Chiunque vinca', back: 'di vincita', gain: 'di guadagno',
     t3: 'Uno di loro deve vincere', ok3: (s, l) => s ? `La partita finisce ${l}` : `Vince ${l}`, ko3: s => s ? 'Un altro risultato' : 'Vince un altro cavallo',
-    p3: s => `Più ${s ? 'risultati' : 'cavalli'} giochi, più hai probabilità di vincere, ma più il guadagno è piccolo.`,
+    p3: s => `Più ${s ? 'risultati' : 'cavalli'} giochi, più hai probabilità di vincere, ma minore è il guadagno.`,
     cov: c => `Qui è coperto il ${c} delle probabilità. L’app lo mostra sopra le tue selezioni.`,
     t4: 'Tocca a te', s1: s => s ? 'Inserisci la quota di ogni risultato' : 'Inserisci la quota di ogni cavallo', s2: 'Scegli la puntata totale', s2b: 'o il guadagno che vuoi',
     s3: 'Gioca le puntate indicate', s3b: 'Tocca una puntata per copiarla', tot: 'Puntata totale', or: ' o ',
     whoN: ns => joinWith(ns.map(x => 'il n. ' + x), ' o '), loaded: 'Esempio caricato' },
   es: { vc: 'O díctalo todo al micrófono', skip: 'Saltar', next: 'Siguiente', go: '¡Vamos!', tryEx: 'Probar con el ejemplo', dlg: 'Cómo funciona el dutching',
     t1: s => s ? '¿Dudas entre varios resultados?' : '¿Dudas entre varios caballos?',
-    p1: s => `El <b>dutching</b> consiste en apostar a <b>todos a la vez</b>, repartiendo tu apuesta para ganar <b>lo mismo</b>, ${s ? 'sea cual sea el resultado' : 'gane quien gane'}.`,
+    p1: s => `El <b>dutching</b> consiste en apostar a <b>varias selecciones a la vez</b>, repartiendo tu apuesta para ganar <b>lo mismo</b>, ${s ? 'sea cual sea el resultado' : 'gane quien gane'}.`,
     k1: 'Equilibet hace las cuentas por ti.',
     t2: m => `Un ejemplo con ${m}`, h2: s => s ? 'Toca un marcador para que salga' : 'Toca un caballo para que gane',
     odds: 'Cuota', stake: 'Apuesta', ifWin: s => s ? 'Si sale este' : 'Si gana', calcAt: (st, o, r) => `${st} a ${o} devuelven ${r}`,
@@ -3632,7 +3634,7 @@ const TOUR_TX = {
     cov: c => `Här är ${c} av chanserna täckta. Appen visar det ovanför dina val.`,
     t4: 'Din tur', s1: s => s ? 'Skriv in oddset för varje resultat' : 'Skriv in oddset för varje häst', s2: 'Välj din totala insats', s2b: 'eller vinsten du vill ha',
     s3: 'Spela insatserna som visas', s3b: 'Tryck på en insats för att kopiera den', tot: 'Total insats', or: ' eller ',
-    whoN: ns => joinWith(ns.map(x => 'Nr ' + x), ' eller '), loaded: 'Exempel laddat' },
+    whoN: ns => joinWith(ns.map((x, i) => (i ? 'nr ' : 'Nr ') + x), ' eller '), loaded: 'Exempel laddat' },
   nb: { vc: 'Eller si alt i mikrofonen', skip: 'Hopp over', next: 'Neste', go: 'Sett i gang!', tryEx: 'Prøv med eksempelet', dlg: 'Slik fungerer dutching',
     t1: s => s ? 'Klarer du ikke å velge ett resultat?' : 'Klarer du ikke å velge én hest?',
     p1: s => `<b>Dutching</b> betyr å spille på <b>flere samtidig</b> og fordele innsatsen slik at du vinner <b>det samme beløpet</b> ${s ? 'uansett resultat' : 'uansett hvem som vinner'}.`,
@@ -3645,7 +3647,7 @@ const TOUR_TX = {
     cov: c => `Her er ${c} av sjansene dekket. Appen viser det over valgene dine.`,
     t4: 'Din tur', s1: s => s ? 'Skriv inn oddsen for hvert resultat' : 'Skriv inn oddsen for hver hest', s2: 'Velg total innsats', s2b: 'eller gevinsten du vil ha',
     s3: 'Spill innsatsene som vises', s3b: 'Trykk på en innsats for å kopiere den', tot: 'Total innsats', or: ' eller ',
-    whoN: ns => joinWith(ns.map(x => 'Nr. ' + x), ' eller '), loaded: 'Eksempel lastet inn' },
+    whoN: ns => joinWith(ns.map((x, i) => (i ? 'nr. ' : 'Nr. ') + x), ' eller '), loaded: 'Eksempel lastet inn' },
   zh: { vc: '或者直接對咪高峰說出全部', skip: '略過', next: '下一步', go: '開始吧！', tryEx: '用例子試試', dlg: '分注投注如何運作',
     t1: s => s ? '難以只選一個賽果？' : '難以只選一匹馬？',
     p1: s => `<b>分注投注（Dutching）</b>就是<b>同時投注多個選項</b>，按比例分配注碼，${s ? '無論賽果如何' : '無論哪匹馬勝出'}，都贏得<b>相同金額</b>。`,
@@ -3658,7 +3660,7 @@ const TOUR_TX = {
     cov: c => `這裏已覆蓋 ${c} 的勝出機會。程式會在選項上方顯示。`,
     t4: '輪到你了', s1: s => s ? '輸入每個比分的賠率' : '輸入每匹馬的賠率', s2: '選擇總注碼', s2b: '或你想要的盈利',
     s3: '按顯示的注碼投注', s3b: '按一下注碼即可複製', tot: '總注碼', or: ' 或 ',
-    whoN: ns => joinWith(ns.map(x => x + '號'), ' 或 '), loaded: '已載入例子' }
+    whoN: ns => joinZh(ns.map(x => x + '號')), loaded: '已載入例子' }
 };
 const TOUR_KEY = 'wanaturf.tour';
 const TOUR_PICKS = { turf: [['3', 4, 50], ['7', 5, 40], ['11', 20, 10]], sport: [['1-0', 5, 40], ['2-1', 5, 40], ['2-0', 10, 20]] };
@@ -3804,48 +3806,48 @@ const VC_TX = {
     stake: 'Stake', target: 'Target', mic: 'Listen', stop: 'Stop',
     ex: { turf: { tenth: 'number 3 at 4.5, number 7 at 12, stake 100', hundredth: 'number 3 at 4.25, number 7 at 12, stake 100', frac: 'number 3 at 5 to 2, number 7 at 9 to 4, stake 20', us: 'number 3 at plus 250, number 7 at plus 900, stake 50' },
       sport: { tenth: 'Arsenal 2.1, draw 3.4, Chelsea 3.6, stake 50', hundredth: 'Arsenal 2.10, draw 3.40, Chelsea 3.60, stake 50', frac: 'Arsenal 11 to 10, draw 12 to 5, Chelsea 13 to 5, stake 50', us: 'Arsenal plus 110, draw plus 240, Chelsea plus 260, stake 50' } } },
-  de: { more: 'Du kannst auch sagen: erstattet, Abzug 30, Einsatz oder Zielgewinn 50, Provision 5 (oder ohne Provision). Später ändern: „Nummer 3 doch erstattet“, „Nummer 9 auf 12 hinzufügen“, „entferne Nummer 5“, „lösche alles“.', apply: 'Übernehmen', noComm: 'Ohne Provision', notFound: w => `${w}: nicht in der Liste`, btn: 'Liste diktieren', title: 'Liste diktieren', listen: 'Ich höre zu…', tap: 'Tippe aufs Mikrofon und sprich deine Liste.', again: 'Tippe aufs Mikrofon, um neu zu beginnen, oder korrigiere den Text.',
+  de: { more: 'Du kannst auch sagen: 5 Zeilen, erstattet (oder Nichtstarter), Abzug 30, Einsatz oder Zielgewinn 50, Provision 5 (oder ohne Provision). Später ändern: „Nummer 3 doch erstattet“, „Nummer 9 auf 12 hinzufügen“, „entferne Nummer 5“, „lösche alles“. Und auch: teilen, öffne die Einstellungen, Sportwetten, sortiere nach Quote, fixiere Nummer 3 auf 20, kopiere den Einsatz von Nummer 3, dunkler Modus, auf Englisch, Mindesteinsatz 2.', apply: 'Übernehmen', noComm: 'Ohne Provision', notFound: w => `${w}: nicht in der Liste`, btn: 'Liste diktieren', title: 'Liste diktieren', listen: 'Ich höre zu…', tap: 'Tippe aufs Mikrofon und sprich deine Liste.', again: 'Tippe aufs Mikrofon, um neu zu beginnen, oder korrigiere den Text.',
     none: 'Dieser Browser bietet kein Diktat. Tippe auf den Text und dann aufs Mikrofon der Tastatur.', offline: 'Keine Verbindung: Das Diktat des Browsers braucht Internet. Das Mikrofon der Tastatur kann noch gehen.',
     denied: 'Mikrofon blockiert. Erlaube es für diese Seite in den Browsereinstellungen.', silent: 'Ich habe nichts gehört. Tippe aufs Mikrofon und versuche es erneut.', fail: 'Das Diktat ist fehlgeschlagen. Versuche es erneut oder tippe den Satz.',
     ph: 'Dein Satz erscheint hier. Du kannst ihn auch tippen oder korrigieren.', fill: n => n ? `Liste füllen (${n})` : 'Liste füllen', miss: w => `Nicht verstanden: „${w}“`, filled: n => `Liste gefüllt (${n})`,
     stake: 'Einsatz', target: 'Zielgewinn', mic: 'Zuhören', stop: 'Stopp',
     ex: { turf: { tenth: 'Nummer 3 auf 4,5, Nummer 7 auf 12, Einsatz 100', hundredth: 'Nummer 3 auf 4,25, Nummer 7 auf 12, Einsatz 100', frac: 'Nummer 3 auf 5/2, Nummer 7 auf 9/4, Einsatz 20', us: 'Nummer 3 auf plus 250, Nummer 7 auf plus 900, Einsatz 50' },
       sport: { tenth: 'Bayern 2,1, Unentschieden 3,4, Dortmund 3,6, Einsatz 50', hundredth: 'Bayern 2,10, Unentschieden 3,40, Dortmund 3,60, Einsatz 50', frac: 'Bayern 11/10, Unentschieden 12/5, Dortmund 13/5, Einsatz 50', us: 'Bayern plus 110, Unentschieden plus 240, Dortmund plus 260, Einsatz 50' } } },
-  it: { more: 'Puoi anche dire: rimborsato, riduzione 30, puntata o vincita 50, commissione 5 (o senza commissione). Per cambiare dopo: «numero 3 invece rimborsato», «aggiungi numero 9 a 12», «elimina numero 5», «cancella tutto».', apply: 'Applica', noComm: 'Senza commissione', notFound: w => `${w}: non è nella lista`, btn: 'Detta la lista', title: 'Detta la lista', listen: 'Ti ascolto…', tap: 'Tocca il microfono e di’ la tua lista.', again: 'Tocca il microfono per ricominciare, o correggi il testo.',
+  it: { more: 'Puoi anche dire: 5 righe, rimborsato (o non partente), riduzione 30, puntata o vincita 50, commissione 5 (o senza commissione). Per cambiare dopo: «numero 3 invece rimborsato», «aggiungi numero 9 a 12», «elimina numero 5», «cancella tutto». E anche: condividi, apri le impostazioni, scommesse sportive, ordina per quota, blocca il numero 3 a 20, modalità scura, in inglese, puntata minima 2.', apply: 'Applica', noComm: 'Senza commissione', notFound: w => `${w}: non è nella lista`, btn: 'Detta la lista', title: 'Detta la lista', listen: 'Ti ascolto…', tap: 'Tocca il microfono e di’ la tua lista.', again: 'Tocca il microfono per ricominciare, o correggi il testo.',
     none: 'Questo browser non offre la dettatura. Tocca il testo, poi il microfono della tastiera.', offline: 'Nessuna connessione: la dettatura del browser richiede internet. Il microfono della tastiera può funzionare.',
     denied: 'Microfono bloccato. Consentilo per questo sito nelle impostazioni del browser.', silent: 'Non ho sentito nulla. Tocca il microfono e riprova.', fail: 'La dettatura non è riuscita. Riprova, o scrivi la frase.',
     ph: 'La tua frase appare qui. Puoi anche scriverla o correggerla.', fill: n => n ? `Riempi la lista (${n})` : 'Riempi la lista', miss: w => `Non capito: «${w}»`, filled: n => `Lista riempita (${n})`,
     stake: 'Puntata', target: 'Vincita', mic: 'Ascolta', stop: 'Ferma',
     ex: { turf: { tenth: 'numero 3 a 4,5, numero 7 a 12, puntata 100', hundredth: 'numero 3 a 4,25, numero 7 a 12, puntata 100', frac: 'numero 3 a 5/2, numero 7 a 9/4, puntata 20', us: 'numero 3 a più 250, numero 7 a più 900, puntata 50' },
       sport: { tenth: 'Inter 2,1, pareggio 3,4, Milan 3,6, puntata 50', hundredth: 'Inter 2,10, pareggio 3,40, Milan 3,60, puntata 50', frac: 'Inter 11/10, pareggio 12/5, Milan 13/5, puntata 50', us: 'Inter più 110, pareggio più 240, Milan più 260, puntata 50' } } },
-  es: { more: 'También puedes decir: reembolsado, reducción 30, apuesta o ganancia 50, comisión 5 (o sin comisión). Para cambiar después: «número 3 mejor reembolsado», «añade número 9 a 12», «elimina número 5», «borra todo».', apply: 'Aplicar', noComm: 'Sin comisión', notFound: w => `${w}: no está en la lista`, btn: 'Dictar la lista', title: 'Dictar la lista', listen: 'Te escucho…', tap: 'Toca el micrófono y di tu lista.', again: 'Toca el micrófono para empezar de nuevo, o corrige el texto.',
+  es: { more: 'También puedes decir: 5 filas, reembolsado (o no corre), reducción 30, apuesta o ganancia 50, comisión 5 (o sin comisión). Para cambiar después: «número 3 mejor reembolsado», «añade número 9 a 12», «elimina número 5», «borra todo». Y además: compartir, abre los ajustes, deportes, ordena por cuota, bloquea el número 3 a 20, modo oscuro, en inglés, apuesta mínima 2.', apply: 'Aplicar', noComm: 'Sin comisión', notFound: w => `${w}: no está en la lista`, btn: 'Dictar la lista', title: 'Dictar la lista', listen: 'Te escucho…', tap: 'Toca el micrófono y di tu lista.', again: 'Toca el micrófono para empezar de nuevo, o corrige el texto.',
     none: 'Este navegador no ofrece dictado. Toca el texto y luego el micrófono del teclado.', offline: 'Sin conexión: el dictado del navegador necesita internet. El micrófono del teclado puede funcionar.',
     denied: 'Micrófono bloqueado. Permítelo para este sitio en los ajustes del navegador.', silent: 'No he oído nada. Toca el micrófono y vuelve a intentarlo.', fail: 'El dictado ha fallado. Inténtalo de nuevo o escribe la frase.',
     ph: 'Tu frase aparece aquí. También puedes escribirla o corregirla.', fill: n => n ? `Rellenar la lista (${n})` : 'Rellenar la lista', miss: w => `No entendido: «${w}»`, filled: n => `Lista rellenada (${n})`,
     stake: 'Apuesta', target: 'Ganancia', mic: 'Escuchar', stop: 'Parar',
     ex: { turf: { tenth: 'número 3 a 4,5, número 7 a 12, apuesta 100', hundredth: 'número 3 a 4,25, número 7 a 12, apuesta 100', frac: 'número 3 a 5/2, número 7 a 9/4, apuesta 20', us: 'número 3 a más 250, número 7 a más 900, apuesta 50' },
       sport: { tenth: 'Madrid 2,1, empate 3,4, Barça 3,6, apuesta 50', hundredth: 'Madrid 2,10, empate 3,40, Barça 3,60, apuesta 50', frac: 'Madrid 11/10, empate 12/5, Barça 13/5, apuesta 50', us: 'Madrid más 110, empate más 240, Barça más 260, apuesta 50' } } },
-  sv: { more: 'Du kan också säga: återbetald, avdrag 30, insats eller vinst 50, provision 5 (eller utan provision). För att ändra senare: ”nummer 3 istället återbetald”, ”lägg nummer 9 på 12”, ”radera nummer 5”, ”rensa allt”.', apply: 'Verkställ', noComm: 'Utan provision', notFound: w => `${w}: finns inte i listan`, btn: 'Diktera listan', title: 'Diktera listan', listen: 'Jag lyssnar…', tap: 'Tryck på mikrofonen och säg din lista.', again: 'Tryck på mikrofonen för att börja om, eller rätta texten.',
+  sv: { more: 'Du kan också säga: 5 rader, återbetald (eller struken), avdrag 30, insats eller målvinst 50, provision 5 (eller utan provision). För att ändra senare: ”nummer 3 istället återbetald”, ”lägg nummer 9 på 12”, ”radera nummer 5”, ”rensa allt”. Och även: dela, öppna inställningarna, hästspel eller sport, sortera efter odds, lås nummer 3 på 20, mörkt läge, på engelska, minsta insats 2.', apply: 'Verkställ', noComm: 'Utan provision', notFound: w => `${w}: finns inte i listan`, btn: 'Diktera listan', title: 'Diktera listan', listen: 'Jag lyssnar…', tap: 'Tryck på mikrofonen och säg din lista.', again: 'Tryck på mikrofonen för att börja om, eller rätta texten.',
     none: 'Den här webbläsaren har ingen diktering. Tryck på texten och sedan på tangentbordets mikrofon.', offline: 'Ingen anslutning: webbläsarens diktering kräver internet. Tangentbordets mikrofon kan fungera.',
     denied: 'Mikrofonen är blockerad. Tillåt den för sidan i webbläsarens inställningar.', silent: 'Jag hörde ingenting. Tryck på mikrofonen och försök igen.', fail: 'Dikteringen misslyckades. Försök igen eller skriv meningen.',
     ph: 'Din mening visas här. Du kan också skriva eller rätta den.', fill: n => n ? `Fyll listan (${n})` : 'Fyll listan', miss: w => `Inte förstått: ”${w}”`, filled: n => `Listan ifylld (${n})`,
-    stake: 'Insats', target: 'Vinstmål', mic: 'Lyssna', stop: 'Stoppa',
+    stake: 'Insats', target: 'Målvinst', mic: 'Lyssna', stop: 'Stoppa',
     ex: { turf: { tenth: 'nummer 3 på 4,5, nummer 7 på 12, insats 100', hundredth: 'nummer 3 på 4,25, nummer 7 på 12, insats 100', frac: 'nummer 3 på 5/2, nummer 7 på 9/4, insats 20', us: 'nummer 3 på plus 250, nummer 7 på plus 900, insats 50' },
       sport: { tenth: 'AIK 2,1, oavgjort 3,4, Malmö 3,6, insats 50', hundredth: 'AIK 2,10, oavgjort 3,40, Malmö 3,60, insats 50', frac: 'AIK 11/10, oavgjort 12/5, Malmö 13/5, insats 50', us: 'AIK plus 110, oavgjort plus 240, Malmö plus 260, insats 50' } } },
-  nb: { more: 'Du kan også si: refundert, fradrag 30, innsats eller gevinst 50, provisjon 5 (eller uten provisjon). For å endre senere: «nummer 3 heller refundert», «legg nummer 9 på 12», «slett nummer 5», «slett alt».', apply: 'Bruk', noComm: 'Uten provisjon', notFound: w => `${w}: finnes ikke i listen`, btn: 'Dikter listen', title: 'Dikter listen', listen: 'Jeg lytter…', tap: 'Trykk på mikrofonen og si listen din.', again: 'Trykk på mikrofonen for å begynne på nytt, eller rett teksten.',
+  nb: { more: 'Du kan også si: 5 rader, refundert (eller strøket), fradrag 30, innsats eller målgevinst 50, provisjon 5 (eller uten provisjon). For å endre senere: «nummer 3 heller refundert», «legg nummer 9 på 12», «slett nummer 5», «slett alt». Og også: åpne innstillingene, hestespill eller sport, sorter etter odds, lås nummer 3 på 20, mørk modus, på engelsk, minste innsats 2.', apply: 'Bruk', noComm: 'Uten provisjon', notFound: w => `${w}: finnes ikke i listen`, btn: 'Dikter listen', title: 'Dikter listen', listen: 'Jeg lytter…', tap: 'Trykk på mikrofonen og si listen din.', again: 'Trykk på mikrofonen for å begynne på nytt, eller rett teksten.',
     none: 'Denne nettleseren har ikke diktering. Trykk på teksten og så på mikrofonen på tastaturet.', offline: 'Ingen tilkobling: nettleserens diktering trenger internett. Mikrofonen på tastaturet kan fungere.',
     denied: 'Mikrofonen er blokkert. Tillat den for siden i nettleserens innstillinger.', silent: 'Jeg hørte ingenting. Trykk på mikrofonen og prøv igjen.', fail: 'Dikteringen mislyktes. Prøv igjen eller skriv setningen.',
     ph: 'Setningen din vises her. Du kan også skrive eller rette den.', fill: n => n ? `Fyll listen (${n})` : 'Fyll listen', miss: w => `Ikke forstått: «${w}»`, filled: n => `Listen fylt (${n})`,
-    stake: 'Innsats', target: 'Gevinstmål', mic: 'Lytt', stop: 'Stopp',
+    stake: 'Innsats', target: 'Målgevinst', mic: 'Lytt', stop: 'Stopp',
     ex: { turf: { tenth: 'nummer 3 på 4,5, nummer 7 på 12, innsats 100', hundredth: 'nummer 3 på 4,25, nummer 7 på 12, innsats 100', frac: 'nummer 3 på 5/2, nummer 7 på 9/4, innsats 20', us: 'nummer 3 på pluss 250, nummer 7 på pluss 900, innsats 50' },
       sport: { tenth: 'Brann 2,1, uavgjort 3,4, Molde 3,6, innsats 50', hundredth: 'Brann 2,10, uavgjort 3,40, Molde 3,60, innsats 50', frac: 'Brann 11/10, uavgjort 12/5, Molde 13/5, innsats 50', us: 'Brann pluss 110, uavgjort pluss 240, Molde pluss 260, innsats 50' } } },
-  zh: { more: '也可以說：退款、扣減 30、投注或目標盈利 50、佣金 5（或不收佣金）。之後修改：「3號改為退款」、「加 9號 12」、「刪除 5號」、「清除全部」。', apply: '套用', noComm: '不收佣金', notFound: w => `${w}：不在清單內`, btn: '口述清單', title: '口述清單', listen: '正在聆聽…', tap: '按咪高峰，說出你的清單。', again: '按咪高峰重新開始，或修改文字。',
+  zh: { more: '也可以說：5 行、退款、扣減 30、注碼或目標盈利 50、佣金 5（或不收佣金）。之後修改：「3號改為退款」、「加 9號 12」、「刪除 5號」、「清除全部」。還可以說：分享、打開設定、賽馬或體育、按賠率排序、鎖定 3號 20、深色模式、轉英文、最低注碼 2。', apply: '套用', noComm: '不收佣金', notFound: w => `${w}：不在清單內`, btn: '口述清單', title: '口述清單', listen: '正在聆聽…', tap: '按咪高峰，說出你的清單。', again: '按咪高峰重新開始，或修改文字。',
     none: '這個瀏覽器不支援口述。請按文字，再用鍵盤上的咪高峰。', offline: '沒有網絡：瀏覽器的口述需要上網。鍵盤的咪高峰或可使用。',
     denied: '咪高峰被封鎖。請在瀏覽器設定中允許此網站使用。', silent: '聽不到聲音。請按咪高峰再試。', fail: '口述失敗。請再試，或直接輸入句子。',
     ph: '你的句子會顯示在這裡，也可以輸入或修改。', fill: n => n ? `填入清單（${n}）` : '填入清單', miss: w => `未能理解：「${w}」`, filled: n => `已填入清單（${n}）`,
-    stake: '投注額', target: '目標盈利', mic: '聆聽', stop: '停止',
-    ex: { turf: { tenth: '3號 4.5，7號 12，投注 100', hundredth: '3號 4.25，7號 12，投注 100', frac: '3號 5/2，7號 9/4，投注 20', us: '3號 +250，7號 +900，投注 50' },
-      sport: { tenth: '傑志 2.1，和局 3.4，東方 3.6，投注 50', hundredth: '傑志 2.10，和局 3.40，東方 3.60，投注 50', frac: '傑志 11/10，和局 12/5，東方 13/5，投注 50', us: '傑志 +110，和局 +240，東方 +260，投注 50' } } }
+    stake: '注碼', target: '目標盈利', mic: '聆聽', stop: '停止',
+    ex: { turf: { tenth: '3號 4.5，7號 12，注碼 100', hundredth: '3號 4.25，7號 12，注碼 100', frac: '3號 5/2，7號 9/4，注碼 20', us: '3號 +250，7號 +900，注碼 50' },
+      sport: { tenth: '傑志 2.1，和局 3.4，東方 3.6，注碼 50', hundredth: '傑志 2.10，和局 3.40，東方 3.60，注碼 50', frac: '傑志 11/10，和局 12/5，東方 13/5，注碼 50', us: '傑志 +110，和局 +240，東方 +260，注碼 50' } } }
 };
 const ICON_MIC = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
 const ICON_STOP = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>';
@@ -3853,20 +3855,26 @@ const ICON_STOP = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="
 const VC_NUM = { zero: 0, un: 1, une: 1, deux: 2, trois: 3, quatre: 4, cinq: 5, six: 6, sept: 7, huit: 8, neuf: 9, dix: 10, onze: 11, douze: 12, treize: 13, quatorze: 14, quinze: 15, seize: 16,
   vingt: 20, vingts: 20, trente: 30, quarante: 40, cinquante: 50, soixante: 60, septante: 70, huitante: 80, octante: 80, nonante: 90, cent: 100, cents: 100, mille: 1000,
   one: 1, two: 2, three: 3, four: 4, five: 5, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19,
-  twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90, hundred: 100, thousand: 1000 };
+  twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90, hundred: 100, thousand: 1000,
+  /* 1.69 : allemand, italien, espagnol, suédois, norvégien (mots simples ; « en », « to », « ti », « ni », « once » écartés, trop ambigus) */
+  eins: 1, zwei: 2, zwo: 2, drei: 3, vier: 4, funf: 5, sechs: 6, sieben: 7, acht: 8, neun: 9, zehn: 10, elf: 11, zwolf: 12, zwanzig: 20, dreissig: 30, vierzig: 40, funfzig: 50, hundert: 100, tausend: 1000,
+  uno: 1, due: 2, tre: 3, quattro: 4, cinque: 5, sei: 6, sette: 7, otto: 8, nove: 9, dieci: 10, undici: 11, dodici: 12, venti: 20, trenta: 30, quaranta: 40, cinquanta: 50, cento: 100,
+  dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10, doce: 12, veinte: 20, treinta: 30, cuarenta: 40, cincuenta: 50, cien: 100, ciento: 100, mil: 1000,
+  ett: 1, tva: 2, fyra: 4, fem: 5, sex: 6, sju: 7, atta: 8, nio: 9, tio: 10, elva: 11, tolv: 12, tjugo: 20, trettio: 30, fyrtio: 40, femtio: 50, hundra: 100, tusen: 1000,
+  fire: 4, seks: 6, atte: 8, elleve: 11, tjue: 20, tretti: 30, forti: 40, femti: 50, hundre: 100 };
 const VC_KW = {
-  sel: ['numero', 'num', 'no', 'n', 'nr', 'cheval', 'partant', 'number', 'horse', 'runner', 'nummer', 'pferd', 'cavallo', 'caballo', 'hast', 'hest', '號', '号'],
-  at: ['a', 'at', 'cote', 'cotes', 'odds', 'price', '@', 'auf', 'quote', 'quota', 'cuota', 'pa', '賠率'],
+  sel: ['numero', 'num', 'no', 'n', 'nr', 'cheval', 'partant', 'number', 'horse', 'runner', 'nummer', 'pferd', 'cavallo', 'caballo', 'hast', 'hest', 'hasten', 'hesten', '號', '号'],
+  at: ['a', 'at', 'cote', 'cotes', 'odds', 'price', '@', 'auf', 'quote', 'quota', 'cuota', 'pa', 'zu', '賠率'],
   join: ['contre', 'sur', 'to', 'contra'],
   even: ['evens', 'even', 'evs', 'evans'],
-  stake: ['mise', 'mises', 'miser', 'mets', 'total', 'totale', 'stake', 'stakes', 'bet', 'budget', 'einsatz', 'gesamteinsatz', 'puntata', 'posta', 'apuesta', 'importe', 'insats', 'innsats', '投注', '投注額'],
-  target: ['gain', 'gains', 'gagner', 'objectif', 'cible', 'target', 'win', 'profit', 'gewinn', 'zielgewinn', 'vincita', 'ganancia', 'vinst', 'vinstmal', 'gevinst', 'gevinstmal', '目標', '盈利'],
+  stake: ['mise', 'mises', 'miser', 'mets', 'total', 'totale', 'stake', 'stakes', 'bet', 'budget', 'einsatz', 'gesamteinsatz', 'puntata', 'posta', 'apuesta', 'importe', 'insats', 'innsats', 'insatsen', 'innsatsen', '投注', '投注額', '注碼', '注码'],
+  target: ['gain', 'gains', 'gagner', 'objectif', 'cible', 'target', 'win', 'profit', 'gewinn', 'zielgewinn', 'vincita', 'guadagno', 'obiettivo', 'ganancia', 'beneficio', 'vinst', 'vinstmal', 'malvinst', 'gevinst', 'gevinstmal', 'malgevinst', 'målgevinst', '目標', '盈利', '目標盈利'],
   cur: ['€', '£', '$', 'euro', 'euros', 'livre', 'livres', 'pound', 'pounds', 'quid', 'dollar', 'dollars', 'kr', 'couronne', 'couronnes', 'krona', 'kronor', 'krone', 'kroner', 'franc', 'francs', 'franken', 'chf', 'hkd', '元', '港元', '蚊'],
   skip: ['brut', 'brute', 'gross', 'brutto', 'lordo', 'bruto', 'le', 'la', 'les', 'l', 'de', 'du', 'des', 'd', 'et', 'puis', 'ensuite', 'avec', 'pour', 'je', 'veux', 'vise', 'visee', 'the', 'and', 'then', 'with', 'for', 'of', 'i', 'want', 'my', 'ma', 'mon', 'un', 'une', 'a', 'an', 'est', 'is', 'match', 'on', 'der', 'die', 'das', 'und', 'mit', 'il', 'con', 'el', 'y', 'och', 'og', 'med', 'fixe', 'fixed', 'fija', 'fissa', 'fest', 'fester', 'fast', 'vise', 'visee', 'vises', 'obiettivo', 'objetivo', 'mal', 'ziel', 'totale', 'total', 'taux', 'rate', 'sur', 'on', 'cheval', 'est', 'passe', 'passer', 'devient', 'become', 'becomes', 'is', 'aussi', 'also', 'auch', 'anche', 'tambien', 'ocksa', 'ogsa', 'en', 'ist', 'e', 'es', 'ar', 'er'],
-  refund: ['rembourse', 'remboursee', 'rembourses', 'rembourser', 'refund', 'refunded', 'void', 'nonrunner', 'erstattet', 'nichtstarter', 'rimborsato', 'reembolsado', 'aterbetald', 'refundert', '退款'],
+  refund: ['rembourse', 'remboursee', 'rembourses', 'rembourser', 'refund', 'refunded', 'void', 'nonrunner', 'erstattet', 'nichtstarter', 'rimborsato', 'rimborso', 'nonpartente', 'reembolsado', 'reembolso', 'retirado', 'aterbetald', 'aterbetalning', 'struken', 'refundert', 'refusjon', 'struket', 'strøket', '退款', '退出', '退賽'],
   cut: ['decote', 'decotes', 'decotee', 'decoter', 'decotte', 'reduction', 'reductions', 'reduc', 'reduit', 'reduite', 'reduire', 'minore', 'minoree', 'minoration', 'abattement', 'rabais', 'cut', 'cuts',
     'deduction', 'deductions', 'reduced', 'r4', 'abzug', 'kurzung', 'reduzierung', 'reduziert', 'riduzione', 'ridotto', 'ridotta', 'reduccion', 'reducido', 'descuento',
-    'avdrag', 'reducering', 'reducerad', 'fradrag', 'reduksjon', 'redusert', '扣減', '扣减', '折扣', '減', '减'],
+    'avdrag', 'avdraget', 'reducering', 'reducerad', 'fradrag', 'fradraget', 'reduksjon', 'redusert', 'deduccion', '扣減', '扣减', '折扣', '減', '减'],
   comm: ['commission', 'commissions', 'comm', 'provision', 'provisjon', 'kommission', 'commissione', 'comision', '佣金'],
   corr: ['finalement', 'fait', 'plutot', 'maintenant', 'desormais', 'change', 'changer', 'modifie', 'modifier', 'corrige', 'corriger', 'ajoute', 'ajouter', 'rajoute', 'rajouter',
     'actually', 'now', 'instead', 'update', 'add', 'doch', 'jetzt', 'stattdessen', 'hinzufugen', 'korrigiere', 'invece', 'ora', 'aggiungi', 'cambia', 'correggi',
@@ -3874,10 +3882,10 @@ const VC_KW = {
   del: ['reinitialise', 'reinitialiser', 'raz', 'efface', 'effacer', 'supprime', 'supprimer', 'enleve', 'enlever', 'retire', 'retirer', 'vide', 'vider', 'recommence', 'recommencer', 'clear', 'delete', 'remove', 'reset', 'erase',
     'losche', 'loschen', 'entferne', 'leere', 'cancella', 'elimina', 'togli', 'svuota', 'borra', 'quita', 'vacia', 'rensa', 'radera', 'fjern', 'slett', '清除', '清空', '刪除', '删除'],
   act_share: ['partage', 'partager', 'partages', 'share', 'teilen', 'teile', 'condividi', 'condividere', 'comparte', 'compartir', 'dela', '分享'],
-  act_set: ['reglages', 'reglage', 'preferences', 'parametres', 'settings', 'options', 'einstellungen', 'impostazioni', 'ajustes', 'configuracion', 'installningar', 'innstillinger', '設定'],
+  act_set: ['reglages', 'reglage', 'preferences', 'parametres', 'settings', 'options', 'einstellungen', 'impostazioni', 'ajustes', 'configuracion', 'installningar', 'installningarna', 'innstillinger', 'innstillingene', '設定'],
   act_reload: ['rafraichis', 'rafraichir', 'rafraichi', 'rafraichit', 'actualise', 'actualiser', 'reactualise', 'reactualiser', 'recharge', 'recharger', 'refresh', 'reload', 'aktualisieren', 'aktualisiere', 'aggiorna', 'ricarica', 'actualiza', 'recarga', 'uppdatera', 'ladda', 'oppdater', '重新整理', '刷新'],
-  vol_turf: ['hippique', 'hippiques', 'turf', 'courses', 'racing', 'pferdewetten', 'ippica', 'hipica', 'trav', 'galopp', '賽馬'],
-  vol_sport: ['sportif', 'sportifs', 'sport', 'sports', 'sportwetten', 'sportive', 'deportivas', 'sportspel', '體育'],
+  vol_turf: ['hippique', 'hippiques', 'turf', 'courses', 'racing', 'pferdewetten', 'ippica', 'hipica', 'ippiche', 'trav', 'galopp', 'pferderennen', 'corse', 'carreras', 'hastspel', 'hestespill', 'travspel', '賽馬'],
+  vol_sport: ['sportif', 'sportifs', 'sport', 'sports', 'sportwetten', 'sportive', 'sportivi', 'deportes', 'deportivas', 'sportspel', 'sportsspill', '體育'],
   ren_pre: ['renomme', 'renommer', 'renumerote', 'renumeroter', 'rename', 'renumber', 'change', 'changer', 'modifie', 'modifier', 'remplace', 'remplacer', 'replace', 'umbenennen', 'benenne', 'rinomina', 'renombra', 'byt', 'dop', 'endre', '改名'],
   ren_mid: ['devient', 'deviennent', 'appelle', 'sappelle', 'nomme', 'becomes', 'called', 'named', 'wird', 'heisst', 'diventa', 'chiama', 'llama', 'blir', 'heter', 'heter', '改為', '改做'],
   ren_link: ['en', 'par', 'pour', 'to', 'into', 'by', 'as', 'zu', 'in', 'con', 'a', 'por', 'till', 'til', '做', '為'],
@@ -3896,7 +3904,7 @@ const VC_KW = {
 /* mots autour d'une action ou d'un volet, ignorés (« ouvre les réglages », « passe en paris sportifs », « partage les mises ») */
 const VC_NEAR = ['ouvre', 'ouvrir', 'ouvres', 'open', 'affiche', 'afficher', 'montre', 'show', 'lance', 'lancer', 'fais', 'go', 'va', 'aller', 'vers', 'dans', 'mes', 'volet', 'onglet', 'tab', 'mode',
   'paris', 'pari', 'bets', 'betting', 'wetten', 'scommesse', 'apuestas', 'spel', 'mises', 'resultat', 'image', 'ticket', 'stakes', 'app', 'appli', 'application', 'page', 'ecran', 'screen',
-  'offne', 'apri', 'abre', 'oppna', 'apne', 'gehe', 'vai', 've', 'ga', 'passe', 'passer', 'switch', 'zu'];
+  'offne', 'apri', 'abre', 'oppna', 'apne', 'gehe', 'vai', 've', 'ga', 'passe', 'passer', 'switch', 'zu', 'los', 'las', 'gli', 'le', '打開'];
 const vcKey = w => w.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const vcIs = (k, list) => VC_KW[list].includes(k);
 /* 1.68 (demande d'Arnaud : « la dictée doit tout piloter, y compris ce qu'on ajoute ») : commandes reconnues sur la phrase entière,
@@ -3912,6 +3920,7 @@ const VC_LANGW = [['fr', 'francais|french|franzosisch|francese|frances|franska|f
   ['de', 'allemand|german|deutsch|tedesco|aleman|tyska|tysk|德文|德語'], ['it', 'italien|italian|italienisch|italiano|italienska|italiensk|意大利文'],
   ['es', 'espagnol|spanish|spanisch|spagnolo|espanol|spanska|spansk|西班牙文'], ['sv', 'suedois|swedish|schwedisch|svedese|sueco|svenska|svensk|瑞典文'],
   ['nb', 'norvegien|norwegian|norwegisch|norvegese|noruego|norska|norsk|挪威文'], ['zh', 'chinois|chinese|chinesisch|cinese|chino|kinesiska|kinesisk|中文|廣東話']];
+const VC_LANG_ZH = '(?:轉|改|換|用|轉為|改為|換成)[\\s]*(?:法文|法語|英文|英語|德文|德語|意大利文|西班牙文|瑞典文|挪威文|中文)';
 let VC_REGW = null;  // noms des régions dans toutes les langues, le plus long d'abord
 const vcRegW = () => VC_REGW || (VC_REGW = REGIONS.flatMap(g => Object.values(g.name).map(n => [vcKey(n).replace(/[-’']/g, ' '), g.code])).sort((a, b) => b[0].length - a[0].length));
 const vcEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ /g, '[\\s-]+');
@@ -3923,10 +3932,10 @@ const VC_CMDS = [
   ['install', () => vcRe("(?:installe|installer|installes|install|installiere|installieren|installa|instala|installera|安裝)(?:[\\s']+(?:l|la|le|the|die|lo|equilibet|app|appli|application|lapplication|lappli|en|on|sur|mon|my|ecran|d|accueil|home|screen|telephone|phone))*"), () => true],
   ['tour', () => vcRe("comment[\\s']+(?:ca|ça)[\\s']+(?:marche|fonctionne)|c[\\s']+est[\\s']+quoi[\\s']+le[\\s']+dutching|how[\\s']+(?:does[\\s']+)?(?:it|this|dutching)[\\s']+works?|tutoriel|tuto|tutorial|didacticiel|presentation(?:[\\s']+du[\\s']+dutching)?|explique[\\s']+(?:moi[\\s']+)?le[\\s']+dutching|wie[\\s']+funktioniert[\\s']+(?:es|das)|come[\\s']+funziona|como[\\s']+funciona|hur[\\s']+fungerar[\\s']+det|hvordan[\\s']+fungerer[\\s']+det|點樣用|使用說明"), () => true],
   ['win', () => vcRe("detail[\\s']+(?:des|du)[\\s']+gains?|gains?[\\s']+(?:par|selon[\\s']+le|pour[\\s']+chaque)[\\s']+(?:cheval|chevaux|gagnant|selection|resultat|issue)|(?:profit|win)[\\s']+breakdown|profit[\\s']+(?:per|by)[\\s']+(?:horse|selection|outcome|winner)"), () => true],
-  ['theme', () => vcRe("(?:(?:le[\\s']+)?(?:mode|theme|apparence|affichage)[\\s']+(?:en[\\s']+)?(?:sombre|nuit|noir|clair|jour|blanc|systeme|automatique|auto)|(?:passe|mets|met|bascule|switch)[\\s']+(?:en|au|to)[\\s']+(?:mode[\\s']+)?(?:sombre|nuit|clair|jour|dark|light)(?:[\\s']+(?:mode|theme))?|(?:dark|light|night|day|system)[\\s']+(?:mode|theme)|(?:dunkler|heller|dunkel|hell)[\\s']+modus|modo[\\s']+(?:scuro|chiaro|oscuro|claro)|(?:morkt|ljust|mork|lys|mørkt|mørk)[\\s']+(?:lage|tema|modus|lege)|深色模式|淺色模式)"),
-    m => /sombre|nuit|noir|dark|night|dunkel|scuro|oscuro|mork|mørk|深/.test(m) ? 'dark' : /clair|jour|blanc|light|day|hell|chiaro|claro|ljus|lys|淺/.test(m) ? 'light' : 'system'],
-  ['lang', () => vcRe("(?:(?:la[\\s']+)?(?:langue|language|sprache|lingua|idioma|sprak|språk|語言)(?:[\\s']+(?:en|in|to|a|på|auf))?|(?:passe|mets|met|parle|switch|change|speak)[\\s']+(?:la[\\s']+langue[\\s']+|language[\\s']+)?(?:en|to|in|auf)|en|in)[\\s']+(?:" + VC_LANGW.map(x => x[1]).join('|') + ")"),
-    m => (VC_LANGW.find(x => new RegExp(VC_CB + '(?:' + x[1] + ')' + VC_CE, 'u').test(m)) || [])[0]],
+  ['theme', () => vcRe("(?:(?:le[\\s']+)?(?:mode|theme|apparence|affichage)[\\s']+(?:en[\\s']+)?(?:sombre|nuit|noir|clair|jour|blanc|systeme|automatique|auto)|(?:passe|mets|met|bascule|switch)[\\s']+(?:en|au|to)[\\s']+(?:mode[\\s']+)?(?:sombre|nuit|clair|jour|dark|light)(?:[\\s']+(?:mode|theme))?|(?:dark|light|night|day|system)[\\s']+(?:mode|theme)|(?:dunkler|heller|dunkel|hell|dunklen|hellen)[\\s']+(?:modus|design)|(?:modo|modalita|tema)[\\s']+(?:scur[oa]|chiar[oa]|oscuro|claro)|(?:morkt|ljust|mork|lys|mørkt|mørk)[\\s']+(?:lage|tema|modus|lege)|深色模式|淺色模式)"),
+    m => /sombre|nuit|noir|dark|night|dunk|scur|oscuro|mork|mørk|深/.test(m) ? 'dark' : /clair|jour|blanc|light|day|hell|chiar|claro|ljus|lys|淺/.test(m) ? 'light' : 'system'],
+  ['lang', () => vcRe("(?:(?:la[\\s']+)?(?:langue|language|sprache|lingua|idioma|sprak|språk|語言)(?:[\\s']+(?:en|in|to|a|på|auf))?|(?:passe|mets|met|parle|switch|change|speak)[\\s']+(?:la[\\s']+langue[\\s']+|language[\\s']+)?(?:en|to|in|auf)|en|in|auf|pa)[\\s']+(?:" + VC_LANGW.map(x => x[1]).join('|') + ")|" + VC_LANG_ZH),
+    m => (VC_LANGW.find(x => new RegExp(VC_CB + '(?:' + x[1] + ')' + VC_CE, 'u').test(m)) || VC_LANGW.find(x => x[1].split('|').some(w => /[\u3400-\u9fff]/.test(w) && m.includes(w))) || [])[0]],
   ['cur', () => vcRe("(?:(?:la[\\s']+)?(?:monnaie|devise|currency|wahrung|valuta|moneda|貨幣)(?:[\\s']+(?:en|in|to|a))?|(?:passe|mets|met|switch)[\\s']+(?:la[\\s']+monnaie[\\s']+)?(?:en|to|in))[\\s']+(?:(?:l|le|la|les)[\\s']+)?(?:euros?|livres?(?:[\\s']+sterling)?|pounds?|sterling|dollars?(?:[\\s']+(?:de[\\s']+)?hong[\\s']+kong)?|hong[\\s']+kong[\\s']+dollars?|couronnes?|kronor|krona|kroner|krone|crowns?|francs?(?:[\\s']+suisses?)?|swiss[\\s']+francs?|franken|chf|hkd|港元)"),
     m => /hong|hkd|港/.test(m) ? 'HKD' : /euro/.test(m) ? 'EUR' : /livre|pound|sterling/.test(m) ? 'GBP' : /dollar/.test(m) ? 'USD' : /couronne|kron|krone|crown/.test(m) ? 'KR' : 'CHF'],
   ['fmt', () => vcRe("(?:(?:le[\\s']+)?format[\\s']+(?:des[\\s']+)?(?:cotes?|odds)|(?:les[\\s']+)?cotes|odds(?:[\\s']+format)?|quoten|quote|cuotas|kvoter|odds)[\\s']+(?:(?:en|au|aux|a|in|to|as|på)[\\s']+)?(?:(?:format|la|le)[\\s']+)?(?:dixiemes?|centiemes?|decimales?|anglaises?|fractionnaires?|fractions?|britanniques?|americaines?|us|tenths?|hundredths?|decimals?|fractional|american|moneyline|uk|amerikanisch|britisch|dezimal)"),
@@ -3937,14 +3946,14 @@ const VC_CMDS = [
       if (/(10|dix|ten)[\s']+(centime|cent|pence)|dixieme|0[.,]1/.test(m)) return big ? null : 'mid';
       if (/(?:^|\s)(10|dix|ten)$/.test(m.trim())) return big ? 'big' : null;
       return big ? 'mid' : 'big'; }],
-  ['min', () => vcRe0("(?:sans|pas[\\s']+de|aucune|no|without|keine|nessuna|sin|ingen)[\\s']+(?:mise|stake|einsatz|puntata|apuesta|insats|innsats)[\\s']+(?:minimale|minimum|minima|minimo)|no[\\s']+minimum[\\s']+stake|(?:la[\\s']+)?(?:(?:mise|stake|einsatz|puntata|apuesta|insats|innsats)s?[\\s']+(?:minimale|minimum|mini|minimal|minima|minimo|minsta|minste)|minimum[\\s']+stake|mindesteinsatz)(?:[\\s']+(?:de|a|à|of|to|von|di|on|en))?(?:[\\s']+(\\d+(?:[.,]\\d+)?|" + VC_NUMW + "))?(?:[\\s']*(?:€|£|\\$|euros?|livres?|pounds?|dollars?|kr|chf))?"),
+  ['min', () => vcRe0("(?:sans|pas[\\s']+de|aucune|no|without|keine|nessuna|sin|ingen)[\\s']+(?:mise|stake|einsatz|puntata|apuesta|insats|innsats)[\\s']+(?:minimale|minimum|minima|minimo)|no[\\s']+minimum[\\s']+stake|(?:la[\\s']+)?(?:(?:mise|stake|einsatz|puntata|apuesta|insats|innsats)s?[\\s']+(?:minimale|minimum|mini|minimal|minima|minimo|minsta|minste)|minimum[\\s']+stake|mindesteinsatz|(?:minsta|minste|lagsta|laveste)[\\s']+(?:insats|innsats)(?:en)?|最低注碼)(?:[\\s']+(?:de|a|à|of|to|von|di|on|en))?(?:[\\s']+(\\d+(?:[.,]\\d+)?|" + VC_NUMW + "))?(?:[\\s']*(?:€|£|\\$|euros?|livres?|pounds?|dollars?|kr|chf))?"),
     (m, g) => /^(?:sans|pas|aucune|no|without|keine|nessuna|sin|ingen)\b/.test(m.trim()) ? '' : vcAmt(g[1]) != null ? String(vcAmt(g[1])) : 'open'],
-  ['sort', () => vcRe0("(?:trie|trier|tri|range|ranger|classe|classer|sort|order|sortiere|sortieren|ordina|ordena|sortera|sorter)(?:[\\s']+(?:les|la|le|lignes|selections|chevaux|issues|rows|the|by|par|nach|per|por|efter|etter|selon|en|ordre))*[\\s']+(?:cotes?|odds|quoten?|quote|cuotas?|kvoter|numeros?|number|numbers|nummer|nomi?|noms?|name|names|nombre|namn|navn|alphabetique|alphabetical|ordre[\\s']+alphabetique|mises?|stakes?|einsatz|puntate|apuestas|insats|innsats)"),
-    (m, g, sport) => /cote|odds|quot|cuota|kvot/.test(m) ? 'odds' : /mise|stake|einsatz|puntat|apuesta|insats|innsats/.test(m) ? 'stake' : sport ? 'name' : 'num'],
-  ['copy', () => vcRe0("(?:copie|copier|copies|copy|kopiere|kopieren|copia|kopiera|kopier|複製)[\\s']+(?:(?:la|le|l|the|die|du|de|des|of|on|for|von|auf|di|del|mise|stake|einsatz|puntata|apuesta|insats|innsats|numero|no|n|cheval|number|horse|issue|ligne|selection|row|nr|nummer)[\\s']+)+([\\p{L}\\p{N}]+)"),
+  ['sort', () => vcRe0("(?:trie|trier|tri|range|ranger|classe|classer|sort|order|sortiere|sortieren|ordina|ordena|sortera|sorter)(?:[\\s']+(?:les|la|le|lignes|selections|chevaux|issues|rows|the|by|par|nach|per|por|efter|etter|selon|en|ordre))*[\\s']+(?:cotes?|odds|quoten?|quote|cuotas?|kvoter|quota|oddsen|numeros?|number|numbers|nummer|nummern|nomi?|noms?|name|names|nombre|nombres|namn|navn|alphabetique|alphabetical|ordre[\\s']+alphabetique|mises?|stakes?|einsatz|einsatze|puntat[ae]|apuestas?|insats|insatser|innsats|innsatser)|按[\\s]*(?:賠率|號碼|名稱|注碼)[\\s]*排序"),
+    (m, g, sport) => /cote|odds|quot|cuota|kvot|賠率/.test(m) ? 'odds' : /mise|stake|einsatz|puntat|apuesta|insats|innsats|注碼/.test(m) ? 'stake' : sport ? 'name' : 'num'],
+  ['copy', () => vcRe0("(?:copie|copier|copies|copy|kopiere|kopieren|copia|kopiera|kopier|複製)[\\s']+(?:(?:la|le|l|the|die|den|dem|du|de|des|of|on|for|von|auf|di|del|il|el|lo|det|pa|for|mise|stake|einsatz|puntata|apuesta|insats|insatsen|innsats|innsatsen|numero|no|n|cheval|number|horse|issue|ligne|selection|row|nr|nummer)[\\s']+)+([\\p{L}\\p{N}]+)"),
     (m, g, sport, o) => { if (!/mise|stake|einsatz|puntata|apuesta|insats|innsats/.test(m)) return null; const w = o.slice(g.indices[1][0], g.indices[1][1]); return { lab: sport && /^\d+$/.test(g[1]) ? '#' + g[1] : vcAmt(g[1]) != null && !sport ? String(vcAmt(g[1])) : w }; }],
-  ['unlock', () => vcRe0("(?:deverrouille|deverrouiller|debloque|debloquer|unlock|entsperre|entsperren|sblocca|desbloquea|las[\\s']+upp|las[\\s']+opp)(?:[\\s']+(?:la|les|the|die|tout|tous|all|mise|mises|stake|stakes))*"), () => true],
-  ['lock', () => vcRe0("(?:verrouille|verrouiller|bloque|bloquer|lock|sperre|sperren|blocca|bloquea)(?:[\\s']+(?:la|le|l|the|die|mise|stake|einsatz|du|de|des|on|of|for|auf|di|del|numero|no|n|cheval|number|horse|issue|ligne|selection|row|nr|nummer))*[\\s']+([\\p{L}\\p{N}]+)(?:[\\s']+(?:a|à|at|to|sur|pour|auf|su|en|på)[\\s']+(\\d+(?:[.,]\\d+)?|" + VC_NUMW + "))?(?:[\\s']*(?:€|£|\\$|euros?|livres?|pounds?|dollars?))?"),
+  ['unlock', () => vcRe0("(?:deverrouille|deverrouiller|debloque|debloquer|unlock|entsperre|entsperren|sblocca|desbloquea|las[\\s']+upp|las[\\s']+opp|解除鎖定)(?:[\\s']+(?:la|les|the|die|tout|tous|all|mise|mises|stake|stakes))*"), () => true],
+  ['lock', () => vcRe0("(?:verrouille|verrouiller|bloque|bloquer|lock|sperre|sperren|fixiere|fixieren|blocca|bloquea|鎖定|las(?=[\\s']+(?:nummer|nr|insatsen|innsatsen|hasten|hesten)))(?:[\\s']+(?:la|le|l|the|die|den|mise|stake|einsatz|du|de|des|on|of|for|auf|di|del|il|el|lo|numero|no|n|cheval|number|horse|issue|ligne|selection|row|nr|nummer|puntata|apuesta|insatsen|innsatsen|hasten|hesten))*[\\s']+([\\p{L}\\p{N}]+)(?:[\\s']+(?:a|à|at|to|sur|pour|auf|su|en|på|pa|til|till|號)[\\s']+(\\d+(?:[.,]\\d+)?|" + VC_NUMW + "))?(?:[\\s']*(?:€|£|\\$|euros?|livres?|pounds?|dollars?))?"),
     (m, g, sport, o) => { const w = o.slice(g.indices[1][0], g.indices[1][1]); return { lab: sport && /^\d+$/.test(g[1]) ? '#' + g[1] : vcAmt(g[1]) != null && !sport ? String(vcAmt(g[1])) : w, amt: vcAmt(g[2]) }; }],
   ['reg', () => vcRe0("(?:(?:la[\\s']+)?(?:region|pays|country|land|paese|pais|地區)(?:[\\s']+(?:en|in|to|a|:))?|(?:je[\\s']+suis|je[\\s']+joue|i[\\s']+am|i[\\s']+bet|i[\\s']+play)[\\s']+(?:en|au|aux|in|a))[\\s']+(?:(?:la|le|les|l|the)[\\s']+)?(?:" + vcRegW().map(x => vcEsc(x[0])).join('|') + ")"),
     m => { const n = m.replace(/[-’']/g, ' ').replace(/\s+/g, ' '); const f = vcRegW().find(x => n.endsWith(' ' + x[0]) || n === x[0]); return f ? f[1] : null; }]
@@ -3973,14 +3982,14 @@ function vcCmds(text, sport) {
 function vcTokens(text, lang) {
   let s = ' ' + String(text || '') + ' ';
   if (lang === 'en' || lang === 'zh') s = s.replace(/(\d),(\d{3})(?!\d)/g, '$1$2');  // 1,000 = mille en anglais
-  s = s.replace(/\b(?:non|pas)[\s-]?(?:partants?|runners?)\b/gi, ' nonrunner ').replace(/\b(?:pour|per|por)\s?(?:cents?|cento|ciento)\b/gi, ' % ').replace(/%/g, ' % ');
+  s = s.replace(/\b(?:non|pas)[\s-]?(?:partants?|runners?)\b/gi, ' nonrunner ').replace(/\bnon[\s-]?partente\b|\bno[\s-]?(?:corre|sale|participa)\b/gi, ' nonrunner ').replace(/\b(?:pour|per|por)\s?(?:cents?|cento|ciento)\b/gi, ' % ').replace(/%/g, ' % ');
   s = s.replace(/\b(?:remets?|remettre|remise|mets?|mettre)\s+(?:tout\s+|la\s+liste\s+)?(?:à|a)\s+z[ée]ro\b/gi, ' efface tout ').replace(/\bs\s?['’]\s?appelle\b/gi, ' sappelle ');
   /* décote mal transcrite : « à 8 de côte 30 », « des côtes 30 » après un nombre ; « rule 4 » (déduction anglaise) */
   s = s.replace(/(\d)\s+d[eé]s?\s+c[oô]tt?[eé]?s?\s+(?=(?:de\s+|à\s+)?\d{1,2}(?![.,]?\d)(?!\s*(?:virgule|point)))/gi, '$1 decote ')
     .replace(/\brule\s*(?:4|four|iv)\b/gi, ' cut ');
   s = s.replace(/[’']/g, ' ').replace(/[−–—]/g, '-').replace(/\bn\s?[°º]/gi, ' numero ').replace(/[°º]/g, ' ')
     .replace(/(\d)\s*,\s*(?=\d)/g, (m, d) => m.includes(' ') ? d + ' , ' : d + '.')  // 4,5 → 4.5 ; « 4, 7 » reste séparé
-    .replace(/(\d)\s+(?:virgule|point)\s+(?=\d)/gi, '$1.')
+    .replace(/(\d)\s+(?:virgule|point|komma|virgola|coma)\s+(?=\d)/gi, '$1.')
     .replace(/(\d)\s*\/\s*(\d)/g, '$1/$2')
     .replace(/([€£$@+])/g, ' $1 ').replace(/(^|\s)-(?=\d)/g, '$1- ')
     .replace(/[，、。；：！？「」]/g, ' , ').replace(/([\u3400-\u9fff])(?=[\d+@-])/g, '$1 ').replace(/(\d)(?=[\u3400-\u9fff])/g, '$1 ').replace(/(\d)(號|号|元|蚊)/g, '$1 $2 ').replace(/(號|号)\s*(\d)/g, '$1 $2').replace(/[,;:!?«»"“”„()…]/g, ' ').replace(/(\D)\.(?=\s|$)/g, '$1 ');
@@ -4023,7 +4032,7 @@ function vcTokens(text, lang) {
   const t3 = [];
   for (let i = 0; i < t2.length; i++) {
     const x = t2[i], n1 = t2[i + 1], n2 = t2[i + 2];
-    if (x.k === 'num' && x.int && n1 && n1.k === 'w' && ['virgule', 'point', 'dot'].includes(n1.key) && n2 && n2.k === 'num' && n2.int) { t2[i + 2] = { k: 'num', v: parseFloat(x.v + '.' + n2.v), int: false, w: x.w + ' ' + n1.w + ' ' + n2.w }; i++; continue; }
+    if (x.k === 'num' && x.int && n1 && n1.k === 'w' && ['virgule', 'point', 'dot', 'komma', 'virgola', 'coma', 'punto'].includes(n1.key) && n2 && n2.k === 'num' && n2.int) { t2[i + 2] = { k: 'num', v: parseFloat(x.v + '.' + n2.v), int: false, w: x.w + ' ' + n1.w + ' ' + n2.w }; i++; continue; }
     if (x.k === 'num' && x.int && n1 && n1.k === 'w' && vcIs(n1.key, 'join') && n2 && n2.k === 'num' && n2.int && n2.v > 0) { t3.push({ k: 'frac', a: x.v, b: n2.v, w: x.w + ' ' + n1.w + ' ' + n2.w }); i += 2; continue; }
     if (x.k === 'w' && vcIs(x.key, 'even')) { t3.push({ k: 'frac', a: 1, b: 1, w: x.w }); continue; }
     if (x.k === 'w' && vcIs(x.key, 'minus') && n1 && n1.k === 'num' && n1.v > 0 && n1.v <= 90 && n2 && n2.k === 'w' && vcIs(n2.key, 'pct')) { t3.push({ k: 'cutk', w: x.w }); continue; }
@@ -4062,8 +4071,26 @@ function vcOdds(x, fmt) {
 const vcOddsTok = x => x && (x.k === 'num' || x.k === 'frac' || x.k === 'us' || x.k === 'dash');
 /* phrase → { rows: [{ lab, odds (texte au format du volet, '' si non dite), v, refund, cut }], mode, total, target, comm: { on, rate }, miss: [mots non compris] }
    Rien n'est calculé ici : ce sont les valeurs des champs, comme si on les avait tapées. */
+/* 1.69 : le chinois s'écrit sans espaces. On sépare les mots connus (« 3號賠率4.5 », « 目標盈利50 », « 不收佣金 »)
+   et on remplace les chiffres chinois (三號, 四點五) par des chiffres, pour que la suite les lise comme ailleurs. */
+const ZH_D = { 零: 0, 一: 1, 二: 2, 兩: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9 };
+function zhNum(w) {
+  const [a, b] = w.split('點');
+  const int = x => { if (!x) return 0; let t = 0, c = 0;
+    for (const ch of x) { if (ch in ZH_D) c = ZH_D[ch]; else if (ch === '十') { t += (c || 1) * 10; c = 0; } else if (ch === '百') { t += (c || 1) * 100; c = 0; } else if (ch === '千') { t += (c || 1) * 1000; c = 0; } }
+    return t + c; };
+  return b != null ? int(a) + '.' + [...b].map(ch => ZH_D[ch] ?? '').join('') : String(int(a));
+}
+const ZH_W = ['解除鎖定', '不收佣金', '目標盈利', '最低注碼', '清除全部', '投注額', '注碼', '投注', '佣金', '退款', '退出', '退賽', '扣減', '賠率', '排序', '鎖定', '複製', '刪除', '清除', '分享', '設定', '打開', '體育', '賽馬', '和局', '全部', '號', '行', '匹'];
+function zhSeg(t) {
+  if (!/[\u3400-\u9fff]/.test(t)) return t;
+  t = t.replace(/[零一二兩三四五六七八九十百千]+(?:點[零一二三四五六七八九]+)?(?=號|号|行|匹|個|蚊|元|\s|$|[，。、,])|(?<=注碼|投注額|投注|盈利|佣金|扣減|賠率|至|以)[零一二兩三四五六七八九十百千]+(?:點[零一二三四五六七八九]+)?/g, zhNum)
+    .replace(/(\d)點(\d)/g, '$1.$2').replace(/號馬/g, '號').replace(/不收佣金/g, '不 佣金').replace(/清除全部/g, '清除 全部');
+  return t.replace(new RegExp(ZH_W.join('|'), 'g'), ' $& ').replace(/\s+/g, ' ').trim();
+}
 function parseVoice(text, o) {
   o = o || {};
+  text = zhSeg(text);
   const C = vcCmds(text, (o.vol || S.vol) === 'sport'); text = C.rest;  // 1.68 : commandes de toute l'appli
   let fmt = o.fmt || S.oddsFmt, sport = (o.vol || S.vol) === 'sport';
   const T = vcTokens(text, o.lang || S.lang), used = new Array(T.length).fill(false), res = { rows: [], mode: null, total: null, target: null, comm: null, miss: [] };
@@ -4313,7 +4340,7 @@ const VC_UI = {
   es: { copy: 'Copiar la apuesta', win: 'Ganancia según el ganador', noInst: 'Ya instalada o no es posible aquí (PC)', kbd: 'Usa el micrófono del teclado: toca el texto de abajo y luego 🎤 en el teclado.', hintT: 'Controla toda la app con la voz', hintS: 'Toca el micrófono y di: ', reload: 'Actualizar', rows: c => (c.op === 'add' ? '+' : c.op === 'rm' ? '−' : '') + c.n + (c.n > 1 ? ' filas' : ' fila'), help: '¿Qué puedo decir?', cancel: 'Cancelar', chips: ['reembolsado', 'reducción 30'] },
   sv: { copy: 'Kopiera insatsen', win: 'Vinst per vinnare', noInst: 'Redan installerad, eller inte möjligt här (dator)', kbd: 'Använd tangentbordets mikrofon: tryck på texten nedan och sedan på 🎤.', hintT: 'Styr hela appen med rösten', hintS: 'Tryck på mikrofonen och säg: ', reload: 'Uppdatera', rows: c => (c.op === 'add' ? '+' : c.op === 'rm' ? '−' : '') + c.n + (c.n > 1 ? ' rader' : ' rad'), help: 'Vad kan jag säga?', cancel: 'Avbryt', chips: ['återbetald', 'avdrag 30'] },
   nb: { copy: 'Kopier innsatsen', win: 'Gevinst per vinner', noInst: 'Allerede installert, eller ikke mulig her (PC)', kbd: 'Bruk mikrofonen på tastaturet: trykk på teksten under, så på 🎤.', hintT: 'Styr hele appen med stemmen', hintS: 'Trykk på mikrofonen og si: ', reload: 'Oppdater', rows: c => (c.op === 'add' ? '+' : c.op === 'rm' ? '−' : '') + c.n + (c.n > 1 ? ' rader' : ' rad'), help: 'Hva kan jeg si?', cancel: 'Avbryt', chips: ['refundert', 'fradrag 30'] },
-  zh: { copy: '複製投注額', win: '按勝出者計盈利', noInst: '已安裝，或此裝置不支援（電腦）', kbd: '請用鍵盤的咪高峰：按下面的文字，再按鍵盤上的 🎤。', hintT: '用聲音操控整個應用程式', hintS: '按咪高峰，然後說：', reload: '重新整理', rows: c => (c.op === 'add' ? '+' : c.op === 'rm' ? '−' : '') + c.n + ' 行', help: '可以說甚麼？', cancel: '取消', chips: ['退款', '扣減 30'] }
+  zh: { copy: '複製注碼', win: '按勝出者計盈利', noInst: '已安裝，或此裝置不支援（電腦）', kbd: '請用鍵盤的咪高峰：按下面的文字，再按鍵盤上的 🎤。', hintT: '用聲音操控整個應用程式', hintS: '按咪高峰，然後說：', reload: '重新整理', rows: c => (c.op === 'add' ? '+' : c.op === 'rm' ? '−' : '') + c.n + ' 行', help: '可以說甚麼？', cancel: '取消', chips: ['退款', '扣減 30'] }
 };
 const VU = () => VC_UI[S.lang] || VC_UI.en;
 function vcLang() {
@@ -4573,7 +4600,7 @@ function voiceHint() {
   if (['sheet', 'voiceSheet', 'rgSheet', 'lgSheet', 'cutSheet', 'shareDlg', 'winDlg'].some(id => $(id) && !$(id).hidden)) return;
   try { localStorage.setItem(VH_KEY, String(c + 1)); } catch (e) {}
   document.body.classList.remove('navhide');
-  const U = VU(), V = VT(), ex = V.ex[sp() ? 'sport' : 'turf'][S.oddsFmt].split(/,\s+|\s*，\s*/), q = S.lang === 'fr' ? ['« ', ' »'] : ['“', '”'];
+  const U = VU(), V = VT(), ex = V.ex[sp() ? 'sport' : 'turf'][S.oddsFmt].split(/,\s+|\s*，\s*/), q = { fr: ['« ', ' »'], de: ['„', '“'], it: ['«', '»'], es: ['«', '»'], nb: ['«', '»'], sv: ['”', '”'], zh: ['「', '」'] }[S.lang] || ['“', '”'];  // 1.69 : guillemets de chaque langue
   const b = document.createElement('div');
   b.className = 'vbub'; b.setAttribute('role', 'status');
   b.innerHTML = `<b>${ICON_MIC}${esc(U.hintT)}</b><small>${esc(U.hintS + q[0] + ex[0] + ', ' + ex[ex.length - 1] + q[1])}</small>`;

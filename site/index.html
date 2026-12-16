@@ -1279,7 +1279,7 @@ if (typeof module !== 'undefined') module.exports = WTEngine;
 <script>
 {
 const KEY = 'wanaturf.v1';
-const APPVER = { v: '1.66', d: '2026-12-16' };
+const APPVER = { v: '1.67', d: '2026-12-16' };
 const dchipTxt = (c, on) => on ? t().cut + ' ' + cutTxt(c) : t().cut;
 const cutTxt = c => (c > 0 ? '−' : '') + Math.round(c * 100) + lc().pct;
 const CLOTH = [['#D7263D','#fff'],['#F2F2EE','#111'],['#1F5FBF','#fff'],['#F6D02F','#111'],['#1E8A4C','#fff'],['#141414','#F6D02F'],['#F28C28','#111'],['#F4A6C1','#111'],['#2BB3B1','#111'],['#6B3FA0','#fff'],['#A3A8AE','#6E0B1C'],['#B5D334','#111'],['#7A4A2A','#fff'],['#7B1E3A','#F6D02F'],['#C8B88A','#111'],['#8EC5F0','#7A0F22'],['#22337A','#fff'],['#1F4D2B','#F6D02F'],['#3B5BDB','#fff'],['#D4A017','#111']];
@@ -4362,7 +4362,7 @@ function closeVoice() {
 }
 function vcFill() {
   if (!vcRes) return;
-  mz('dictee', { etape: 'remplie', langue: S.lang, volet: vcRes.vol || S.vol });
+  mz('dictee', { etape: 'remplie', reconnaissance: SR ? vcLang() : 'clavier' });
   if (vcRes.vol && vcRes.vol !== S.vol) { setVol(vcRes.vol); vcRes = parseVoice($('vcText').value); }  // 1.52 : changer de volet d'abord
   const R = vcRes, before = JSON.stringify({ rows: S.rows, mode: S.mode, total: S.total, target: S.target, commOn: S.commOn, rate: S.rate }), vol = S.vol;
   const setMods = (row, r) => {
@@ -4575,7 +4575,7 @@ $('lgLine').addEventListener('click', () => openLG($('lgLine')));
 $('lgClose').addEventListener('click', () => closeLG());
 $('scrim').addEventListener('click', () => { if (!$('lgSheet').hidden) closeLG(true); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('lgSheet').hidden) { e.stopImmediatePropagation(); closeLG(); } }, true);
-/* 1.66 : mesure d'audience anonyme (Umami Cloud, liste des événements validée par Arnaud le 16/12/2026).
+/* 1.66 (1.67 : volet, langue et appareil sur chaque événement) : mesure d'audience anonyme (Umami Cloud, liste des événements validée par Arnaud le 16/12/2026).
    Pas de script externe : l'appli envoie elle-même de petits messages JSON à Umami (même format que leur traceur).
    Umami en déduit pays (adresse IP jetée ensuite), système, navigateur, appareil, langue, visites et durée.
    Jamais envoyé : cotes, montants, noms d'issues ou de chevaux, texte dicté.
@@ -4600,6 +4600,8 @@ function mzOn() { return !!(PWA && mzSite() && window.self === window.top && !mz
 function mz(name, data, once) {
   try {
     if (once) { mzSent = mzSent || new Set(); if (mzSent.has(once)) return; mzSent.add(once); }
+    /* 1.67 : chaque événement porte aussi le volet, la langue de l'appli et l'appareil (comparables d'une étape à l'autre) */
+    if (name && name !== 'ouverture' && name !== 'fin') { try { data = Object.assign({ volet: S.vol, langue: S.lang, appareil: window.matchMedia('(min-width:1024px)').matches ? 'pc' : 'telephone' }, data); } catch (e) {} }
     (mzQ = mzQ || []).push([name || '', data || null, Date.now()]);
     if (mzReady) setTimeout(mzFlush, 0);
   } catch (e) {}
@@ -4668,7 +4670,7 @@ document.addEventListener('click', e => {
   else if (c('#shGo')) mz('partage', { etape: shMode === 'share' ? 'image_partagee' : shMode === 'copy' ? 'image_copiee' : 'image_telechargee' });
   else if (c('#shDl')) mz('partage', { etape: 'image_telechargee' });
   else if (c('#shTx')) mz('partage', { etape: 'texte_copie' });
-  else if (c('#voiceBtn,#voiceTab')) mz('dictee', { etape: 'ouverte', appareil: mzWide() ? 'pc' : 'telephone' });
+  else if (c('#voiceBtn,#voiceTab')) mz('dictee', { etape: 'ouverte' });
   else if ((b = c('[data-set]')) && S[b.dataset.set] !== b.dataset.val) mz('reglage', { nom: b.dataset.set, valeur: b.dataset.val });
   else if ((b = c('#regList [data-lang]')) && b.dataset.lang !== S.lang) mz('reglage', { nom: 'langue', valeur: b.dataset.lang });
   else if ((b = c('#regList [data-reg]'))) mz('reglage', { nom: 'region', valeur: b.dataset.reg });

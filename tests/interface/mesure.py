@@ -66,8 +66,9 @@ with sync_playwright() as p:
     n = names(sent)
     for want in ('volet', 'reglage', 'partage', 'page', 'fin'):
         if want not in n: fails.append(('manque', want, n))
-    if {'nom': 'cur', 'valeur': 'GBP'} not in ev(sent, 'reglage'): fails.append(('réglage monnaie', ev(sent, 'reglage')))
-    if {'nom': 'mentions'} not in ev(sent, 'page'): fails.append(('page mentions', ev(sent, 'page')))
+    if not any(d.get('nom') == 'cur' and d.get('valeur') == 'GBP' for d in ev(sent, 'reglage')): fails.append(('réglage monnaie', ev(sent, 'reglage')))
+    if not any(d.get('nom') == 'mentions' for d in ev(sent, 'page')): fails.append(('page mentions', ev(sent, 'page')))
+    if any(not {'volet', 'langue', 'appareil'} <= set(d) for x in ('volet', 'reglage', 'partage', 'page') for d in ev(sent, x)): fails.append('volet, langue, appareil manquants')
     raw = json.dumps(sent, ensure_ascii=False)
     for bad in ('3.5', '4.2', '5.5', '"100"', 'PSG'):
         if bad in raw: fails.append(('donnée envoyée', bad))

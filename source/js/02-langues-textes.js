@@ -290,21 +290,23 @@ const TX = {
    équipe, nul, autre équipe, puis des scores (demande d'Arnaud : « PSG, Nul, Lyon, 0-0… »).
    Par langue ; affiné par Région quand la langue est parlée dans plusieurs pays (anglais, français). Revient au début après 8 lignes. */
 const SPORT_EX = {
-  fr: ['PSG', 'Nul', 'Lyon', '0-0', 'Marseille', '1-1', 'Lille', '2-1'],
-  'fr-BE': ['Anderlecht', 'Nul', 'Bruges', '0-0', 'Standard', '1-1', 'Genk', '2-1'],
-  'fr-CH': ['Servette', 'Nul', 'Bâle', '0-0', 'Young Boys', '1-1', 'Lausanne', '2-1'],
-  en: ['Arsenal', 'Draw', 'Chelsea', '0-0', 'Liverpool', '1-1', 'Man City', '2-1'],
-  'fr-CA': ['Canadiens', 'Maple Leafs', 'Oilers', 'Canucks', 'Raptors', 'Blue Jays', 'Plus', 'Moins'],
-  'en-US': ['Lakers', 'Celtics', 'Chiefs', 'Eagles', 'Yankees', 'Dodgers', 'Over', 'Under'],
-  'en-CA': ['Maple Leafs', 'Canadiens', 'Oilers', 'Canucks', 'Raptors', 'Blue Jays', 'Over', 'Under'],
-  'en-AU': ['Collingwood', 'Carlton', 'Storm', 'Broncos', 'Swans', 'Draw', 'Over', 'Under'],
-  'en-DK': ['FCK', 'Draw', 'Brøndby', '0-0', 'Midtjylland', '1-1', 'AGF', '2-1'],
-  'en-XX': ['Real Madrid', 'Draw', 'Barcelona', '0-0', 'Bayern', '1-1', 'PSG', '2-1'],
-  de: ['Bayern', 'Remis', 'Dortmund', '0:0', 'Leipzig', '1:1', 'Leverkusen', '2:1'],
-  it: ['Inter', 'Pareggio', 'Milan', '0-0', 'Juventus', '1-1', 'Napoli', '2-1'],
-  es: ['Madrid', 'Empate', 'Barça', '0-0', 'Atlético', '1-1', 'Betis', '2-1'],
-  sv: ['AIK', 'Oavgjort', 'Djurgården', '0-0', 'Malmö FF', '1-1', 'Hammarby', '2-1'],
-  nb: ['RBK', 'Uavgjort', 'Bodø/Glimt', '0-0', 'Molde', '1-1', 'Brann', '2-1'],
-  zh: ['傑志', '和局', '東方', '0-0', '曼聯', '1-1', '利物浦', '2-1']
+  fr: ['PSG', 'Nul', '2-0', 'Lyon', '0-0', 'Marseille', '1-1', 'Lille'],
+  'fr-BE': ['Anderlecht', 'Nul', '2-0', 'Bruges', '0-0', 'Standard', '1-1', 'Genk'],
+  'fr-CH': ['Servette', 'Nul', '2-0', 'Bâle', '0-0', 'Young Boys', '1-1', 'Lausanne'],
+  'fr-CA': ['Canadiens', 'Maple Leafs', 'Plus', 'Oilers', 'Canucks', 'Moins', 'Raptors', 'Blue Jays'],
+  en: ['Arsenal', 'Draw', '2-0', 'Chelsea', '0-0', 'Liverpool', '1-1', 'Man City'],
+  'en-US': ['Lakers', 'Celtics', 'Over', 'Chiefs', 'Eagles', 'Under', 'Yankees', 'Dodgers'],
+  'en-CA': ['Maple Leafs', 'Canadiens', 'Over', 'Oilers', 'Canucks', 'Under', 'Raptors', 'Blue Jays'],
+  'en-AU': ['Collingwood', 'Carlton', 'Over', 'Storm', 'Broncos', 'Under', 'Swans', 'Draw'],
+  'en-DK': ['FCK', 'Draw', '2-0', 'Brøndby', '0-0', 'Midtjylland', '1-1', 'AGF'],
+  'en-XX': ['Real Madrid', 'Draw', '2-0', 'Barcelona', '0-0', 'Bayern', '1-1', 'PSG'],
+  de: ['Bayern', 'Remis', '2:0', 'Dortmund', '0:0', 'Leipzig', '1:1', 'Leverkusen'],
+  it: ['Inter', 'Pareggio', '2-0', 'Milan', '0-0', 'Juventus', '1-1', 'Napoli'],
+  es: ['Madrid', 'Empate', '2-0', 'Barça', '0-0', 'Atlético', '1-1', 'Betis'],
+  sv: ['AIK', 'Oavgjort', '2-0', 'Djurgården', '0-0', 'Malmö FF', '1-1', 'Hammarby'],
+  nb: ['RBK', 'Uavgjort', '2-0', 'Bodø/Glimt', '0-0', 'Molde', '1-1', 'Brann'],
+  zh: ['傑志', '和局', '2-0', '東方', '0-0', '曼聯', '1-1', '利物浦']
 };
-const sportEx = i => { const l = SPORT_EX[S.lang + '-' + S.reg] || SPORT_EX[S.lang] || SPORT_EX.en; return l[i % l.length]; };
+/* 1.78 : « ex. » devant l'exemple (comme sur la maquette, demande d'Arnaud) ; 3e ligne = un score, car beaucoup de téléphones n'affichent que 3 cartes */
+const EX_PRE = { fr: 'ex. ', en: 'e.g. ', de: 'z. B. ', it: 'es. ', es: 'p. ej. ', sv: 't.ex. ', nb: 'f.eks. ', zh: '例如：' };
+const sportEx = i => { const l = SPORT_EX[S.lang + '-' + S.reg] || SPORT_EX[S.lang] || SPORT_EX.en; return (EX_PRE[S.lang] || EX_PRE.en) + l[i % l.length]; };

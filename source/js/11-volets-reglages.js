@@ -24,9 +24,48 @@ $('tabbar').addEventListener('click', e => { const b = e.target.closest('button'
 $('lockMini').addEventListener('click', () => $('lockTag').click());
 $('lockTag').addEventListener('click', () => { const r = S.rows.find(x => x.manual), el = r && document.querySelector(`.sel[data-id="${r.id}"] .man`); if (el) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.focus(); } });
 $('modeSeg').addEventListener('click', e => {
+  if (Date.now() < segNoClick) { e.preventDefault(); return; }  // le clic qui suit un glissement est ignoré
   const b = e.target.closest('button'); if (!b) return;
   S.mode = b.dataset.mode; applyStatic(); update();
 });
+/* Glisser la pastille dorée Mise fixe / Gain visé (1.52) : on peut aussi la faire glisser au doigt d'une position à l'autre, comme un
+   interrupteur de téléphone. Le geste ne part que de la pastille elle-même et reste limité au bouton (touch-action:none) : il ne gêne ni
+   le défilement ni les gestes sur les cartes. Seuil : la pastille doit dépasser la moitié du trajet, sinon elle revient à sa place.
+   Le toucher reste possible. Sur téléphone les deux choix sont empilés (glissement vertical), sur PC côte à côte (horizontal). */
+let segNoClick = 0;
+{
+  const seg = $('modeSeg'), knob = document.createElement('i');
+  knob.className = 'knob'; knob.setAttribute('aria-hidden', 'true'); seg.prepend(knob);
+  const btn = m => seg.querySelector(`button[data-mode="${m}"]`);
+  const place = () => { const b = btn(S.mode); if (!b || !b.offsetWidth) return; knob.style.cssText = `left:${b.offsetLeft}px;top:${b.offsetTop}px;width:${b.offsetWidth}px;height:${b.offsetHeight}px`; };
+  new ResizeObserver(place).observe(seg);
+  new MutationObserver(place).observe(seg, { subtree: true, attributes: true, attributeFilter: ['aria-pressed'] });
+  let d = null;
+  seg.addEventListener('pointerdown', e => {
+    const b = e.target.closest('button'); if (!b || b.dataset.mode !== S.mode || (e.pointerType === 'mouse' && e.button)) return;
+    const o = btn(S.mode === 'target' ? 'stake' : 'target'), v = getComputedStyle(seg).flexDirection === 'column';
+    const span = v ? o.offsetTop - b.offsetTop : o.offsetLeft - b.offsetLeft;  // trajet signé vers l'autre choix
+    d = { id: e.pointerId, v, span, x: e.clientX, y: e.clientY, moved: false, off: 0 };
+  });
+  seg.addEventListener('pointermove', e => {
+    if (!d || e.pointerId !== d.id) return;
+    const raw = d.v ? e.clientY - d.y : e.clientX - d.x;
+    if (!d.moved) { if (Math.abs(raw) < 6) return; d.moved = true; seg.setPointerCapture(d.id); seg.classList.add('drag'); }
+    d.off = Math.max(Math.min(raw, Math.max(0, d.span)), Math.min(0, d.span));
+    knob.style.transform = d.v ? `translateY(${d.off}px)` : `translateX(${d.off}px)`;
+    seg.classList.toggle('over', Math.abs(d.off) > Math.abs(d.span) / 2);
+  });
+  const end = e => {
+    if (!d || e.pointerId !== d.id) return;
+    const g = d; d = null; if (!g.moved) return;
+    segNoClick = Date.now() + 400;
+    const go = e.type === 'pointerup' && Math.abs(g.off) > Math.abs(g.span) / 2;
+    seg.classList.remove('drag', 'over'); knob.style.transform = '';
+    if (go) { S.mode = S.mode === 'target' ? 'stake' : 'target'; applyStatic(); update(); }
+    place();
+  };
+  seg.addEventListener('pointerup', end); seg.addEventListener('pointercancel', end);
+}
 $('amount').addEventListener('input', e => { if (S.mode === 'target') S.target = e.target.value; else S.total = e.target.value; update(); });
 $('rate').addEventListener('input', e => { S.rate = e.target.value; update(); });
 $('minStake').addEventListener('input', e => { S.minStake = e.target.value; update(); paintSums(); });

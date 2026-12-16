@@ -88,7 +88,8 @@ Validé par Arnaud sur maquettes (« Oui, comme proposé »). On ne se base pas 
 - Mot-logo « Equili » + « bet » en deux tons (choix B) : sombre = « Equili » doré `#E2C46E`, « bet » blanc ; clair = « Equili » bleu nuit `#08112C`, « bet » doré foncé `#8A6A10`. Barlow 700, droit (pas d'italique : le nom doit se lire d'un coup d'œil). Sous-titre « Répartis tes mises », traduit dans les 8 langues.
 - Créateur : **WanaCreations** (avec S, sans accent ; `wanacreations.com` acheté). « Wana » droit, « Creations » en italique doré, penché de 10° de plus et à 0,8 de la taille de « Wana ». Crédit « Créé par WanaCreations » en bas des Réglages et de l'écran PC.
 - Les deux mots-logos sont des tracés SVG (symboles `#wrd` et `#wcr` dans `source/html/lancement.html`), produits par `outils/mot-logo.py` à partir de Barlow 700 (`marque/polices/`) : aucune police en plus à charger. Fichiers pour fond sombre et clair dans `marque/` (`equilibet-*.svg`, `wanacreations-*.svg`).
-- Inchangé : clés du stockage `wanaturf.*` (réglages gardés), nom du dépôt et du projet Cloudflare (`dutching-calculator`), icône (camembert et signe =).
+- Icône de l'appli installée (1.46, demande d'Arnaud) : le camembert doré au signe = sur fond bleu nuit remplace la tête de cheval (`outils/icone-modele.html`, `python outils/icones.py`). Nom sous l'icône : « Equilibet ». Un téléphone qui avait déjà installé l'appli met à jour nom et icône de lui-même (Android, en général sous 24 h) ; sinon, désinstaller puis réinstaller.
+- Inchangé : clés du stockage `wanaturf.*` (réglages gardés), nom du dépôt et du projet Cloudflare (`dutching-calculator`).
 
 ## Préférences par défaut
 

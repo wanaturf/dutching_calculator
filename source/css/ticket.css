@@ -49,9 +49,10 @@ body.typing .t-stats,body.typing .t-note,body.typing .t-rnd{display:none}
 .ticket{grid-template-columns:auto 78px 80px minmax(0,1fr);grid-template-areas:"mode amt comm info" "note note note note" "stats stats stats stats";align-items:center;column-gap:10px;row-gap:8px;padding:12px 14px}
 .t-mode,.t-comm{display:block}
 .t-mode{grid-area:mode;align-self:start}
-.t-mode .seg{flex-direction:column;box-sizing:border-box;height:59px;gap:2px;padding:3px;border-radius:18px;background:var(--field);border-color:var(--tline)}
+/* 1.60 (choix C d'Arnaud) : bloc Mise fixe / Gain visé calé sur les champs (38 px), pas sur les libellés : 44 px de haut, centré sur eux */
+.t-mode .seg{flex-direction:column;box-sizing:border-box;height:44px;margin:18px 0 -3px;gap:2px;padding:3px;border-radius:15px;background:var(--field);border-color:var(--tline)}
 .t-mode .lockTag{flex-direction:column;justify-content:center;align-items:center;gap:1px;height:59px;padding:3px 10px;border-radius:18px;font-size:12px;text-align:center;white-space:nowrap}
-.t-mode .seg button{flex:1;height:auto;padding:0 10px;border-radius:15px;font-size:13px;white-space:nowrap}
+.t-mode .seg button{flex:1;height:auto;padding:0 10px;border-radius:15px;font-size:12px;line-height:1;white-space:nowrap}
 .t-amt{grid-area:amt;display:grid;gap:5px;justify-items:stretch;text-align:center}
 .t-amt .t-lab,.t-comm .lbrow label,.t-info .t-lab{font-size:12px;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .t-amt .box{height:38px;padding:0 10px;border-radius:19px;border-color:var(--tline);gap:3px}

@@ -40,4 +40,4 @@ html.locked #modeSeg,html.locked .fld.grow,html.locked #tAmt .box{display:none}
 #modeSeg.drag:not(.over) button[aria-pressed=true],#modeSeg.drag.over button[aria-pressed=false]{color:#1A1405}
 :root[data-mode=light] #modeSeg .knob{background:var(--sel);box-shadow:inset 0 0 0 1.5px var(--gold)}
 :root[data-mode=light] #modeSeg.drag:not(.over) button[aria-pressed=true],:root[data-mode=light] #modeSeg.drag.over button[aria-pressed=false]{color:#08112C}
-.t-mode #modeSeg .knob{border-radius:15px}
+.t-mode #modeSeg .knob{border-radius:12px}

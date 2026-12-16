@@ -62,8 +62,9 @@ with sync_playwright() as p:
         check(f'{vol} : aucune erreur', not errs, errs)
         # PC
         pg.set_viewport_size({'width': 1280, 'height': 800}); pg.wait_for_timeout(300)
-        card(1).locator('.cut.wide').click(); pg.wait_for_timeout(100)
-        check(f'{vol} PC : bouton Remboursé du tableau', card(1).locator('.cut.wide').get_attribute('aria-pressed') == 'false')
+        # 1.79 : sur PC aussi, Remboursé est la pastille de la ligne (plus de colonne Décote / Remboursé)
+        card(1).locator('.rchip').click(); pg.wait_for_timeout(100)
+        check(f'{vol} PC : pastille Remboursé', card(1).locator('.rchip').get_attribute('aria-pressed') == 'false' and not card(1).locator('.cut.wide').is_visible())
         card(0).locator('.kb').click(); pg.wait_for_timeout(100)
         f = pg.evaluate("document.activeElement.dataset.act")
         check(f'{vol} PC : menu sans « décote », focus sur le 1er choix visible', f == 'manual' and pg.locator('#rowMenu [data-act=cut]').count() == 0, f)

@@ -19,6 +19,7 @@ function applyStatic() {
   root.lang = lc().html;
   root.dataset.vol = S.vol;
   root.dataset.vfirst = firstVol();
+  { const tb = $('tabbar'), f = firstVol(); tb.append(tb.querySelector(`[data-vol="${f}"]`), $('voiceTab'), tb.querySelector(`[data-vol="${f === 'sport' ? 'turf' : 'sport'}"]`)); } // ordre de la touche Tab = ordre affiché (1.79)
   paintTheme();
   { const vb = $('voiceBtn'), vl = { fr: 'Dicter la liste', en: 'Dictate the list', de: 'Liste diktieren', it: 'Detta la lista', es: 'Dictar la lista', sv: 'Diktera listan', nb: 'Dikter listen', zh: '口述清單' }[S.lang] || 'Dictate the list'; vb.setAttribute('aria-label', vl); vb.title = vl; $('voiceTab').setAttribute('aria-label', vl);
     $('voiceTabL').textContent = { fr: 'Dicter', en: 'Dictate', de: 'Diktieren', it: 'Detta', es: 'Dictar', sv: 'Diktera', nb: 'Dikter', zh: '口述' }[S.lang] || 'Dictate'; }
@@ -84,15 +85,15 @@ function rowHTML(r, i) {
   const dOn = cv > 0 && !r.refund && !noEff.has(r.id);
   const chip = `<button type="button" class="cut rchip" data-cut="refund" aria-pressed="${r.refund}"${r.manual ? ' disabled' : ''}>${L.refund}</button><button type="button" class="dchip${dOn ? ' on' : ''}" aria-haspopup="dialog" aria-label="${esc(L.cutHead + ' ' + who)}"${noEff.has(r.id) || r.manual || r.refund ? ' disabled' : ''}>${dchipTxt(cv, dOn)}</button>`;
   return `<article class="sel${r.showCut || cv > 0 ? ' cut-on' : ''}" data-id="${r.id}">
+<button type="button" class="grip" aria-label="${esc(L.moveRow + ' ' + who)}" title="${esc(L.moveRow)}"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.8"/><circle cx="15" cy="6" r="1.8"/><circle cx="9" cy="12" r="1.8"/><circle cx="15" cy="12" r="1.8"/><circle cx="9" cy="18" r="1.8"/><circle cx="15" cy="18" r="1.8"/></svg></button>
 ${S.vol === 'sport' ? `<span class="c-no badge${sBadgeCls(r.name, i)}" aria-hidden="true" style="--bc:${colOf(r, i)}">${esc(initials(r.name))}</span><div class="c-nrow"><label class="c-name"><input class="nm" value="${esc(r.name)}" placeholder="${esc(sportEx(i))}" maxlength="30" autocomplete="off" enterkeyhint="${i === S.rows.length - 1 ? 'done' : 'next'}" aria-label="${esc(L.outcome + ' ' + (i + 1))}"></label></div>` : `<label class="cloth c-no" style="background:${bg};color:${fg}" title="${esc(L.runner)}"><input class="n" value="${esc(r.num)}" placeholder="${i + 1}" inputmode="numeric" maxlength="2" autocomplete="off" enterkeyhint="${i === S.rows.length - 1 ? 'done' : 'next'}" aria-label="${esc(L.runner)}"></label>`}
 <div class="c-odds"><div class="c-oh"><label class="lb" for="o${r.id}">${L.odds}</label></div><div class="ost"><button type="button" class="ob" data-k="odds" data-d="-1" aria-label="${esc(L.oddsDown)}"${dMinus ? ' disabled' : ''}>−</button><input id="o${r.id}" class="odds${String(r.odds || '').length > 4 ? ' long' : ''}" value="${esc(r.odds)}" placeholder="${esc(L.odds)}" inputmode="decimal" enterkeyhint="${i === S.rows.length - 1 ? 'done' : 'next'}" autocomplete="off" aria-label="${esc(L.odds + ' ' + who)}"><button type="button" class="ob" data-k="odds" data-d="1" aria-label="${esc(L.oddsUp)}"${dPlus ? ' disabled' : ''}>+</button></div></div>
+<div class="c-chip">${chip}</div>
 <div class="c-chance"><span class="v" data-o="chance">–</span></div>
 <div class="c-stake"><span class="lb">${r.manual ? L.lockShort : L.stake + ' ' + ICON_CP}</span>${stake}<span class="c-min" data-o="min" hidden></span></div>
 <div class="c-ret"><span class="v" data-o="ret">–</span></div>
 <div class="c-gross"><span class="lb">${L.gross}</span><span class="v" data-o="gross">–</span></div>
-<div class="c-chip">${chip}</div>
 <div class="c-menu"><button type="button" class="kb" aria-haspopup="menu" aria-label="${esc(L.options(n))}">${ICON_DOTS}</button></div>
-<button type="button" class="grip" aria-label="${esc(L.moveRow + ' ' + who)}" title="${esc(L.moveRow)}"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.8"/><circle cx="15" cy="6" r="1.8"/><circle cx="9" cy="12" r="1.8"/><circle cx="15" cy="12" r="1.8"/><circle cx="9" cy="18" r="1.8"/><circle cx="15" cy="18" r="1.8"/></svg></button>
 <div class="c-cut" role="group" aria-label="${esc(L.cutHead + ' ' + who)}"><span class="lb">${L.cut}</span>${cutGroup}</div>
 <div class="c-loss" data-o="loss" hidden></div>
 <p class="c-err" data-o="err" hidden></p>

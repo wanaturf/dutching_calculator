@@ -93,6 +93,12 @@ Validé par Arnaud sur maquettes (« Oui, comme proposé »). On ne se base pas 
 - Icône de l'appli installée (1.46, demande d'Arnaud) : le camembert doré au signe = sur fond bleu nuit remplace la tête de cheval (`outils/icone-modele.html`, `python outils/icones.py`). Nom sous l'icône : « Equilibet ». Un téléphone qui avait déjà installé l'appli met à jour nom et icône de lui-même (Android, en général sous 24 h) ; sinon, désinstaller puis réinstaller.
 - Inchangé : clés du stockage `wanaturf.*` (réglages gardés), nom du dépôt et du projet Cloudflare (`dutching-calculator`).
 
+## Habillage PC du site et appli dans le site equilibet.com (version 1.79, 17/12/2026)
+
+- Arnaud veut que la calculatrice du site ait **toutes** les fonctions de l'appli (« la dictée vocale, les possibilités qu'on a développées ensemble, doivent toutes être reprises dans leur intégralité ») et garde la présentation PC du site, qu'il trouve « tout à fait convenable ». Choix retenu (option 1) : le site affiche l'appli elle-même (`/app/` dans un cadre, classe `embed`), et l'appli reprend sur PC l'habillage du site : sélections à gauche, montant et ticket à droite, volets en pastille dans l'en-tête, Remboursé et Décote en pastilles, plus de colonne Retour. Un seul code : chaque nouveauté de l'appli arrive aussi dans le site et dans l'appli installée sur PC.
+- Téléphone inchangé.
+- Installation sur PC : proposée par le site (fiche d'installation sur toutes les pages, bouton « Installer sur ton ordinateur ») ; l'appli elle-même ne propose toujours pas l'installation sur PC (fenêtre réservée au téléphone et à la tablette).
+
 ## Préférences par défaut
 
 Thème Système (suit le téléphone). Langue, monnaie, cotes et volet d'ouverture selon la région détectée (voir plus haut) ; en France : français, euro, Paris sportifs, cotes au dixième en hippique et au centième en sport. Tout est mémorisé sur l'appareil (stockage du navigateur, clé `wanaturf.v1`, format v3 : un jeu de réglages par volet).

@@ -139,7 +139,7 @@ with sync_playwright() as p:
     fill(pg4, 'turf', ['6.8', '3.5', '12', '4.2'])
     check('PC : Trier à côté d\'Ajouter', pg4.evaluate("document.getElementById('sortBtn').nextElementSibling===document.getElementById('add')"))
     g = pg4.evaluate("[...document.querySelectorAll('.rows .grip')].map(e=>{const r=e.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2,getComputedStyle(e).display]})")
-    check('PC : poignées visibles', all(x[2] != 'none' for x in g) and g[0][0] > 480, g[:2])
+    check('PC : poignées visibles', all(x[2] != 'none' for x in g) and g[0][0] > 0, g[:2])  # 1.79 : la liste est à gauche sur PC
     pg4.mouse.move(g[3][0], g[3][1]); pg4.mouse.down()
     for k in range(1, 15): pg4.mouse.move(g[3][0], g[3][1] + (g[0][1] - 20 - g[3][1]) * k / 14); pg4.wait_for_timeout(16)
     if out: pg4.screenshot(path=f'{out}/pc-glisser-1440.png')

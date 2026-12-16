@@ -47,6 +47,8 @@ const ld = [org, ...jsonld];
   <meta name="theme-color" content="#08112C">
   <link rel="icon" href="/favicon-32.png" sizes="32x32">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <!-- la fiche d'installation de l'appli : Chrome et Edge proposent de l'installer depuis n'importe quelle page du site -->
+  <link rel="manifest" href="/app/manifest.webmanifest">
   <link rel="preload" href="/fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <!-- thème avant l'affichage : choix enregistré, sinon celui de l'appareil -->
@@ -72,6 +74,15 @@ const ld = [org, ...jsonld];
       // la calculatrice (l'appli dans un cadre) suit le thème du site
       document.querySelectorAll<HTMLIFrameElement>('iframe.appframe').forEach(f => { try { f.contentDocument!.documentElement.dataset.mode = m; } catch (e) {} });
       const tc = document.querySelector<HTMLMetaElement>('meta[name=theme-color]'); if (tc) tc.content = m === 'light' ? '#E6EAF2' : '#08112C';
+    }));
+    /* « Installer l'appli » : la fenêtre d'installation du navigateur quand il la propose (Chrome, Edge), sinon la section Installer */
+    let bip: any = null;
+    window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); bip = e; document.documentElement.classList.add('can-install'); });
+    window.addEventListener('appinstalled', () => { bip = null; document.documentElement.classList.remove('can-install'); });
+    document.querySelectorAll<HTMLAnchorElement>('a[data-install]').forEach(a => a.addEventListener('click', async e => {
+      if (!bip) return;
+      e.preventDefault();
+      bip.prompt(); try { await bip.userChoice; } catch (er) {} bip = null; document.documentElement.classList.remove('can-install');
     }));
     /* menu du téléphone */
     const bg = document.querySelector<HTMLButtonElement>('.burger'), nav = document.querySelector('.nav');

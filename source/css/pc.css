@@ -60,3 +60,48 @@
 .embed .brand,.embed .foot{display:none}
 .embed body{background:transparent}
 @media (min-width:1024px){.embed .app{padding:12px 4px 16px;max-width:none}.embed .head{justify-content:flex-start;gap:16px}.embed .prefs{margin-left:auto}}
+
+/* ---------- 1.79 : habillage PC du site equilibet.com (choix d'Arnaud, 17/12/2026) ----------
+   Sélections à gauche, réglages du montant et ticket à droite ; volets et Réglages sur une ligne ;
+   lignes compactes : Remboursé et Décote en pastilles sous la cote (comme sur téléphone), la décote s'ouvre dans une fenêtre. */
+@media (min-width:1024px){
+.app{grid-template-columns:minmax(0,1fr) 340px;grid-template-areas:"head head" "inst inst" "sel set" "sel tick" "foot foot";column-gap:22px;row-gap:14px}
+.head{flex-wrap:nowrap}
+.head .brand{order:0}.head .tabbar{order:1}.head .prefs{order:2;margin-left:auto}.head .b18h,.head .gear{order:3}
+.tabbar{flex:none;margin:0 auto 0 24px;padding:4px;gap:0;border:1px solid var(--line)!important;border-radius:999px;background:var(--card)}
+.tabbar button{height:40px;padding:0 18px;border-radius:999px}
+.tabbar .ic{width:auto;height:auto;background:none!important;color:inherit!important;box-shadow:none!important}
+.tabbar button[aria-pressed=true]{background:var(--grad);color:#08112C}
+:root[data-mode=light] .tabbar button[aria-pressed=true]{background:#8F6F1A;color:#fff;box-shadow:none}
+.set{grid-area:set;align-self:start}
+.sels{grid-area:sel;padding:18px 22px 12px}
+.ticket{grid-area:tick;position:static;top:auto}
+.t-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+.t-net{font-size:min(52px,calc(260px / (var(--n,8) * .47)))}
+/* lignes : une ligne + pastilles dessous */
+.head-row,.rows{min-width:0}
+.tbl{overflow:visible}
+.sel,.rows .sel{grid-template-columns:40px minmax(90px,1fr) 128px 64px 100px 90px 28px;grid-template-rows:auto;grid-template-areas:"no name odds chance stake gross menu" "no chip chip . . . menu";row-gap:4px;column-gap:8px;padding:10px 6px}
+:root[data-vol=turf] .sel,:root[data-vol=turf] .rows .sel{grid-template-columns:40px 128px minmax(150px,1fr) 64px 100px 90px 28px;grid-template-areas:"no odds chip chance stake gross menu"}
+:root[data-mode=light] .rows .sel{box-shadow:none}
+:root[data-vol=sport] .rows .sel{grid-template-areas:"no name odds chance stake gross menu" "no chip chip . . . menu"}
+.sel.head-row{grid-template-areas:"no name odds chance stake gross menu"}
+:root[data-vol=turf] .sel.head-row{grid-template-areas:"no odds chip chance stake gross menu"}
+:root[data-vol=turf] .c-nrow{display:none}
+.c-nrow{grid-area:name;min-width:0}
+.c-cut{display:none!important}
+.c-chip,.rows .c-chip{display:flex;grid-area:chip;grid-column:auto;justify-self:start;gap:6px;align-self:center}
+.c-chip .rchip,.c-chip .dchip{height:24px;font-size:12px;padding:0 10px}
+.c-stake,.c-gross,.c-chance{align-self:center}
+.c-ret{display:none!important} /* le retour est dans le ticket : plus de place pour le nom de l'issue */
+.c-menu{grid-area:menu;align-self:center}
+#cutSheet{top:50%;bottom:auto;transform:translate(-50%,-50%);width:440px;border:1px solid var(--line);border-radius:24px;padding:20px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+}
+@media (min-width:1024px) and (max-width:1279px){
+.app{grid-template-columns:minmax(0,1fr) 300px}
+.sel,.rows .sel{grid-template-columns:40px minmax(80px,1fr) 124px 96px 84px 26px;grid-template-areas:"no name odds stake gross menu" "no chip chip . . menu"}
+:root[data-vol=sport] .rows .sel{grid-template-areas:"no name odds stake gross menu" "no chip chip . . menu"}
+:root[data-vol=turf] .sel,:root[data-vol=turf] .rows .sel{grid-template-columns:40px 124px minmax(150px,1fr) 96px 84px 26px;grid-template-areas:"no odds chip stake gross menu"}
+.sel.head-row{grid-template-areas:"no name odds stake gross menu"}
+:root[data-vol=turf] .sel.head-row{grid-template-areas:"no odds chip stake gross menu"}
+}

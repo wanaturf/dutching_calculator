@@ -11,7 +11,7 @@ const x = fr ? {
   you: 'Ton appareil',
   android: ['Ouvre l’appli dans Chrome', 'Touche <b>Installer</b> dans la fenêtre qui s’affiche', 'L’icône arrive sur ton écran d’accueil'], androidB: 'Ouvrir l’appli',
   iphone: ['Ouvre l’appli dans <b>Safari</b>', 'Touche <b>Partager</b> (ou « ··· » puis Partager)', 'Choisis <b>Sur l’écran d’accueil</b>'], iphoneB: 'Ouvrir l’appli',
-  pc: 'Ordinateur', pcL: ['Ouvre l’appli dans <b>Chrome</b> ou <b>Edge</b>', 'Clique sur l’icône <b>Installer</b> à droite de la barre d’adresse', 'Épingle-la à la barre des tâches, comme YouTube ou WhatsApp'], pcMac: 'Sur Mac avec Safari : menu Fichier, puis <b>Ajouter au Dock</b>.', pcB: 'Ouvrir l’appli',
+  pc: 'Ordinateur', pcL: ['Ouvre l’appli dans <b>Chrome</b> ou <b>Edge</b>', 'Clique sur l’icône <b>Installer</b> à droite de la barre d’adresse', 'Épingle-la à la barre des tâches, comme YouTube ou WhatsApp'], pcMac: 'Sur Mac avec Safari : menu Fichier, puis <b>Ajouter au Dock</b>.', pcB: 'Ouvrir l’appli', pcB2: 'Installer sur ton ordinateur',
   play: 'Equilibet arrivera aussi sur Google Play. Ton appli installée aujourd’hui garde tes réglages.', soon: 'Bientôt', year: 'Prévu en 2027',
   qrH: 'Tu es sur ordinateur ?', qrP: 'Scanne ce code avec l’appareil photo de ton téléphone : il ouvre Equilibet, prêt à installer.',
   adv: ['Marche sans réseau, même au fond de la tribune', 'S’ouvre en plein écran, sans barre de navigateur', 'Moins de 1 Mo, aucune publicité', 'Tes réglages restent sur ton appareil']
@@ -21,7 +21,7 @@ const x = fr ? {
   you: 'Your device',
   android: ['Open the app in Chrome', 'Tap <b>Install</b> in the window that appears', 'The icon lands on your home screen'], androidB: 'Open the app',
   iphone: ['Open the app in <b>Safari</b>', 'Tap <b>Share</b> (or “···” then Share)', 'Choose <b>Add to Home Screen</b>'], iphoneB: 'Open the app',
-  pc: 'Computer', pcL: ['Open the app in <b>Chrome</b> or <b>Edge</b>', 'Click the <b>Install</b> icon on the right of the address bar', 'Pin it to your taskbar, like YouTube or WhatsApp'], pcMac: 'On a Mac with Safari: File menu, then <b>Add to Dock</b>.', pcB: 'Open the app',
+  pc: 'Computer', pcL: ['Open the app in <b>Chrome</b> or <b>Edge</b>', 'Click the <b>Install</b> icon on the right of the address bar', 'Pin it to your taskbar, like YouTube or WhatsApp'], pcMac: 'On a Mac with Safari: File menu, then <b>Add to Dock</b>.', pcB: 'Open the app', pcB2: 'Install on your computer',
   play: 'Equilibet is coming to Google Play too. The app you install today keeps your settings.', soon: 'Coming soon', year: 'Planned for 2027',
   qrH: 'On a computer?', qrP: 'Scan this code with your phone’s camera: it opens Equilibet, ready to install.',
   adv: ['Works offline, even at the back of the stand', 'Opens full screen, with no browser bar', 'Under 1 MB, no ads', 'Your settings stay on your device']
@@ -46,7 +46,7 @@ const tick = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke
           <h3><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>{x.pc}</h3>
           <ol>{x.pcL.map(s => <li set:html={s} />)}</ol>
           <p class="small" set:html={x.pcMac}></p>
-          <a class="btn sm ghost" href={APP}>{x.pcB}</a></div>
+          <a class="btn sm" href={APP} data-install>{x.pcB2}</a></div>
         <div class="ic play"><h3><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" style="color:#34A853" aria-hidden="true"><path d="M3.6 2.3l10.2 10.2L3.6 22.7a1.5 1.5 0 0 1-.6-1.2V3.5c0-.5.2-.9.6-1.2zm11.3 11.3l2.6 2.6-11.8 6.7 9.2-9.3zm3.9-5.2l3 1.7c.9.5.9 1.8 0 2.3l-3 1.7-2.8-2.8 2.8-2.9zM5.7 1.1l11.8 6.7-2.6 2.6-9.2-9.3z"/></svg>Google Play</h3>
           <p>{x.play}</p><span class="soon"><span class="badge-soon">{x.soon}</span> {x.year}</span></div>
         <div class="ic qrc"><span class="code"><img src="/img/qr-appli.svg" alt="QR code : equilibet.com/app/" width="150" height="150" loading="lazy"></span><div><h3>{x.qrH}</h3><p>{x.qrP}</p></div></div>

@@ -16,7 +16,10 @@
 .dchip:disabled{opacity:.35}
 .c-chip{grid-area:chip}
 @media (max-width:1023px){
-.rows .sel{grid-template-rows:26px 44px 26px;grid-template-areas:"top top stake menu" "no odds stake menu" ". chip gross menu";row-gap:4px;padding:8px 12px}
+.rows .sel{grid-template-rows:26px 44px 26px;grid-template-areas:"top top stake menu" "no odds stake menu" ". chip gross menu";row-gap:calc(4px - var(--sq,0) * 3px);padding:calc(8px - var(--sq,0) * 6px) 12px}
+/* Cartes resserrées (1.49) : --sq (0 à 1), posé par fitCards(), retire jusqu'à 6 px en haut et en bas de chaque carte, 3 px entre ses lignes
+   et 6 px entre deux cartes, pour que la liste par défaut tienne au-dessus du ticket dans la hauteur visible (navigateur ou appli installée). */
+.rows{gap:calc(10px - var(--sq,0) * 6px)}
 .rows .c-cut,.rows .c-loss,.rows .c-err{grid-area:auto;grid-column:1/-1}
 .rows .sel .c-cut{display:none}
 .c-cut .cut.wide{display:none}
@@ -25,7 +28,7 @@
 .rows .c-nrow{grid-area:top}
 .rows .nm{height:26px;padding:0 10px;border-radius:10px;font-size:15px}
 .rows .badge{align-self:center}
-.rows .c-stake{display:grid;grid-template-rows:26px 44px;row-gap:4px;align-self:stretch}
+.rows .c-stake{display:grid;grid-template-rows:26px 44px;row-gap:calc(4px - var(--sq,0) * 3px);align-self:stretch}
 .rows .c-stake .lb{align-self:end;line-height:1.2}
 .rows .c-stake .cp,.rows .c-stake .man{align-self:center}
 .rows .c-gross,.rows .c-chip,.rows .c-menu{align-self:center}

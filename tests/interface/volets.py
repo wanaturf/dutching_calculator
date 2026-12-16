@@ -37,9 +37,9 @@ with sync_playwright() as p:
         pg = page(w=w, h=844 if w < 1024 else 900)
         check(f'France : Sport en premier ({w})', pg.evaluate(ORDER) == ['sport', 'turf'] and vol(pg) == 'sport', pg.evaluate(ORDER))
         pg.close()
-    # 2. Royaume-Uni : Paris hippiques en premier
+    # 2. Royaume-Uni : Paris sportifs en premier et ouvert au 1er lancement (1.76)
     pg = page(locale='en-GB')
-    check('Royaume-Uni : Turf en premier', pg.evaluate(ORDER) == ['turf', 'sport'] and vol(pg) == 'turf', pg.evaluate(ORDER))
+    check('Royaume-Uni : Sport en premier et ouvert au 1er lancement (1.76)', pg.evaluate(ORDER) == ['sport', 'turf'] and vol(pg) == 'sport', [pg.evaluate(ORDER), vol(pg)])
     pg.close()
     # 3. rouvre sur le dernier volet utilisé
     pg = page()

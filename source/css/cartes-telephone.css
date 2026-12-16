@@ -61,7 +61,7 @@
 :root[data-vol=sport] .badge{width:40px;height:40px;border:0;background:var(--bc);color:#fff;font:700 15px/1 'Barlow Condensed',sans-serif;letter-spacing:.2px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.2);white-space:nowrap;overflow:hidden}
 :root[data-vol=sport] .badge.l1{font-size:20px}
 :root[data-vol=sport] .rows .badge{cursor:pointer}
-/* Téléphone (1.28) : le nom de l'issue s'écrit directement sur la carte, sans cadre ; « Nom (ex. PSG) » en filigrane tant qu'il est vide ; trait doré pendant la saisie */
+/* Téléphone (1.28) : le nom de l'issue s'écrit directement sur la carte, sans cadre ; l'exemple (« PSG », « Nul », « Lyon »… selon la ligne, 1.77) en filigrane tant qu'il est vide ; trait doré pendant la saisie */
 @media (max-width:1023px){
 :root[data-vol=sport] .rows .nm{border:0;background:none;padding:0 2px;border-radius:0;font-size:16px;text-overflow:ellipsis}
 :root[data-vol=sport] .rows .nm::placeholder{font-style:italic;opacity:.75}

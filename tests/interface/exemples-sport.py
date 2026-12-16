@@ -1,4 +1,4 @@
-# Exemple grisé du nom de l'issue (Paris sportifs) différent sur chaque ligne, selon la langue et la Région : 1.75.
+# Exemple grisé du nom de l'issue (Paris sportifs) : juste l'exemple, sans « Nom », différent sur chaque ligne, selon la langue et la Région : 1.75.
 # Usage : python tests/interface/exemples-sport.py site [dossier-captures]
 import os, sys, threading, http.server, functools
 from playwright.sync_api import sync_playwright
@@ -13,22 +13,22 @@ def check(name, ok, info=''):
     print(('OK  ' if ok else 'ÉCHEC ') + name, '' if ok else info)
     if not ok: fails.append(name)
 EXP = {  # locale -> 4 premiers exemples attendus
-    'fr-FR': ['Nom (ex. PSG)', 'Nom (ex. Nul)', 'Nom (ex. Lyon)', 'Nom (ex. 0-0)'],
-    'fr-BE': ['Nom (ex. Anderlecht)', 'Nom (ex. Nul)', 'Nom (ex. Bruges)', 'Nom (ex. 0-0)'],
-    'fr-CH': ['Nom (ex. Servette)', 'Nom (ex. Nul)', 'Nom (ex. Bâle)', 'Nom (ex. 0-0)'],
-    'en-GB': ['Name (e.g. Arsenal)', 'Name (e.g. Draw)', 'Name (e.g. Chelsea)', 'Name (e.g. 0-0)'],
-    'en-US': ['Name (e.g. Lakers)', 'Name (e.g. Celtics)', 'Name (e.g. Chiefs)', 'Name (e.g. Eagles)'],
-    'de-DE': ['Name (z. B. Bayern)', 'Name (z. B. Remis)', 'Name (z. B. Dortmund)', 'Name (z. B. 0:0)'],
-    'it-IT': ['Nome (es. Inter)', 'Nome (es. Pareggio)', 'Nome (es. Milan)', 'Nome (es. 0-0)'],
-    'es-ES': ['Nombre (p. ej. Madrid)', 'Nombre (p. ej. Empate)', 'Nombre (p. ej. Barça)', 'Nombre (p. ej. 0-0)'],
-    'sv-SE': ['Namn (t.ex. AIK)', 'Namn (t.ex. Oavgjort)', 'Namn (t.ex. Djurgården)', 'Namn (t.ex. 0-0)'],
-    'nb': ['Navn (f.eks. RBK)', 'Navn (f.eks. Uavgjort)', 'Navn (f.eks. Bodø/Glimt)', 'Navn (f.eks. 0-0)'],
-    'en-CA': ['Name (e.g. Maple Leafs)', 'Name (e.g. Canadiens)', 'Name (e.g. Oilers)', 'Name (e.g. Canucks)'],
-    'fr-CA': ['Nom (ex. Canadiens)', 'Nom (ex. Maple Leafs)', 'Nom (ex. Oilers)', 'Nom (ex. Canucks)'],
-    'en-AU': ['Name (e.g. Collingwood)', 'Name (e.g. Carlton)', 'Name (e.g. Storm)', 'Name (e.g. Broncos)'],
-    'da-DK': ['Name (e.g. FCK)', 'Name (e.g. Draw)', 'Name (e.g. Brøndby)', 'Name (e.g. 0-0)'],
-    'ja-JP': ['Name (e.g. Real Madrid)', 'Name (e.g. Draw)', 'Name (e.g. Barcelona)', 'Name (e.g. 0-0)'],
-    'zh-HK': ['名稱（例如：傑志）', '名稱（例如：和局）', '名稱（例如：東方）', '名稱（例如：0-0）'],
+    'fr-FR': ['PSG', 'Nul', 'Lyon', '0-0'],
+    'fr-BE': ['Anderlecht', 'Nul', 'Bruges', '0-0'],
+    'fr-CH': ['Servette', 'Nul', 'Bâle', '0-0'],
+    'en-GB': ['Arsenal', 'Draw', 'Chelsea', '0-0'],
+    'en-US': ['Lakers', 'Celtics', 'Chiefs', 'Eagles'],
+    'de-DE': ['Bayern', 'Remis', 'Dortmund', '0:0'],
+    'it-IT': ['Inter', 'Pareggio', 'Milan', '0-0'],
+    'es-ES': ['Madrid', 'Empate', 'Barça', '0-0'],
+    'sv-SE': ['AIK', 'Oavgjort', 'Djurgården', '0-0'],
+    'nb': ['RBK', 'Uavgjort', 'Bodø/Glimt', '0-0'],
+    'en-CA': ['Maple Leafs', 'Canadiens', 'Oilers', 'Canucks'],
+    'fr-CA': ['Canadiens', 'Maple Leafs', 'Oilers', 'Canucks'],
+    'en-AU': ['Collingwood', 'Carlton', 'Storm', 'Broncos'],
+    'da-DK': ['FCK', 'Draw', 'Brøndby', '0-0'],
+    'ja-JP': ['Real Madrid', 'Draw', 'Barcelona', '0-0'],
+    'zh-HK': ['傑志', '和局', '東方', '0-0'],
 }
 PH = "() => [...document.querySelectorAll('input.nm')].filter(e => e.offsetParent || getComputedStyle(e).display !== 'none').map(e => e.placeholder)"
 # texte grisé qui dépasse le champ : largeur du texte mesurée avec la police du champ
@@ -62,7 +62,7 @@ with sync_playwright() as p:
     # changer de langue dans les Réglages met à jour les exemples
     pg = page('fr-FR', 390)
     pg.click('.gear'); pg.click('#sheet [data-acc=loc]'); pg.click('#langBtn'); pg.click('#regList [data-lang=it]'); pg.click('#sheetClose'); pg.wait_for_timeout(150)
-    ph = pg.evaluate(PH); check('langue changée → exemples italiens', ph[:2] == ['Nome (es. Inter)', 'Nome (es. Pareggio)'], ph)
+    ph = pg.evaluate(PH); check('langue changée → exemples italiens', ph[:2] == ['Inter', 'Pareggio'], ph)
     pg.context.close()
     if out:
         for loc, w, sc in (('fr-FR', 360, 'dark'), ('fr-FR', 390, 'light'), ('en-GB', 360, 'light'), ('de-DE', 390, 'dark'), ('fr-FR', 1024, 'light'), ('fr-FR', 1440, 'dark')):

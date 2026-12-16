@@ -55,3 +55,8 @@
 
 /* 1.42 : la petite pastille « 🔒 N°1 » du ticket est réservée au téléphone (PC : encadré « Mise verrouillée ») */
 @media (min-width:1024px){.lockMini:not([hidden]){display:none}}
+
+/* Appli affichée dans le site equilibet.com (cadre) : sans logo ni pied de page, les volets et les Réglages restent */
+.embed .brand,.embed .foot{display:none}
+.embed body{background:transparent}
+@media (min-width:1024px){.embed .app{padding:12px 4px 16px;max-width:none}.embed .head{justify-content:flex-start;gap:16px}.embed .prefs{margin-left:auto}}

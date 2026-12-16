@@ -1,0 +1,9 @@
+---
+/* La calculatrice du site = l'appli elle-même (/app/), affichée dans un cadre : toutes ses fonctions
+   (dictée, partage, tri, Région, langues, formats de cote…) sans rien recopier. L'appli reconnaît le cadre
+   (classe « embed ») : ni logo, ni pied de page, ni invitation à l'installer. */
+import { APP, type Lang } from '../i18n';
+const { lang, home = false } = Astro.props as { lang: Lang; home?: boolean };
+const fr = lang === 'fr';
+---
+<iframe class={'appframe' + (home ? ' home' : '')} src={APP} title={fr ? 'Calculatrice de dutching Equilibet' : 'Equilibet dutching calculator'} allow="microphone; clipboard-read; clipboard-write; web-share" loading="eager"></iframe>

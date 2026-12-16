@@ -69,6 +69,8 @@ const ld = [org, ...jsonld];
       const h = document.documentElement, m = h.dataset.mode === 'light' ? 'dark' : 'light';
       h.dataset.mode = m;
       try { localStorage.setItem('equilibet.site.theme', m); } catch (e) {}
+      // la calculatrice (l'appli dans un cadre) suit le thème du site
+      document.querySelectorAll<HTMLIFrameElement>('iframe.appframe').forEach(f => { try { f.contentDocument!.documentElement.dataset.mode = m; } catch (e) {} });
       const tc = document.querySelector<HTMLMetaElement>('meta[name=theme-color]'); if (tc) tc.content = m === 'light' ? '#E6EAF2' : '#08112C';
     }));
     /* menu du téléphone */

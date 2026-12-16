@@ -1,6 +1,8 @@
 /* ---------- thème : Système (suit le téléphone, même quand il bascule tout seul le soir), Clair ou Sombre ---------- */
 const darkMq = window.matchMedia('(prefers-color-scheme: dark)'), lightMq = window.matchMedia('(prefers-color-scheme: light)');
-const modeOf = th => th === 'light' || th === 'dark' ? th : lightMq.matches ? 'light' : 'dark';
+/* dans le site equilibet.com (appli dans un cadre), le thème choisi sur le site l'emporte */
+const siteTheme = () => { if (!document.documentElement.classList.contains('embed')) return ''; try { const v = localStorage.getItem('equilibet.site.theme'); return v === 'light' || v === 'dark' ? v : ''; } catch (e) { return ''; } };
+const modeOf = th => siteTheme() || (th === 'light' || th === 'dark' ? th : lightMq.matches ? 'light' : 'dark');
 function paintTheme() {
   const m = modeOf(S.theme);
   document.documentElement.dataset.mode = m;

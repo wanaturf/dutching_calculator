@@ -226,7 +226,7 @@ export function mountCalc(el: HTMLElement, E: any) {
       if (e.key === 'Enter') { e.preventDefault(); const nx = el.querySelector<HTMLInputElement>(`.crow[data-i="${i + 1}"] [data-k=odds]`); nx ? (nx.focus(), nx.select()) : t.blur(); }
     }
   });
-  el.addEventListener('focusin', e => { const t = e.target as HTMLInputElement; if (t.matches('input[inputmode=decimal]')) setTimeout(() => t.select(), 0); });
+  el.addEventListener('focusin', e => { const t = e.target as HTMLInputElement; if (t.matches('input[inputmode=decimal]')) setTimeout(() => { if (document.activeElement === t) t.select(); }, 0); });
   el.addEventListener('input', e => {
     const t = e.target as HTMLInputElement, d = D();
     if (t.classList.contains('amti')) d[d.mode === 'stake' ? 'total' : 'target'] = t.value;

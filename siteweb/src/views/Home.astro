@@ -2,7 +2,7 @@
 /* Accueil : titre moderne + calculatrice visible en entier dans le 1er écran (référencement), puis
    comment ça marche, installation, articles, à propos. Choix validés par Arnaud le 16/12/2026. */
 import Base from '../layouts/Base.astro';
-import Calc from '../components/Calc.astro';
+import AppFrame from '../components/AppFrame.astro';
 import Install from '../components/Install.astro';
 import ArticleCards from '../components/ArticleCards.astro';
 import { APP, ROUTES, SITE, T, type Lang } from '../i18n';
@@ -54,7 +54,7 @@ const site = { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Equi
         </div>
         <a class="qr" href={ROUTES.install[lang]}><span class="code"><img src="/img/qr-appli.svg" alt="QR code" width="84" height="84"></span><span><b>{x.qrB}</b>{x.qrP}</span></a>
       </div>
-      <div class="embed glow" id={fr ? 'calculer' : 'calculate'}><Calc lang={lang} compact /></div>
+      <div class="embed glow" id={fr ? 'calculer' : 'calculate'}><AppFrame lang={lang} home /></div>
     </div>
   </div>
 

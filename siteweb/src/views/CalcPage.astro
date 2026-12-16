@@ -1,7 +1,7 @@
 ---
 /* Page « Calculatrice » : l'outil seul, en grand. */
 import Base from '../layouts/Base.astro';
-import Calc from '../components/Calc.astro';
+import AppFrame from '../components/AppFrame.astro';
 import { APP, ROUTES, SITE, type Lang } from '../i18n';
 const { lang } = Astro.props as { lang: Lang };
 const fr = lang === 'fr';
@@ -22,7 +22,7 @@ const ld = { '@context': 'https://schema.org', '@type': 'WebApplication', name: 
   <div class="wrap cpage">
     <h1>{x.h1}</h1>
     <p class="intro">{x.intro}</p>
-    <Calc lang={lang} />
+    <AppFrame lang={lang} />
     <p class="appline"><img src="/img/icone-192.png" alt="" width="36" height="36">{x.app} <a href={ROUTES.install[lang]}>{x.appB}</a></p>
   </div>
 </Base>

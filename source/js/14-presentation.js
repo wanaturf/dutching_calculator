@@ -230,4 +230,4 @@ $('tour').addEventListener('touchend', e => {
   if (!tourX) return; const p = e.changedTouches[0], dx = p.clientX - tourX.x, dy = p.clientY - tourX.y; tourX = null;
   if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) tourGo(tourStep + (dx < 0 ? 1 : -1));
 }, { passive: true });
-if (TOUR_NEW) openTour();
+if (TOUR_NEW && window.self === window.top) openTour(); // pas dans la calculatrice du site (appli affichée dans une page)

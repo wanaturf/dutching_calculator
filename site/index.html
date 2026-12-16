@@ -24,7 +24,8 @@
 @font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/barlow-condensed-latin-700-normal.woff2) format('woff2')}</style>
 <script>try{var ua=navigator.userAgent;if(!(/iphone|ipad|ipod|android/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)))document.documentElement.classList.add('nosplash')}catch(e){}
 try{(function(){var d=document.documentElement,sc=window.screen,mq=window.matchMedia;function f(){var tch=(navigator.maxTouchPoints||0)>0||(mq&&mq('(pointer:coarse)').matches),phone=tch&&Math.min(sc.width,sc.height)<600,t=sc.orientation&&sc.orientation.type,land=t?t.indexOf('landscape')===0:(typeof window.orientation==='number'?Math.abs(window.orientation)===90:sc.width>sc.height);d.classList.toggle('turn',!!(phone&&land))}f();window.addEventListener('resize',f);window.addEventListener('orientationchange',f);if(sc.orientation&&sc.orientation.addEventListener)sc.orientation.addEventListener('change',f)})()}catch(e){}
-try{var s=JSON.parse(localStorage.getItem('wanaturf.v1')||'{}');document.documentElement.dataset.mode=s.theme==='light'||s.theme==='dark'?s.theme:(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=document.documentElement.dataset.mode==='light'?'#E6EAF2':'#08112C';var H={fr:'fr',en:'en',de:'de',it:'it',es:'es',sv:'sv',nb:'nb',zh:'zh-HK'},M={nn:'nb',no:'nb',yue:'zh'},g=s.lang;if(!H[g]){g=String((navigator.languages&&navigator.languages[0])||navigator.language||'fr').split(/[-_]/)[0].toLowerCase();g=M[g]||g;if(!H[g])g=s.lang?'fr':'en'}document.documentElement.lang=H[g];document.documentElement.dataset.vol=s.vol==='sport'?'sport':'turf'}catch(e){}</script>
+try{if(window.self!==window.top)document.documentElement.classList.add('embed','nosplash')}catch(e){document.documentElement.classList.add('embed','nosplash')}
+try{var s=JSON.parse(localStorage.getItem('wanaturf.v1')||'{}');document.documentElement.dataset.mode=s.theme==='light'||s.theme==='dark'?s.theme:(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');if(document.documentElement.classList.contains('embed')){var st=localStorage.getItem('equilibet.site.theme');if(st==='light'||st==='dark')document.documentElement.dataset.mode=st}var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=document.documentElement.dataset.mode==='light'?'#E6EAF2':'#08112C';var H={fr:'fr',en:'en',de:'de',it:'it',es:'es',sv:'sv',nb:'nb',zh:'zh-HK'},M={nn:'nb',no:'nb',yue:'zh'},g=s.lang;if(!H[g]){g=String((navigator.languages&&navigator.languages[0])||navigator.language||'fr').split(/[-_]/)[0].toLowerCase();g=M[g]||g;if(!H[g])g=s.lang?'fr':'en'}document.documentElement.lang=H[g];document.documentElement.dataset.vol=s.vol==='sport'?'sport':'turf'}catch(e){}</script>
 <style>
 :root{--bet:#F2F4F8;--wcg:var(--gink);--bg:#08112C;--card:#0F1B3E;--field:#16264F;--line:#24345E;--ink:#EEF1F8;--muted:#9AA7C7;--gold:#D3B34C;--gink:#E3C66C;--pos:#5FD49B;--neg:#FF8A80;--negbg:rgba(255,138,128,.13);--sel:#2A3040;--ring:rgba(255,255,255,.16);--tbg:#0F1B3E;--tink:#EEF1F8;--tmuted:#9AA7C7;--tline:#24345E;--tpos:#5FD49B;--tneg:#FF8A80;--grad:linear-gradient(90deg,#D3B34C,#F2E3BB);--logo:#E2C46E;--word:#E2C46E;--warn:#F0A030;color-scheme:dark}
 :root[data-mode=light]{--bet:var(--gink);--bg:#F1F3F8;--card:#FFFFFF;--field:#F7F7F8;--line:#DDE2EC;--ink:#08112C;--muted:#55607E;--gold:#C9A640;--gink:#8A6A10;--pos:#157548;--neg:#C62828;--negbg:#FDECEC;--sel:#FAF3DE;--ring:rgba(8,17,44,.14);--tbg:#FFFFFF;--tink:#08112C;--tmuted:#55607E;--tline:#DDE2EC;--tpos:#157548;--tneg:#C62828;--logo:#B08A2A;--word:#08112C;--warn:#B86A00;color-scheme:light}
@@ -1106,6 +1107,11 @@ html.touring,html.touring body{overflow:hidden}
 
 /* 1.42 : la petite pastille « 🔒 N°1 » du ticket est réservée au téléphone (PC : encadré « Mise verrouillée ») */
 @media (min-width:1024px){.lockMini:not([hidden]){display:none}}
+
+/* Appli affichée dans le site equilibet.com (cadre) : sans logo ni pied de page, les volets et les Réglages restent */
+.embed .brand,.embed .foot{display:none}
+.embed body{background:transparent}
+@media (min-width:1024px){.embed .app{padding:12px 4px 16px;max-width:none}.embed .head{justify-content:flex-start;gap:16px}.embed .prefs{margin-left:auto}}
 </style>
 
 <script>
@@ -1806,7 +1812,9 @@ const clothOf = n => CLOTH[((parseInt(n, 10) || 1) - 1) % CLOTH.length];
 
 /* ---------- thème : Système (suit le téléphone, même quand il bascule tout seul le soir), Clair ou Sombre ---------- */
 const darkMq = window.matchMedia('(prefers-color-scheme: dark)'), lightMq = window.matchMedia('(prefers-color-scheme: light)');
-const modeOf = th => th === 'light' || th === 'dark' ? th : lightMq.matches ? 'light' : 'dark';
+/* dans le site equilibet.com (appli dans un cadre), le thème choisi sur le site l'emporte */
+const siteTheme = () => { if (!document.documentElement.classList.contains('embed')) return ''; try { const v = localStorage.getItem('equilibet.site.theme'); return v === 'light' || v === 'dark' ? v : ''; } catch (e) { return ''; } };
+const modeOf = th => siteTheme() || (th === 'light' || th === 'dark' ? th : lightMq.matches ? 'light' : 'dark');
 function paintTheme() {
   const m = modeOf(S.theme);
   document.documentElement.dataset.mode = m;
@@ -3860,7 +3868,7 @@ $('tour').addEventListener('touchend', e => {
   if (!tourX) return; const p = e.changedTouches[0], dx = p.clientX - tourX.x, dy = p.clientY - tourX.y; tourX = null;
   if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) tourGo(tourStep + (dx < 0 ? 1 : -1));
 }, { passive: true });
-if (TOUR_NEW) openTour();
+if (TOUR_NEW && window.self === window.top) openTour(); // pas dans la calculatrice du site (appli affichée dans une page)
 /* ===== Dicter la liste (1.40 ; remboursé, décote, mode et commission en 1.43 ; corrections et effacement en 1.45) =====
    Le bouton micro ouvre un panneau : la phrase dictée (ou tapée, ou dictée avec le micro du clavier) est lue par parseVoice(),
    qui ne fait que remplir les champs (numéro ou nom, cote, remboursé, décote, mise fixe ou gain visé et montant, commission).

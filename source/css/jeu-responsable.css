@@ -14,3 +14,9 @@
 .rg-web{flex:1 1 auto;border:1px solid var(--line);color:var(--ink)}
 .rg-btns a[hidden]{display:none}
 .rg-calc{margin:0;font-size:13px;line-height:1.4;color:var(--muted)}
+
+/* 1.47 : téléphone, pastille « 18+ » dans l'en-tête (toujours visible) au lieu de la ligne sous la liste ; PC inchangé */
+.b18h{margin-left:auto;padding:0;width:44px;font:700 14px/1 'Barlow Condensed','Barlow',sans-serif;letter-spacing:-.2px;color:var(--ink)}
+.b18h + .gear{margin-left:0}
+@media (max-width:1023px){.foot .rg-line{display:none}}
+@media (min-width:1024px){.b18h{display:none}}

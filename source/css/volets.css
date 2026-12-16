@@ -9,6 +9,12 @@
 .tabbar button[aria-pressed=true] .ic{color:#08112C;background:var(--gold)}
 :root[data-mode=light] .tabbar{box-shadow:0 -6px 20px rgba(8,17,44,.06)}
 body.typing .tabbar{display:none}
+/* 1.47 : micro de la dictée au centre de la barre du bas, en relief (téléphone seulement) */
+.tabbar .tabmic{flex:none;width:84px;justify-content:flex-end;padding-bottom:3px;color:var(--gink);font-weight:600}
+.tabbar .tabmic::before,.tabbar .tabmic+button::before{display:none}
+.tabmic .mc{position:absolute;left:50%;top:-20px;transform:translateX(-50%);width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:var(--grad);color:#1A1405;border:4px solid var(--bg);box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.tabmic:active .mc{transform:translateX(-50%) scale(.94)}
+.tabmic .ml{font-size:12.5px}
 /* Téléphone : la barre se cache quand on fait défiler vers le bas et le ticket descend tout en bas ; elle revient dès qu'on remonte un peu.
    La bande de sécurité du bas (iPhone) reste couverte par la barre. */
 @media (max-width:1023px){
@@ -21,6 +27,7 @@ body.navhide .toast,body.navhide .copybox{bottom:calc(var(--th,190px) - var(--nh
 .tabbar{position:static;z-index:auto;transform:none;width:auto;margin:0 auto 0 20px;padding:0;gap:6px;background:none;border:0;box-shadow:none!important}
 .tabbar button{flex:none;flex-direction:row;gap:8px;height:44px;padding:0 18px;border-radius:22px;font-size:15px;transition:background .2s,color .2s}
 .tabbar button+button::before{display:none}
+.tabbar .tabmic{display:none}
 .tabbar .ic{width:auto;height:auto;background:none!important;color:inherit!important}
 .tabbar .vi{width:22px;height:22px}
 .tabbar button:not([aria-pressed=true]):hover{color:var(--ink);background:var(--field)}

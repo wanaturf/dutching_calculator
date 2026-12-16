@@ -20,7 +20,7 @@ function setVol(v) {
   clearTimeout(toastTimer); $('toast').hidden = true; undoFn = null;  // « Annuler » ne doit jamais remettre une liste dans l'autre volet
   closeMenus(); applyStatic(); renderRows(); update(); fitBlankRows();
 }
-$('tabbar').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setVol(b.dataset.vol); });
+$('tabbar').addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.dataset.vol) setVol(b.dataset.vol); });
 $('lockMini').addEventListener('click', () => $('lockTag').click());
 $('lockTag').addEventListener('click', () => { const r = S.rows.find(x => x.manual), el = r && document.querySelector(`.sel[data-id="${r.id}"] .man`); if (el) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.focus(); } });
 $('modeSeg').addEventListener('click', e => {

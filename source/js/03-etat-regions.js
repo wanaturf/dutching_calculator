@@ -88,10 +88,10 @@ const RG_TX = {
 function rgText() {
   const R = RG_TX[S.lang] || RG_TX.en, h = RG_HELP[S.reg] || RG_HELP.XX, age = (h.age || 18) + '+';
   const name = typeof h.n === 'string' ? h.n : (h.n[S.lang] || h.n.en), reg = regOf(S.reg), rn = reg.name[S.lang] || reg.name.en;
-  ['rgAge1', 'rgAge2', 'rgAge3'].forEach(id => { $(id).textContent = age; });
+  ['rgAge1', 'rgAge2', 'rgAge3', 'rgAge4'].forEach(id => { $(id).textContent = age; });
   $('rgLineTxt').innerHTML = '';
   $('rgLineTxt').append(R.t + ' · ', Object.assign(document.createElement('u'), { textContent: R.line }));
-  $('rgLine').setAttribute('aria-label', age + ' · ' + R.t + ' · ' + R.line);
+  $('rgLine').setAttribute('aria-label', age + ' · ' + R.t + ' · ' + R.line); $('rgHead').setAttribute('aria-label', age + ' · ' + R.t); $('rgHead').title = age + ' · ' + R.t;
   $('rgBtnT').textContent = R.t; $('rgBtnS').textContent = name + (h.tel ? ' · ' + h.tel : '');
   $('rgTitle').textContent = R.t; $('rgAgeTxt').textContent = R.age(h.age || 18); $('rgMsg').textContent = R.msg;
   $('rgHelpK').textContent = R.k; $('rgName').textContent = name; $('rgCountry').textContent = R.c(rn);

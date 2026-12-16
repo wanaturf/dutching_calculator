@@ -17,7 +17,8 @@ function applyStatic() {
   root.lang = lc().html;
   root.dataset.vol = S.vol;
   paintTheme();
-  { const vb = $('voiceBtn'), vl = { fr: 'Dicter la liste', en: 'Dictate the list', de: 'Liste diktieren', it: 'Detta la lista', es: 'Dictar la lista', sv: 'Diktera listan', nb: 'Dikter listen', zh: '口述清單' }[S.lang] || 'Dictate the list'; vb.setAttribute('aria-label', vl); vb.title = vl; }
+  { const vb = $('voiceBtn'), vl = { fr: 'Dicter la liste', en: 'Dictate the list', de: 'Liste diktieren', it: 'Detta la lista', es: 'Dictar la lista', sv: 'Diktera listan', nb: 'Dikter listen', zh: '口述清單' }[S.lang] || 'Dictate the list'; vb.setAttribute('aria-label', vl); vb.title = vl; $('voiceTab').setAttribute('aria-label', vl);
+    $('voiceTabL').textContent = { fr: 'Dicter', en: 'Dictate', de: 'Diktieren', it: 'Detta', es: 'Dictar', sv: 'Diktera', nb: 'Dikter', zh: '口述' }[S.lang] || 'Dictate'; }
   document.querySelectorAll('[data-t]').forEach(el => { const v = L[el.dataset.t]; if (typeof v !== 'string') return; if (el.dataset.t === 'credit') el.innerHTML = v.replace('WanaCreations', '<svg class="wcw" role="img" aria-label="WanaCreations"><use href="#wcr"/></svg>'); else el.textContent = v; });
   document.querySelectorAll('[data-set]').forEach(b => b.setAttribute('aria-pressed', String(S[b.dataset.set] === b.dataset.val)));
   document.querySelectorAll('[data-g]').forEach(g => g.setAttribute('aria-label', L[g.dataset.g]));
@@ -32,7 +33,7 @@ function applyStatic() {
   updText();
   installText();
   document.querySelectorAll('#modeSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === S.mode));
-  document.querySelectorAll('#tabbar button').forEach(b => b.setAttribute('aria-pressed', b.dataset.vol === S.vol));
+  document.querySelectorAll('#tabbar button[data-vol]').forEach(b => b.setAttribute('aria-pressed', b.dataset.vol === S.vol));
   $('tabbar').setAttribute('aria-label', L.volNav);
   $('amountLabel').textContent = S.mode === 'target' ? L.targetLbl : L.totalStake;
   $('amount').value = S.mode === 'target' ? S.target : S.total;

@@ -106,8 +106,9 @@ html.turn body{overflow:hidden}
     <svg class="emblem" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="currentColor"><g stroke-width="14"><path class="pc p1" pathLength="100" d="M50 14A36 36 0 0 1 84.6 40.1"/><path class="pc p2" pathLength="100" d="M85.8 46A36 36 0 0 1 33 81.7" opacity=".75"/><path class="pc p3" pathLength="100" d="M28 79A36 36 0 0 1 44 14.5" opacity=".5"/></g><path class="pct" stroke-width="6.5" stroke-linecap="round" d="M38 43H62M38 57H62"/></g></svg>
     <div><h1 class="wt"><svg class="word" role="img" aria-label="Equilibet"><use href="#wrd"/></svg></h1><p data-t="subtitle">Répartis tes mises</p></div>
   </div>
-  <nav class="tabbar" id="tabbar"><button type="button" data-vol="turf"><span class="ic"><svg class="vi" aria-hidden="true"><use href="#emb"/></svg></span><span data-t="volTurf">Paris hippiques</span></button><button type="button" data-vol="sport"><span class="ic"><svg class="vi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.6l4.2 3-1.6 4.9H9.4l-1.6-4.9z"/><path d="M12 3v4.6M16.2 10.6l4.4-1.4M14.6 15.5l2.7 3.8M9.4 15.5l-2.7 3.8M7.8 10.6L3.4 9.2"/></svg></span><span data-t="volSport">Paris sportifs</span></button></nav>
+  <nav class="tabbar" id="tabbar"><button type="button" data-vol="turf"><span class="ic"><svg class="vi" aria-hidden="true"><use href="#emb"/></svg></span><span data-t="volTurf">Paris hippiques</span></button><button type="button" class="tabmic" id="voiceTab" aria-haspopup="dialog"><span class="mc"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><span class="ml" id="voiceTabL">Dicter</span></button><button type="button" data-vol="sport"><span class="ic"><svg class="vi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.6l4.2 3-1.6 4.9H9.4l-1.6-4.9z"/><path d="M12 3v4.6M16.2 10.6l4.4-1.4M14.6 15.5l2.7 3.8M9.4 15.5l-2.7 3.8M7.8 10.6L3.4 9.2"/></svg></span><span data-t="volSport">Paris sportifs</span></button></nav>
   <div class="prefs"><button type="button" class="pill prefbtn" id="prefBtn" aria-haspopup="dialog"><span id="prefSum"></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
+  <button type="button" class="pill b18h" id="rgHead" aria-haspopup="dialog"><span id="rgAge4">18+</span></button>
   <button type="button" class="pill gear" id="gear" aria-haspopup="dialog"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg></button>
 </header>
 
@@ -544,6 +545,12 @@ body.typing .t-stats,body.typing .t-note,body.typing .t-rnd{display:none}
 .tabbar button[aria-pressed=true] .ic{color:#08112C;background:var(--gold)}
 :root[data-mode=light] .tabbar{box-shadow:0 -6px 20px rgba(8,17,44,.06)}
 body.typing .tabbar{display:none}
+/* 1.47 : micro de la dictée au centre de la barre du bas, en relief (téléphone seulement) */
+.tabbar .tabmic{flex:none;width:84px;justify-content:flex-end;padding-bottom:3px;color:var(--gink);font-weight:600}
+.tabbar .tabmic::before,.tabbar .tabmic+button::before{display:none}
+.tabmic .mc{position:absolute;left:50%;top:-20px;transform:translateX(-50%);width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:var(--grad);color:#1A1405;border:4px solid var(--bg);box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.tabmic:active .mc{transform:translateX(-50%) scale(.94)}
+.tabmic .ml{font-size:12.5px}
 /* Téléphone : la barre se cache quand on fait défiler vers le bas et le ticket descend tout en bas ; elle revient dès qu'on remonte un peu.
    La bande de sécurité du bas (iPhone) reste couverte par la barre. */
 @media (max-width:1023px){
@@ -556,6 +563,7 @@ body.navhide .toast,body.navhide .copybox{bottom:calc(var(--th,190px) - var(--nh
 .tabbar{position:static;z-index:auto;transform:none;width:auto;margin:0 auto 0 20px;padding:0;gap:6px;background:none;border:0;box-shadow:none!important}
 .tabbar button{flex:none;flex-direction:row;gap:8px;height:44px;padding:0 18px;border-radius:22px;font-size:15px;transition:background .2s,color .2s}
 .tabbar button+button::before{display:none}
+.tabbar .tabmic{display:none}
 .tabbar .ic{width:auto;height:auto;background:none!important;color:inherit!important}
 .tabbar .vi{width:22px;height:22px}
 .tabbar button:not([aria-pressed=true]):hover{color:var(--ink);background:var(--field)}
@@ -686,7 +694,7 @@ body.navhide .toast,body.navhide .copybox{bottom:calc(var(--th,190px) - var(--nh
   <p class="sh-note" id="shNote" hidden></p>
 </section>
 <style>
-/* Essai « dicter la liste » : bouton micro dans la barre des sélections, panneau du bas #voiceSheet (centré sur PC) */
+/* Dicter la liste : micro au centre de la barre du bas (téléphone) ou à côté d’« Ajouter » (PC) ; fenêtre #voiceSheet au centre de l’écran (1.47) */
 .btn-v{width:44px;height:44px;padding:0;border-radius:22px;border:1px solid var(--line);background:none;color:var(--gold);display:inline-grid;place-items:center;flex:none}
 .btn-v svg{width:20px;height:20px}
 #voiceSheet{z-index:72;gap:12px}
@@ -706,9 +714,6 @@ body.navhide .toast,body.navhide .copybox{bottom:calc(var(--th,190px) - var(--nh
 .vc-miss{font-size:13px;color:var(--neg);margin:0}
 .vc-go{height:48px;border:0;border-radius:24px;background:var(--grad);color:#1A1405;font-weight:700;font-size:16px}
 .vc-go:disabled{opacity:.4}
-/* téléphones étroits : 4 boutons ronds dans la barre (Vider, Partager, micro, +) ; « Trier » garde son icône seule pour que « Sélections » tienne */
-@media (max-width:419px){.sels .acts{gap:5px}.sels .acts>button{width:40px!important;height:40px!important}.trow .sortpill{padding:0 7px}.trow .sortpill span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
-@media (min-width:1024px){#voiceSheet{top:50%;bottom:auto;transform:translate(-50%,-50%);width:460px;border:1px solid var(--line);border-radius:24px;padding:20px;box-shadow:0 24px 60px rgba(0,0,0,.45)}#voiceSheet .cs-grab{display:none}}
 .vc-list .tg{padding:2px 7px;border-radius:9px;background:var(--sel);color:var(--gink);font:600 12.5px/1.2 'Barlow',sans-serif}
 .vc-list .tg.off{background:none;border:1px dashed var(--line);color:var(--muted);text-decoration:line-through}
 .vc-list li.ko{border-color:var(--neg);opacity:.75}
@@ -716,17 +721,54 @@ body.navhide .toast,body.navhide .copybox{bottom:calc(var(--th,190px) - var(--nh
 .vc-list li.del{padding-right:4px;text-decoration:line-through;border-color:var(--neg)}
 .vc-list li.del:not(.ko)::after{content:'✕';color:var(--neg);font-size:13px;padding:0 4px}
 .vc-list li.clr{border-color:var(--neg);color:var(--neg)}
+
+/* 1.47 : fenêtre centrée, gros micro, ondes pendant l'écoute, exemples courts, aide repliée, Annuler + Remplir */
+#voiceSheet{top:50%;bottom:auto;transform:translate(-50%,-50%);width:min(calc(100% - 28px),460px);max-height:calc(100dvh - 32px);border:1px solid var(--line);border-radius:26px;padding:18px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+#voiceSheet .cs-grab{display:none}
+#voiceSheet .vc-st{flex-direction:column;justify-content:center;gap:10px;padding:4px 0 0;text-align:center;font-size:15px;font-weight:600;color:var(--gink)}
+#voiceSheet .vc-st.err{color:var(--neg);font-weight:500;font-size:14px}
+#voiceSheet .vc-mic{width:84px;height:84px;border-radius:50%;border:0;background:var(--grad);color:#1A1405;box-shadow:0 0 0 9px color-mix(in srgb,var(--gold) 16%,transparent),0 0 0 20px color-mix(in srgb,var(--gold) 7%,transparent)}
+#voiceSheet .vc-mic svg{width:36px;height:36px}
+#voiceSheet .vc-mic.on{animation:vcRing 1.4s ease-in-out infinite}
+#voiceSheet .vc-mic:disabled{opacity:.45;background:var(--field);color:var(--muted);box-shadow:none}
+@keyframes vcRing{0%,100%{box-shadow:0 0 0 9px color-mix(in srgb,var(--gold) 22%,transparent),0 0 0 20px color-mix(in srgb,var(--gold) 9%,transparent)}50%{box-shadow:0 0 0 14px color-mix(in srgb,var(--gold) 12%,transparent),0 0 0 28px color-mix(in srgb,var(--gold) 0%,transparent)}}
+.vc-wave{display:none;gap:4px;align-items:center;height:22px}
+.vc-st.on .vc-wave{display:flex}
+.vc-wave i{display:block;width:4px;height:6px;border-radius:2px;background:var(--gold);animation:vcBar 1s ease-in-out infinite}
+.vc-wave i:nth-child(2){animation-delay:-.2s}.vc-wave i:nth-child(3){animation-delay:-.45s}.vc-wave i:nth-child(4){animation-delay:-.1s}.vc-wave i:nth-child(5){animation-delay:-.6s}.vc-wave i:nth-child(6){animation-delay:-.3s}.vc-wave i:nth-child(7){animation-delay:-.75s}
+@keyframes vcBar{0%,100%{height:6px}50%{height:22px}}
+@media (prefers-reduced-motion:reduce){.vc-wave i{animation:none;height:14px}#voiceSheet .vc-mic.on{animation:none}}
+#voiceSheet #vcText{min-height:60px;resize:none;border-radius:16px;font-size:17px;text-align:center;padding:12px 14px}
+#voiceSheet #vcText:focus{outline:0;border-color:var(--gold);box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 35%,transparent)}
+.vc-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:-2px}
+.vc-chips span{padding:5px 10px;border-radius:999px;border:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.vc-help{justify-self:center;border:0;background:none;padding:4px 10px;color:var(--gink);font:600 13.5px/1.2 'Barlow',sans-serif}
+.vc-help::after{content:'›';margin-left:5px;display:inline-block;transition:transform .2s}
+.vc-help[aria-expanded=true]::after{transform:rotate(90deg)}
+.vc-helpbox{display:grid;gap:10px;padding:12px 14px;border-radius:16px;background:var(--field)}
+.vc-helpbox[hidden]{display:none}
+.vc-helpbox .vc-ex,.vc-helpbox .vc-more{margin:0}
+.vc-list{justify-content:center}
+.vc-list:empty{display:none}
+.vc-btns{display:grid;grid-template-columns:1fr 2fr;gap:10px;position:sticky;z-index:1;bottom:-18px;margin:0 -18px -18px;padding:8px 18px 18px;background:var(--card);border-radius:0 0 26px 26px}
+.vc-cancel{height:50px;border-radius:16px;border:1px solid var(--line);background:none;color:var(--ink);font-weight:700;font-size:16px}
+.vc-btns .vc-go{height:50px;border-radius:16px}
+/* téléphone : le micro des sélections laisse la place à celui de la barre du bas */
+@media (max-width:1023px){#voiceBtn{display:none}}
+:root[data-mode=light] .vc-go,:root[data-mode=light] #voiceSheet .vc-mic:not(:disabled),:root[data-mode=light] .tabmic .mc{background:#8F6F1A;color:#fff}
+:root[data-mode=light] .tabmic .mc{border-color:var(--bg)}
 </style>
 <section class="sheet" id="voiceSheet" role="dialog" aria-modal="true" aria-labelledby="vcTitle" hidden>
   <div class="cs-grab" aria-hidden="true"></div>
   <div class="sh-top"><h2 id="vcTitle"></h2><button type="button" class="x" id="vcClose"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-  <div class="vc-st" id="vcSt" aria-live="polite"><button type="button" class="vc-mic" id="vcMic"></button><span id="vcMsg"></span></div>
+  <div class="vc-st" id="vcSt" aria-live="polite"><button type="button" class="vc-mic" id="vcMic"></button><span class="vc-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span id="vcMsg"></span></div>
   <textarea id="vcText" rows="2" autocomplete="off" spellcheck="false"></textarea>
-  <p class="vc-ex" id="vcEx"></p>
-  <p class="vc-more" id="vcMore"></p>
+  <div class="vc-chips" id="vcChips" aria-hidden="true"></div>
+  <button type="button" class="vc-help" id="vcHelp" aria-expanded="false" aria-controls="vcHelpBox"></button>
+  <div class="vc-helpbox" id="vcHelpBox" hidden><p class="vc-ex" id="vcEx"></p><p class="vc-more" id="vcMore"></p></div>
   <ul class="vc-list" id="vcList" aria-live="polite"></ul>
   <p class="vc-miss" id="vcMiss" hidden></p>
-  <button type="button" class="vc-go" id="vcGo"></button>
+  <div class="vc-btns"><button type="button" class="vc-cancel" id="vcCancel"></button><button type="button" class="vc-go" id="vcGo"></button></div>
 </section>
 <section class="wdlg" id="winDlg" role="dialog" aria-modal="true" aria-labelledby="wdTitle" hidden>
   <div class="wd-ic" id="wdIc"></div>
@@ -785,6 +827,12 @@ body.navhide .toast,body.navhide .copybox{bottom:calc(var(--th,190px) - var(--nh
 .rg-web{flex:1 1 auto;border:1px solid var(--line);color:var(--ink)}
 .rg-btns a[hidden]{display:none}
 .rg-calc{margin:0;font-size:13px;line-height:1.4;color:var(--muted)}
+
+/* 1.47 : téléphone, pastille « 18+ » dans l'en-tête (toujours visible) au lieu de la ligne sous la liste ; PC inchangé */
+.b18h{margin-left:auto;padding:0;width:44px;font:700 14px/1 'Barlow Condensed','Barlow',sans-serif;letter-spacing:-.2px;color:var(--ink)}
+.b18h + .gear{margin-left:0}
+@media (max-width:1023px){.foot .rg-line{display:none}}
+@media (min-width:1024px){.b18h{display:none}}
 </style>
 <!-- Présentation du dutching (1.11) : 4 écrans au premier lancement, relançable dans les Réglages (« Comment ça marche ? »).
      Plein écran sur téléphone et tablette, fenêtre centrée sur PC. Exemple chiffré : 100 sur les cotes 4, 5 et 20 (Turf) ou 5, 5 et 10 (Sport),
@@ -1500,10 +1548,10 @@ const RG_TX = {
 function rgText() {
   const R = RG_TX[S.lang] || RG_TX.en, h = RG_HELP[S.reg] || RG_HELP.XX, age = (h.age || 18) + '+';
   const name = typeof h.n === 'string' ? h.n : (h.n[S.lang] || h.n.en), reg = regOf(S.reg), rn = reg.name[S.lang] || reg.name.en;
-  ['rgAge1', 'rgAge2', 'rgAge3'].forEach(id => { $(id).textContent = age; });
+  ['rgAge1', 'rgAge2', 'rgAge3', 'rgAge4'].forEach(id => { $(id).textContent = age; });
   $('rgLineTxt').innerHTML = '';
   $('rgLineTxt').append(R.t + ' · ', Object.assign(document.createElement('u'), { textContent: R.line }));
-  $('rgLine').setAttribute('aria-label', age + ' · ' + R.t + ' · ' + R.line);
+  $('rgLine').setAttribute('aria-label', age + ' · ' + R.t + ' · ' + R.line); $('rgHead').setAttribute('aria-label', age + ' · ' + R.t); $('rgHead').title = age + ' · ' + R.t;
   $('rgBtnT').textContent = R.t; $('rgBtnS').textContent = name + (h.tel ? ' · ' + h.tel : '');
   $('rgTitle').textContent = R.t; $('rgAgeTxt').textContent = R.age(h.age || 18); $('rgMsg').textContent = R.msg;
   $('rgHelpK').textContent = R.k; $('rgName').textContent = name; $('rgCountry').textContent = R.c(rn);
@@ -1615,7 +1663,8 @@ function applyStatic() {
   root.lang = lc().html;
   root.dataset.vol = S.vol;
   paintTheme();
-  { const vb = $('voiceBtn'), vl = { fr: 'Dicter la liste', en: 'Dictate the list', de: 'Liste diktieren', it: 'Detta la lista', es: 'Dictar la lista', sv: 'Diktera listan', nb: 'Dikter listen', zh: '口述清單' }[S.lang] || 'Dictate the list'; vb.setAttribute('aria-label', vl); vb.title = vl; }
+  { const vb = $('voiceBtn'), vl = { fr: 'Dicter la liste', en: 'Dictate the list', de: 'Liste diktieren', it: 'Detta la lista', es: 'Dictar la lista', sv: 'Diktera listan', nb: 'Dikter listen', zh: '口述清單' }[S.lang] || 'Dictate the list'; vb.setAttribute('aria-label', vl); vb.title = vl; $('voiceTab').setAttribute('aria-label', vl);
+    $('voiceTabL').textContent = { fr: 'Dicter', en: 'Dictate', de: 'Diktieren', it: 'Detta', es: 'Dictar', sv: 'Diktera', nb: 'Dikter', zh: '口述' }[S.lang] || 'Dictate'; }
   document.querySelectorAll('[data-t]').forEach(el => { const v = L[el.dataset.t]; if (typeof v !== 'string') return; if (el.dataset.t === 'credit') el.innerHTML = v.replace('WanaCreations', '<svg class="wcw" role="img" aria-label="WanaCreations"><use href="#wcr"/></svg>'); else el.textContent = v; });
   document.querySelectorAll('[data-set]').forEach(b => b.setAttribute('aria-pressed', String(S[b.dataset.set] === b.dataset.val)));
   document.querySelectorAll('[data-g]').forEach(g => g.setAttribute('aria-label', L[g.dataset.g]));
@@ -1630,7 +1679,7 @@ function applyStatic() {
   updText();
   installText();
   document.querySelectorAll('#modeSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === S.mode));
-  document.querySelectorAll('#tabbar button').forEach(b => b.setAttribute('aria-pressed', b.dataset.vol === S.vol));
+  document.querySelectorAll('#tabbar button[data-vol]').forEach(b => b.setAttribute('aria-pressed', b.dataset.vol === S.vol));
   $('tabbar').setAttribute('aria-label', L.volNav);
   $('amountLabel').textContent = S.mode === 'target' ? L.targetLbl : L.totalStake;
   $('amount').value = S.mode === 'target' ? S.target : S.total;
@@ -2672,7 +2721,7 @@ function setVol(v) {
   clearTimeout(toastTimer); $('toast').hidden = true; undoFn = null;  // « Annuler » ne doit jamais remettre une liste dans l'autre volet
   closeMenus(); applyStatic(); renderRows(); update(); fitBlankRows();
 }
-$('tabbar').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setVol(b.dataset.vol); });
+$('tabbar').addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.dataset.vol) setVol(b.dataset.vol); });
 $('lockMini').addEventListener('click', () => $('lockTag').click());
 $('lockTag').addEventListener('click', () => { const r = S.rows.find(x => x.manual), el = r && document.querySelector(`.sel[data-id="${r.id}"] .man`); if (el) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.focus(); } });
 $('modeSeg').addEventListener('click', e => {
@@ -3210,6 +3259,7 @@ let rgFrom = null, rgScrim = false;
 function openRG(from) { closeMenus(); rgFrom = from; rgScrim = $('scrim').hidden; $('scrim').hidden = false; $('rgSheet').hidden = false; $('rgClose').focus({ preventScroll: true }); }
 function closeRG() { if ($('rgSheet').hidden) return false; $('rgSheet').hidden = true; if (rgScrim) $('scrim').hidden = true; if (rgFrom) rgFrom.focus({ preventScroll: true }); return true; }
 $('rgLine').addEventListener('click', () => openRG($('rgLine')));
+$('rgHead').addEventListener('click', () => openRG($('rgHead')));
 $('rgBtn').addEventListener('click', () => openRG($('rgBtn')));
 $('rgClose').addEventListener('click', closeRG);
 $('scrim').addEventListener('click', () => { if (!$('rgSheet').hidden) { rgScrim = true; closeRG(); } });
@@ -3570,6 +3620,18 @@ function parseVoice(text, o) {
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 let vcRec = null, vcOn = false, vcRes = null, vcErr = '';
 const VT = () => VC_TX[S.lang] || VC_TX.en;
+/* 1.47 : fenêtre centrée, exemples courts en pastilles, aide repliée, bouton Annuler */
+const VC_UI = {
+  fr: { help: 'Que puis-je dire ?', cancel: 'Annuler', chips: ['remboursé', 'décote 30'] },
+  en: { help: 'What can I say?', cancel: 'Cancel', chips: ['refund', 'cut 30'] },
+  de: { help: 'Was kann ich sagen?', cancel: 'Abbrechen', chips: ['erstattet', 'Abzug 30'] },
+  it: { help: 'Cosa posso dire?', cancel: 'Annulla', chips: ['rimborsato', 'riduzione 30'] },
+  es: { help: '¿Qué puedo decir?', cancel: 'Cancelar', chips: ['reembolsado', 'reducción 30'] },
+  sv: { help: 'Vad kan jag säga?', cancel: 'Avbryt', chips: ['återbetald', 'avdrag 30'] },
+  nb: { help: 'Hva kan jeg si?', cancel: 'Avbryt', chips: ['refundert', 'fradrag 30'] },
+  zh: { help: '可以說甚麼？', cancel: '取消', chips: ['退款', '扣減 30'] }
+};
+const VU = () => VC_UI[S.lang] || VC_UI.en;
 function vcLang() {
   const nav = (navigator.languages && navigator.languages[0]) || navigator.language || '';
   if (nav.toLowerCase().startsWith(S.lang)) return nav;
@@ -3582,6 +3644,7 @@ function vcPaintMic() {
   b.disabled = !SR; b.classList.toggle('on', vcOn);
   b.innerHTML = vcOn ? ICON_STOP : ICON_MIC;
   b.setAttribute('aria-label', vcOn ? V.stop : V.mic);
+  $('vcSt').classList.toggle('on', vcOn);
 }
 function vcStart() {
   const V = VT();
@@ -3632,14 +3695,20 @@ function vcShow() {
   $('vcGo').textContent = fresh ? V.fill(R.rows.length) : V.apply;
   $('vcGo').disabled = !(fresh || R.clear || delOk || R.rows.some(r => r.odds || (!R.clear && vcFind(r.lab) >= 0)) || R.mode || R.total != null || R.target != null || R.comm);
 }
-function openVoice() {
+let vcFrom = null;
+function openVoice(e) {
+  vcFrom = e && e.currentTarget && e.currentTarget.focus ? e.currentTarget : null;
   closeMenus(); closeWin();
   const V = VT();
   $('vcTitle').textContent = V.title; $('vcClose').setAttribute('aria-label', t().close || 'Close');
   $('vcText').placeholder = V.ph; $('vcText').value = '';
   const q = { fr: ['« ', ' »'], de: ['„', '“'], it: ['«', '»'], es: ['«', '»'], nb: ['«', '»'], sv: ['”', '”'], zh: ['「', '」'] }[S.lang] || ['“', '”'];
-  $('vcEx').textContent = q[0] + V.ex[sp() ? 'sport' : 'turf'][S.oddsFmt] + q[1];
+  const ex = V.ex[sp() ? 'sport' : 'turf'][S.oddsFmt], U = VU(), parts = ex.split(/,\s+|\s*，\s*/);
+  $('vcEx').textContent = q[0] + ex + q[1];
   $('vcMore').textContent = V.more;
+  $('vcChips').innerHTML = [parts[0], ...U.chips, parts[parts.length - 1]].map(c => `<span>${esc(q[0] + c + q[1])}</span>`).join('');
+  $('vcHelp').textContent = U.help; $('vcHelp').setAttribute('aria-expanded', 'false'); $('vcHelpBox').hidden = true;
+  $('vcCancel').textContent = U.cancel;
   vcShow(); vcPaintMic();
   $('scrim').hidden = false; $('voiceSheet').hidden = false;
   if (SR && navigator.onLine) vcStart(); else { vcMsg(SR ? V.offline : V.none, true); }
@@ -3648,7 +3717,7 @@ function closeVoice() {
   if ($('voiceSheet').hidden) return;
   try { if (vcRec) vcRec.abort(); } catch (e) {}
   vcOn = false; $('voiceSheet').hidden = true; $('scrim').hidden = true;
-  $('voiceBtn').focus({ preventScroll: true });
+  (vcFrom || $('voiceBtn')).focus({ preventScroll: true });
 }
 function vcFill() {
   if (!vcRes) return;
@@ -3686,6 +3755,9 @@ function vcFill() {
   toast(R.fresh ? VT().filled(n) : R.clear && !n && !R.rows.length ? t().cleared : VT().apply + ' ✓', () => { if (S.vol !== vol) return; const b = JSON.parse(before); S.rows = b.rows.map(r => Object.assign(r, { id: ++uid })); S.mode = b.mode; S.total = b.total; S.target = b.target; S.commOn = b.commOn; S.rate = b.rate; applyStatic(); renderRows(); update(); });
 }
 $('voiceBtn').addEventListener('click', openVoice);
+$('voiceTab').addEventListener('click', openVoice);
+$('vcCancel').addEventListener('click', closeVoice);
+$('vcHelp').addEventListener('click', () => { const box = $('vcHelpBox'); box.hidden = !box.hidden; $('vcHelp').setAttribute('aria-expanded', String(!box.hidden)); });
 $('vcClose').addEventListener('click', closeVoice);
 $('vcMic').addEventListener('click', () => vcOn ? vcStop() : vcStart());
 $('vcText').addEventListener('input', vcShow);

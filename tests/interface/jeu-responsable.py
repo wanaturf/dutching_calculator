@@ -35,9 +35,10 @@ with sync_playwright() as p:
             if o: fails.append(('fenetre', lg, rg, o))
             h = pg.evaluate("[document.getElementById('rgName').textContent, document.getElementById('rgCall').hidden?'':document.getElementById('rgCall').href, document.getElementById('rgAge3').textContent]")
             if not h[0]: fails.append(('nom vide', lg, rg))
+            if pg.evaluate("document.getElementById('rgAge4').textContent") != h[2]: fails.append(('âge pastille', lg, rg))
             pg.evaluate("document.getElementById('rgClose').click()")
     # Échap et voile
-    setreg(pg, 'FR', 'fr'); pg.click('#rgLine'); pg.wait_for_timeout(100); pg.keyboard.press('Escape'); pg.wait_for_timeout(100)
+    setreg(pg, 'FR', 'fr'); pg.click('#rgHead'); pg.wait_for_timeout(100); pg.keyboard.press('Escape'); pg.wait_for_timeout(100)
     if pg.evaluate("!document.getElementById('rgSheet').hidden || !document.getElementById('scrim').hidden"): fails.append('echap')
     pg.click('.gear'); pg.wait_for_timeout(150); pg.click('#rgBtn'); pg.wait_for_timeout(100); pg.keyboard.press('Escape'); pg.wait_for_timeout(100)
     if pg.evaluate("document.getElementById('rgSheet').hidden && !document.getElementById('sheet').hidden") is not True: fails.append('echap depuis Réglages')
@@ -47,12 +48,12 @@ with sync_playwright() as p:
         pg = page(b, w, h, sc)
         pg.evaluate("window.scrollTo(0, document.body.scrollHeight)"); pg.wait_for_timeout(250)
         pg.screenshot(path=f'{out}/tel-{w}-{sc}-bas.png')
-        pg.click('#rgLine'); pg.wait_for_timeout(200); pg.screenshot(path=f'{out}/tel-{w}-{sc}-fenetre.png'); pg.keyboard.press('Escape')
+        pg.click('#rgHead'); pg.wait_for_timeout(200); pg.screenshot(path=f'{out}/tel-{w}-{sc}-fenetre.png'); pg.keyboard.press('Escape')
         pg.click('.gear'); pg.wait_for_timeout(200)
         pg.evaluate("document.getElementById('sheet').scrollTop = 9999"); pg.wait_for_timeout(100)
         pg.screenshot(path=f'{out}/tel-{w}-{sc}-reglages.png'); pg.close()
     for reg, lg in (('GB', 'en'), ('US', 'en'), ('HK', 'zh'), ('DE', 'de')):
-        pg = page(b, 360, 740, 'dark'); setreg(pg, reg, lg); pg.click('#rgLine'); pg.wait_for_timeout(200)
+        pg = page(b, 360, 740, 'dark'); setreg(pg, reg, lg); pg.click('#rgHead'); pg.wait_for_timeout(200)
         pg.screenshot(path=f'{out}/tel-360-{reg}-{lg}.png'); pg.close()
     for w, h, sc in ((1024, 768, 'light'), (1440, 900, 'dark'), (1024, 768, 'dark'), (1440, 900, 'light')):
         pg = page(b, w, h, sc)

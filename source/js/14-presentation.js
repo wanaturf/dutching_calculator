@@ -196,6 +196,7 @@ let rgFrom = null, rgScrim = false;
 function openRG(from) { closeMenus(); rgFrom = from; rgScrim = $('scrim').hidden; $('scrim').hidden = false; $('rgSheet').hidden = false; $('rgClose').focus({ preventScroll: true }); }
 function closeRG() { if ($('rgSheet').hidden) return false; $('rgSheet').hidden = true; if (rgScrim) $('scrim').hidden = true; if (rgFrom) rgFrom.focus({ preventScroll: true }); return true; }
 $('rgLine').addEventListener('click', () => openRG($('rgLine')));
+$('rgHead').addEventListener('click', () => openRG($('rgHead')));
 $('rgBtn').addEventListener('click', () => openRG($('rgBtn')));
 $('rgClose').addEventListener('click', closeRG);
 $('scrim').addEventListener('click', () => { if (!$('rgSheet').hidden) { rgScrim = true; closeRG(); } });

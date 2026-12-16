@@ -338,6 +338,18 @@ function parseVoice(text, o) {
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 let vcRec = null, vcOn = false, vcRes = null, vcErr = '';
 const VT = () => VC_TX[S.lang] || VC_TX.en;
+/* 1.47 : fenêtre centrée, exemples courts en pastilles, aide repliée, bouton Annuler */
+const VC_UI = {
+  fr: { help: 'Que puis-je dire ?', cancel: 'Annuler', chips: ['remboursé', 'décote 30'] },
+  en: { help: 'What can I say?', cancel: 'Cancel', chips: ['refund', 'cut 30'] },
+  de: { help: 'Was kann ich sagen?', cancel: 'Abbrechen', chips: ['erstattet', 'Abzug 30'] },
+  it: { help: 'Cosa posso dire?', cancel: 'Annulla', chips: ['rimborsato', 'riduzione 30'] },
+  es: { help: '¿Qué puedo decir?', cancel: 'Cancelar', chips: ['reembolsado', 'reducción 30'] },
+  sv: { help: 'Vad kan jag säga?', cancel: 'Avbryt', chips: ['återbetald', 'avdrag 30'] },
+  nb: { help: 'Hva kan jeg si?', cancel: 'Avbryt', chips: ['refundert', 'fradrag 30'] },
+  zh: { help: '可以說甚麼？', cancel: '取消', chips: ['退款', '扣減 30'] }
+};
+const VU = () => VC_UI[S.lang] || VC_UI.en;
 function vcLang() {
   const nav = (navigator.languages && navigator.languages[0]) || navigator.language || '';
   if (nav.toLowerCase().startsWith(S.lang)) return nav;
@@ -350,6 +362,7 @@ function vcPaintMic() {
   b.disabled = !SR; b.classList.toggle('on', vcOn);
   b.innerHTML = vcOn ? ICON_STOP : ICON_MIC;
   b.setAttribute('aria-label', vcOn ? V.stop : V.mic);
+  $('vcSt').classList.toggle('on', vcOn);
 }
 function vcStart() {
   const V = VT();
@@ -400,14 +413,20 @@ function vcShow() {
   $('vcGo').textContent = fresh ? V.fill(R.rows.length) : V.apply;
   $('vcGo').disabled = !(fresh || R.clear || delOk || R.rows.some(r => r.odds || (!R.clear && vcFind(r.lab) >= 0)) || R.mode || R.total != null || R.target != null || R.comm);
 }
-function openVoice() {
+let vcFrom = null;
+function openVoice(e) {
+  vcFrom = e && e.currentTarget && e.currentTarget.focus ? e.currentTarget : null;
   closeMenus(); closeWin();
   const V = VT();
   $('vcTitle').textContent = V.title; $('vcClose').setAttribute('aria-label', t().close || 'Close');
   $('vcText').placeholder = V.ph; $('vcText').value = '';
   const q = { fr: ['« ', ' »'], de: ['„', '“'], it: ['«', '»'], es: ['«', '»'], nb: ['«', '»'], sv: ['”', '”'], zh: ['「', '」'] }[S.lang] || ['“', '”'];
-  $('vcEx').textContent = q[0] + V.ex[sp() ? 'sport' : 'turf'][S.oddsFmt] + q[1];
+  const ex = V.ex[sp() ? 'sport' : 'turf'][S.oddsFmt], U = VU(), parts = ex.split(/,\s+|\s*，\s*/);
+  $('vcEx').textContent = q[0] + ex + q[1];
   $('vcMore').textContent = V.more;
+  $('vcChips').innerHTML = [parts[0], ...U.chips, parts[parts.length - 1]].map(c => `<span>${esc(q[0] + c + q[1])}</span>`).join('');
+  $('vcHelp').textContent = U.help; $('vcHelp').setAttribute('aria-expanded', 'false'); $('vcHelpBox').hidden = true;
+  $('vcCancel').textContent = U.cancel;
   vcShow(); vcPaintMic();
   $('scrim').hidden = false; $('voiceSheet').hidden = false;
   if (SR && navigator.onLine) vcStart(); else { vcMsg(SR ? V.offline : V.none, true); }
@@ -416,7 +435,7 @@ function closeVoice() {
   if ($('voiceSheet').hidden) return;
   try { if (vcRec) vcRec.abort(); } catch (e) {}
   vcOn = false; $('voiceSheet').hidden = true; $('scrim').hidden = true;
-  $('voiceBtn').focus({ preventScroll: true });
+  (vcFrom || $('voiceBtn')).focus({ preventScroll: true });
 }
 function vcFill() {
   if (!vcRes) return;
@@ -454,6 +473,9 @@ function vcFill() {
   toast(R.fresh ? VT().filled(n) : R.clear && !n && !R.rows.length ? t().cleared : VT().apply + ' ✓', () => { if (S.vol !== vol) return; const b = JSON.parse(before); S.rows = b.rows.map(r => Object.assign(r, { id: ++uid })); S.mode = b.mode; S.total = b.total; S.target = b.target; S.commOn = b.commOn; S.rate = b.rate; applyStatic(); renderRows(); update(); });
 }
 $('voiceBtn').addEventListener('click', openVoice);
+$('voiceTab').addEventListener('click', openVoice);
+$('vcCancel').addEventListener('click', closeVoice);
+$('vcHelp').addEventListener('click', () => { const box = $('vcHelpBox'); box.hidden = !box.hidden; $('vcHelp').setAttribute('aria-expanded', String(!box.hidden)); });
 $('vcClose').addEventListener('click', closeVoice);
 $('vcMic').addEventListener('click', () => vcOn ? vcStop() : vcStart());
 $('vcText').addEventListener('input', vcShow);

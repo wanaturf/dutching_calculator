@@ -1702,7 +1702,8 @@ function volState(o, v) {
 const defaults = () => {
   const d = detectRegion(), g = regOf(d.code);
   REG = g.code;
-  return Object.assign({ v: 3, vol: g.vol, reg: g.code, regAuto: true, lang: d.lang, cur: g.cur, theme: 'system', vfirst: '', vols: {} }, volState(null, g.vol));
+  /* 1.76 (Arnaud) : 1er lancement sur Paris sportifs dans tous les pays (avant : le volet de la région, Turf au Royaume-Uni…) */
+  return Object.assign({ v: 3, vol: 'sport', reg: g.code, regAuto: true, lang: d.lang, cur: g.cur, theme: 'system', vfirst: '', vols: {} }, volState(null, 'sport'));
 };
 
 function load() {

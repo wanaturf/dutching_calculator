@@ -1,59 +1,59 @@
-/* ===== Dicter la liste (1.40 ; remboursé, décote, mode et commission en 1.43) =====
+/* ===== Dicter la liste (1.40 ; remboursé, décote, mode et commission en 1.43 ; corrections et effacement en 1.45) =====
    Le bouton micro ouvre un panneau : la phrase dictée (ou tapée, ou dictée avec le micro du clavier) est lue par parseVoice(),
    qui ne fait que remplir les champs (numéro ou nom, cote, remboursé, décote, mise fixe ou gain visé et montant, commission).
    Ce qui n'est pas dit reste comme à l'écran. Sans aucune cote dite (« numéro 5 remboursé »), les lignes déjà à l'écran sont modifiées. Aucun calcul nouveau : le moteur reçoit
    les mêmes champs que si on les avait tapés. La reconnaissance vocale est celle du navigateur (Web Speech API). */
 const VC_TX = {
-  fr: { more: 'Tu peux aussi dire : remboursé, décote 30, mise fixe ou gain visé 50, commission 5 (ou sans commission). Sans cote, les lignes à l’écran sont modifiées.', apply: 'Appliquer', noComm: 'Sans commission', notFound: w => `${w} : pas dans la liste`, btn: 'Dicter la liste', title: 'Dicter la liste', listen: 'Je t’écoute…', tap: 'Touche le micro et dis ta liste.', again: 'Touche le micro pour recommencer, ou corrige le texte.',
+  fr: { more: 'Tu peux aussi dire : remboursé, décote 30, mise fixe ou gain visé 50, commission 5 (ou sans commission). Pour revenir dessus : « le 3 finalement remboursé », « ajoute le 9 à 12 », « supprime le 5 », « efface toute la liste ».', apply: 'Appliquer', noComm: 'Sans commission', notFound: w => `${w} : pas dans la liste`, btn: 'Dicter la liste', title: 'Dicter la liste', listen: 'Je t’écoute…', tap: 'Touche le micro et dis ta liste.', again: 'Touche le micro pour recommencer, ou corrige le texte.',
     none: 'Ce navigateur ne propose pas la dictée. Touche le texte puis le micro de ton clavier.', offline: 'Pas de connexion : la dictée du navigateur a besoin d’internet. Le micro du clavier peut marcher.',
     denied: 'Micro refusé. Autorise le micro pour ce site dans les réglages du navigateur.', silent: 'Je n’ai rien entendu. Touche le micro et réessaie.', fail: 'La dictée a échoué. Réessaie, ou tape la phrase.',
     ph: 'Ta phrase s’affiche ici. Tu peux aussi la taper ou la corriger.', fill: n => n ? `Remplir la liste (${n})` : 'Remplir la liste', miss: w => `Pas compris : « ${w} »`, filled: n => `Liste remplie (${n})`,
     stake: 'Mise', target: 'Gain visé', mic: 'Écouter', stop: 'Arrêter',
     ex: { turf: { tenth: 'numéro 3 à 4,5, numéro 7 à 12, mise 100', hundredth: 'numéro 3 à 4,25, numéro 7 à 12, mise 100', frac: 'numéro 3 à 5 contre 2, numéro 7 à 9 contre 4, mise 20', us: 'numéro 3 à plus 250, numéro 7 à plus 900, mise 50' },
       sport: { tenth: 'PSG 2,1, nul 3,4, Marseille 3,6, mise 50', hundredth: 'PSG 2,10, nul 3,40, Marseille 3,60, mise 50', frac: 'PSG 11 contre 10, nul 12 contre 5, Marseille 13 contre 5, mise 50', us: 'PSG plus 110, nul plus 240, Marseille plus 260, mise 50' } } },
-  en: { more: 'You can also say: refund, cut 30, fixed stake or target 50, commission 5 (or no commission). Without odds, the lines on screen are changed.', apply: 'Apply', noComm: 'No commission', notFound: w => `${w}: not in the list`, btn: 'Dictate the list', title: 'Dictate the list', listen: 'Listening…', tap: 'Tap the mic and say your list.', again: 'Tap the mic to start again, or edit the text.',
+  en: { more: 'You can also say: refund, cut 30, fixed stake or target 50, commission 5 (or no commission). To change it later: “number 3 actually refund”, “add number 9 at 12”, “remove number 5”, “clear the list”.', apply: 'Apply', noComm: 'No commission', notFound: w => `${w}: not in the list`, btn: 'Dictate the list', title: 'Dictate the list', listen: 'Listening…', tap: 'Tap the mic and say your list.', again: 'Tap the mic to start again, or edit the text.',
     none: 'This browser has no dictation. Tap the text, then the mic on your keyboard.', offline: 'No connection: browser dictation needs the internet. Your keyboard mic may still work.',
     denied: 'Microphone blocked. Allow it for this site in your browser settings.', silent: 'I didn’t hear anything. Tap the mic and try again.', fail: 'Dictation failed. Try again, or type the sentence.',
     ph: 'Your sentence appears here. You can also type or edit it.', fill: n => n ? `Fill the list (${n})` : 'Fill the list', miss: w => `Not understood: “${w}”`, filled: n => `List filled (${n})`,
     stake: 'Stake', target: 'Target', mic: 'Listen', stop: 'Stop',
     ex: { turf: { tenth: 'number 3 at 4.5, number 7 at 12, stake 100', hundredth: 'number 3 at 4.25, number 7 at 12, stake 100', frac: 'number 3 at 5 to 2, number 7 at 9 to 4, stake 20', us: 'number 3 at plus 250, number 7 at plus 900, stake 50' },
       sport: { tenth: 'Arsenal 2.1, draw 3.4, Chelsea 3.6, stake 50', hundredth: 'Arsenal 2.10, draw 3.40, Chelsea 3.60, stake 50', frac: 'Arsenal 11 to 10, draw 12 to 5, Chelsea 13 to 5, stake 50', us: 'Arsenal plus 110, draw plus 240, Chelsea plus 260, stake 50' } } },
-  de: { more: 'Du kannst auch sagen: erstattet, Abzug 30, Einsatz oder Zielgewinn 50, Provision 5 (oder ohne Provision). Ohne Quote werden die Zeilen auf dem Bildschirm geändert.', apply: 'Übernehmen', noComm: 'Ohne Provision', notFound: w => `${w}: nicht in der Liste`, btn: 'Liste diktieren', title: 'Liste diktieren', listen: 'Ich höre zu…', tap: 'Tippe aufs Mikrofon und sprich deine Liste.', again: 'Tippe aufs Mikrofon, um neu zu beginnen, oder korrigiere den Text.',
+  de: { more: 'Du kannst auch sagen: erstattet, Abzug 30, Einsatz oder Zielgewinn 50, Provision 5 (oder ohne Provision). Später ändern: „Nummer 3 doch erstattet“, „Nummer 9 auf 12 hinzufügen“, „entferne Nummer 5“, „lösche alles“.', apply: 'Übernehmen', noComm: 'Ohne Provision', notFound: w => `${w}: nicht in der Liste`, btn: 'Liste diktieren', title: 'Liste diktieren', listen: 'Ich höre zu…', tap: 'Tippe aufs Mikrofon und sprich deine Liste.', again: 'Tippe aufs Mikrofon, um neu zu beginnen, oder korrigiere den Text.',
     none: 'Dieser Browser bietet kein Diktat. Tippe auf den Text und dann aufs Mikrofon der Tastatur.', offline: 'Keine Verbindung: Das Diktat des Browsers braucht Internet. Das Mikrofon der Tastatur kann noch gehen.',
     denied: 'Mikrofon blockiert. Erlaube es für diese Seite in den Browsereinstellungen.', silent: 'Ich habe nichts gehört. Tippe aufs Mikrofon und versuche es erneut.', fail: 'Das Diktat ist fehlgeschlagen. Versuche es erneut oder tippe den Satz.',
     ph: 'Dein Satz erscheint hier. Du kannst ihn auch tippen oder korrigieren.', fill: n => n ? `Liste füllen (${n})` : 'Liste füllen', miss: w => `Nicht verstanden: „${w}“`, filled: n => `Liste gefüllt (${n})`,
     stake: 'Einsatz', target: 'Zielgewinn', mic: 'Zuhören', stop: 'Stopp',
     ex: { turf: { tenth: 'Nummer 3 auf 4,5, Nummer 7 auf 12, Einsatz 100', hundredth: 'Nummer 3 auf 4,25, Nummer 7 auf 12, Einsatz 100', frac: 'Nummer 3 auf 5/2, Nummer 7 auf 9/4, Einsatz 20', us: 'Nummer 3 auf plus 250, Nummer 7 auf plus 900, Einsatz 50' },
       sport: { tenth: 'Bayern 2,1, Unentschieden 3,4, Dortmund 3,6, Einsatz 50', hundredth: 'Bayern 2,10, Unentschieden 3,40, Dortmund 3,60, Einsatz 50', frac: 'Bayern 11/10, Unentschieden 12/5, Dortmund 13/5, Einsatz 50', us: 'Bayern plus 110, Unentschieden plus 240, Dortmund plus 260, Einsatz 50' } } },
-  it: { more: 'Puoi anche dire: rimborsato, riduzione 30, puntata o vincita 50, commissione 5 (o senza commissione). Senza quota, cambiano le righe sullo schermo.', apply: 'Applica', noComm: 'Senza commissione', notFound: w => `${w}: non è nella lista`, btn: 'Detta la lista', title: 'Detta la lista', listen: 'Ti ascolto…', tap: 'Tocca il microfono e di’ la tua lista.', again: 'Tocca il microfono per ricominciare, o correggi il testo.',
+  it: { more: 'Puoi anche dire: rimborsato, riduzione 30, puntata o vincita 50, commissione 5 (o senza commissione). Per cambiare dopo: «numero 3 invece rimborsato», «aggiungi numero 9 a 12», «elimina numero 5», «cancella tutto».', apply: 'Applica', noComm: 'Senza commissione', notFound: w => `${w}: non è nella lista`, btn: 'Detta la lista', title: 'Detta la lista', listen: 'Ti ascolto…', tap: 'Tocca il microfono e di’ la tua lista.', again: 'Tocca il microfono per ricominciare, o correggi il testo.',
     none: 'Questo browser non offre la dettatura. Tocca il testo, poi il microfono della tastiera.', offline: 'Nessuna connessione: la dettatura del browser richiede internet. Il microfono della tastiera può funzionare.',
     denied: 'Microfono bloccato. Consentilo per questo sito nelle impostazioni del browser.', silent: 'Non ho sentito nulla. Tocca il microfono e riprova.', fail: 'La dettatura non è riuscita. Riprova, o scrivi la frase.',
     ph: 'La tua frase appare qui. Puoi anche scriverla o correggerla.', fill: n => n ? `Riempi la lista (${n})` : 'Riempi la lista', miss: w => `Non capito: «${w}»`, filled: n => `Lista riempita (${n})`,
     stake: 'Puntata', target: 'Vincita', mic: 'Ascolta', stop: 'Ferma',
     ex: { turf: { tenth: 'numero 3 a 4,5, numero 7 a 12, puntata 100', hundredth: 'numero 3 a 4,25, numero 7 a 12, puntata 100', frac: 'numero 3 a 5/2, numero 7 a 9/4, puntata 20', us: 'numero 3 a più 250, numero 7 a più 900, puntata 50' },
       sport: { tenth: 'Inter 2,1, pareggio 3,4, Milan 3,6, puntata 50', hundredth: 'Inter 2,10, pareggio 3,40, Milan 3,60, puntata 50', frac: 'Inter 11/10, pareggio 12/5, Milan 13/5, puntata 50', us: 'Inter più 110, pareggio più 240, Milan più 260, puntata 50' } } },
-  es: { more: 'También puedes decir: reembolsado, reducción 30, apuesta o ganancia 50, comisión 5 (o sin comisión). Sin cuota, se cambian las líneas de la pantalla.', apply: 'Aplicar', noComm: 'Sin comisión', notFound: w => `${w}: no está en la lista`, btn: 'Dictar la lista', title: 'Dictar la lista', listen: 'Te escucho…', tap: 'Toca el micrófono y di tu lista.', again: 'Toca el micrófono para empezar de nuevo, o corrige el texto.',
+  es: { more: 'También puedes decir: reembolsado, reducción 30, apuesta o ganancia 50, comisión 5 (o sin comisión). Para cambiar después: «número 3 mejor reembolsado», «añade número 9 a 12», «elimina número 5», «borra todo».', apply: 'Aplicar', noComm: 'Sin comisión', notFound: w => `${w}: no está en la lista`, btn: 'Dictar la lista', title: 'Dictar la lista', listen: 'Te escucho…', tap: 'Toca el micrófono y di tu lista.', again: 'Toca el micrófono para empezar de nuevo, o corrige el texto.',
     none: 'Este navegador no ofrece dictado. Toca el texto y luego el micrófono del teclado.', offline: 'Sin conexión: el dictado del navegador necesita internet. El micrófono del teclado puede funcionar.',
     denied: 'Micrófono bloqueado. Permítelo para este sitio en los ajustes del navegador.', silent: 'No he oído nada. Toca el micrófono y vuelve a intentarlo.', fail: 'El dictado ha fallado. Inténtalo de nuevo o escribe la frase.',
     ph: 'Tu frase aparece aquí. También puedes escribirla o corregirla.', fill: n => n ? `Rellenar la lista (${n})` : 'Rellenar la lista', miss: w => `No entendido: «${w}»`, filled: n => `Lista rellenada (${n})`,
     stake: 'Apuesta', target: 'Ganancia', mic: 'Escuchar', stop: 'Parar',
     ex: { turf: { tenth: 'número 3 a 4,5, número 7 a 12, apuesta 100', hundredth: 'número 3 a 4,25, número 7 a 12, apuesta 100', frac: 'número 3 a 5/2, número 7 a 9/4, apuesta 20', us: 'número 3 a más 250, número 7 a más 900, apuesta 50' },
       sport: { tenth: 'Madrid 2,1, empate 3,4, Barça 3,6, apuesta 50', hundredth: 'Madrid 2,10, empate 3,40, Barça 3,60, apuesta 50', frac: 'Madrid 11/10, empate 12/5, Barça 13/5, apuesta 50', us: 'Madrid más 110, empate más 240, Barça más 260, apuesta 50' } } },
-  sv: { more: 'Du kan också säga: återbetald, avdrag 30, insats eller vinst 50, provision 5 (eller utan provision). Utan odds ändras raderna på skärmen.', apply: 'Verkställ', noComm: 'Utan provision', notFound: w => `${w}: finns inte i listan`, btn: 'Diktera listan', title: 'Diktera listan', listen: 'Jag lyssnar…', tap: 'Tryck på mikrofonen och säg din lista.', again: 'Tryck på mikrofonen för att börja om, eller rätta texten.',
+  sv: { more: 'Du kan också säga: återbetald, avdrag 30, insats eller vinst 50, provision 5 (eller utan provision). För att ändra senare: ”nummer 3 istället återbetald”, ”lägg nummer 9 på 12”, ”radera nummer 5”, ”rensa allt”.', apply: 'Verkställ', noComm: 'Utan provision', notFound: w => `${w}: finns inte i listan`, btn: 'Diktera listan', title: 'Diktera listan', listen: 'Jag lyssnar…', tap: 'Tryck på mikrofonen och säg din lista.', again: 'Tryck på mikrofonen för att börja om, eller rätta texten.',
     none: 'Den här webbläsaren har ingen diktering. Tryck på texten och sedan på tangentbordets mikrofon.', offline: 'Ingen anslutning: webbläsarens diktering kräver internet. Tangentbordets mikrofon kan fungera.',
     denied: 'Mikrofonen är blockerad. Tillåt den för sidan i webbläsarens inställningar.', silent: 'Jag hörde ingenting. Tryck på mikrofonen och försök igen.', fail: 'Dikteringen misslyckades. Försök igen eller skriv meningen.',
     ph: 'Din mening visas här. Du kan också skriva eller rätta den.', fill: n => n ? `Fyll listan (${n})` : 'Fyll listan', miss: w => `Inte förstått: ”${w}”`, filled: n => `Listan ifylld (${n})`,
     stake: 'Insats', target: 'Vinstmål', mic: 'Lyssna', stop: 'Stoppa',
     ex: { turf: { tenth: 'nummer 3 på 4,5, nummer 7 på 12, insats 100', hundredth: 'nummer 3 på 4,25, nummer 7 på 12, insats 100', frac: 'nummer 3 på 5/2, nummer 7 på 9/4, insats 20', us: 'nummer 3 på plus 250, nummer 7 på plus 900, insats 50' },
       sport: { tenth: 'AIK 2,1, oavgjort 3,4, Malmö 3,6, insats 50', hundredth: 'AIK 2,10, oavgjort 3,40, Malmö 3,60, insats 50', frac: 'AIK 11/10, oavgjort 12/5, Malmö 13/5, insats 50', us: 'AIK plus 110, oavgjort plus 240, Malmö plus 260, insats 50' } } },
-  nb: { more: 'Du kan også si: refundert, fradrag 30, innsats eller gevinst 50, provisjon 5 (eller uten provisjon). Uten odds endres linjene på skjermen.', apply: 'Bruk', noComm: 'Uten provisjon', notFound: w => `${w}: finnes ikke i listen`, btn: 'Dikter listen', title: 'Dikter listen', listen: 'Jeg lytter…', tap: 'Trykk på mikrofonen og si listen din.', again: 'Trykk på mikrofonen for å begynne på nytt, eller rett teksten.',
+  nb: { more: 'Du kan også si: refundert, fradrag 30, innsats eller gevinst 50, provisjon 5 (eller uten provisjon). For å endre senere: «nummer 3 heller refundert», «legg nummer 9 på 12», «slett nummer 5», «slett alt».', apply: 'Bruk', noComm: 'Uten provisjon', notFound: w => `${w}: finnes ikke i listen`, btn: 'Dikter listen', title: 'Dikter listen', listen: 'Jeg lytter…', tap: 'Trykk på mikrofonen og si listen din.', again: 'Trykk på mikrofonen for å begynne på nytt, eller rett teksten.',
     none: 'Denne nettleseren har ikke diktering. Trykk på teksten og så på mikrofonen på tastaturet.', offline: 'Ingen tilkobling: nettleserens diktering trenger internett. Mikrofonen på tastaturet kan fungere.',
     denied: 'Mikrofonen er blokkert. Tillat den for siden i nettleserens innstillinger.', silent: 'Jeg hørte ingenting. Trykk på mikrofonen og prøv igjen.', fail: 'Dikteringen mislyktes. Prøv igjen eller skriv setningen.',
     ph: 'Setningen din vises her. Du kan også skrive eller rette den.', fill: n => n ? `Fyll listen (${n})` : 'Fyll listen', miss: w => `Ikke forstått: «${w}»`, filled: n => `Listen fylt (${n})`,
     stake: 'Innsats', target: 'Gevinstmål', mic: 'Lytt', stop: 'Stopp',
     ex: { turf: { tenth: 'nummer 3 på 4,5, nummer 7 på 12, innsats 100', hundredth: 'nummer 3 på 4,25, nummer 7 på 12, innsats 100', frac: 'nummer 3 på 5/2, nummer 7 på 9/4, innsats 20', us: 'nummer 3 på pluss 250, nummer 7 på pluss 900, innsats 50' },
       sport: { tenth: 'Brann 2,1, uavgjort 3,4, Molde 3,6, innsats 50', hundredth: 'Brann 2,10, uavgjort 3,40, Molde 3,60, innsats 50', frac: 'Brann 11/10, uavgjort 12/5, Molde 13/5, innsats 50', us: 'Brann pluss 110, uavgjort pluss 240, Molde pluss 260, innsats 50' } } },
-  zh: { more: '也可以說：退款、扣減 30、投注或目標盈利 50、佣金 5（或不收佣金）。沒有賠率時，會修改畫面上的項目。', apply: '套用', noComm: '不收佣金', notFound: w => `${w}：不在清單內`, btn: '口述清單', title: '口述清單', listen: '正在聆聽…', tap: '按咪高峰，說出你的清單。', again: '按咪高峰重新開始，或修改文字。',
+  zh: { more: '也可以說：退款、扣減 30、投注或目標盈利 50、佣金 5（或不收佣金）。之後修改：「3號改為退款」、「加 9號 12」、「刪除 5號」、「清除全部」。', apply: '套用', noComm: '不收佣金', notFound: w => `${w}：不在清單內`, btn: '口述清單', title: '口述清單', listen: '正在聆聽…', tap: '按咪高峰，說出你的清單。', again: '按咪高峰重新開始，或修改文字。',
     none: '這個瀏覽器不支援口述。請按文字，再用鍵盤上的咪高峰。', offline: '沒有網絡：瀏覽器的口述需要上網。鍵盤的咪高峰或可使用。',
     denied: '咪高峰被封鎖。請在瀏覽器設定中允許此網站使用。', silent: '聽不到聲音。請按咪高峰再試。', fail: '口述失敗。請再試，或直接輸入句子。',
     ph: '你的句子會顯示在這裡，也可以輸入或修改。', fill: n => n ? `填入清單（${n}）` : '填入清單', miss: w => `未能理解：「${w}」`, filled: n => `已填入清單（${n}）`,
@@ -76,10 +76,16 @@ const VC_KW = {
   stake: ['mise', 'mises', 'miser', 'mets', 'total', 'totale', 'stake', 'stakes', 'bet', 'budget', 'einsatz', 'gesamteinsatz', 'puntata', 'posta', 'apuesta', 'importe', 'insats', 'innsats', '投注', '投注額'],
   target: ['gain', 'gains', 'gagner', 'objectif', 'cible', 'target', 'win', 'profit', 'gewinn', 'zielgewinn', 'vincita', 'ganancia', 'vinst', 'vinstmal', 'gevinst', 'gevinstmal', '目標', '盈利'],
   cur: ['€', '£', '$', 'euro', 'euros', 'livre', 'livres', 'pound', 'pounds', 'quid', 'dollar', 'dollars', 'kr', 'couronne', 'couronnes', 'krona', 'kronor', 'krone', 'kroner', 'franc', 'francs', 'franken', 'chf', 'hkd', '元', '港元', '蚊'],
-  skip: ['le', 'la', 'les', 'l', 'de', 'du', 'des', 'd', 'et', 'puis', 'ensuite', 'avec', 'pour', 'je', 'veux', 'vise', 'visee', 'the', 'and', 'then', 'with', 'for', 'of', 'i', 'want', 'my', 'ma', 'mon', 'un', 'une', 'a', 'an', 'est', 'is', 'match', 'on', 'der', 'die', 'das', 'und', 'mit', 'il', 'con', 'el', 'y', 'och', 'og', 'med', 'fixe', 'fixed', 'fija', 'fissa', 'fest', 'fester', 'fast', 'vise', 'visee', 'vises', 'obiettivo', 'objetivo', 'mal', 'ziel', 'totale', 'total', 'taux', 'rate', 'sur', 'on', 'cheval'],
+  skip: ['le', 'la', 'les', 'l', 'de', 'du', 'des', 'd', 'et', 'puis', 'ensuite', 'avec', 'pour', 'je', 'veux', 'vise', 'visee', 'the', 'and', 'then', 'with', 'for', 'of', 'i', 'want', 'my', 'ma', 'mon', 'un', 'une', 'a', 'an', 'est', 'is', 'match', 'on', 'der', 'die', 'das', 'und', 'mit', 'il', 'con', 'el', 'y', 'och', 'og', 'med', 'fixe', 'fixed', 'fija', 'fissa', 'fest', 'fester', 'fast', 'vise', 'visee', 'vises', 'obiettivo', 'objetivo', 'mal', 'ziel', 'totale', 'total', 'taux', 'rate', 'sur', 'on', 'cheval', 'est', 'passe', 'passer', 'devient', 'become', 'becomes', 'is', 'aussi', 'also', 'auch', 'anche', 'tambien', 'ocksa', 'ogsa', 'en', 'ist', 'e', 'es', 'ar', 'er'],
   refund: ['rembourse', 'remboursee', 'rembourses', 'rembourser', 'refund', 'refunded', 'void', 'nonrunner', 'erstattet', 'nichtstarter', 'rimborsato', 'reembolsado', 'aterbetald', 'refundert', '退款'],
   cut: ['decote', 'decoter', 'cut', 'abzug', 'avdrag', 'fradrag', 'reduccion', 'riduzione', '扣減'],
   comm: ['commission', 'commissions', 'comm', 'provision', 'provisjon', 'kommission', 'commissione', 'comision', '佣金'],
+  corr: ['finalement', 'fait', 'plutot', 'maintenant', 'desormais', 'change', 'changer', 'modifie', 'modifier', 'corrige', 'corriger', 'ajoute', 'ajouter', 'rajoute', 'rajouter',
+    'actually', 'now', 'instead', 'update', 'add', 'doch', 'jetzt', 'stattdessen', 'hinzufugen', 'korrigiere', 'invece', 'ora', 'aggiungi', 'cambia', 'correggi',
+    'ahora', 'mejor', 'anade', 'corrige', 'istallet', 'nu', 'lagg', 'heller', 'legg', 'endre', '改', '改為', '加', '其實', '其实'],
+  del: ['efface', 'effacer', 'supprime', 'supprimer', 'enleve', 'enlever', 'retire', 'retirer', 'vide', 'vider', 'recommence', 'recommencer', 'clear', 'delete', 'remove', 'reset', 'erase',
+    'losche', 'loschen', 'entferne', 'leere', 'cancella', 'elimina', 'togli', 'svuota', 'borra', 'quita', 'vacia', 'rensa', 'radera', 'fjern', 'slett', '清除', '清空', '刪除', '删除'],
+  listw: ['liste', 'list', 'tout', 'toute', 'tous', 'toutes', 'all', 'everything', 'alles', 'tutto', 'tutta', 'lista', 'todo', 'toda', 'allt', 'alt', '全部', '清單', 'selections', 'selection'],
   neg: ['sans', 'pas', 'non', 'not', 'nicht', 'ikke', 'inte', 'aucune', 'aucun', 'no', 'without', 'ohne', 'keine', 'kein', 'senza', 'sin', 'utan', 'uten', 'ingen', '無', '冇', '不'],
   off: ['off', 'coupee', 'aus', 'spenta', 'apagada', 'av'],
   pct: ['%', 'pourcent', 'pourcents', 'percent', 'prozent', 'procent', 'prosent', 'porcentaje'],
@@ -193,6 +199,29 @@ function parseVoice(text, o) {
     if (T[j] && T[j].k === 'num' && !used[j]) { for (let q = j; q <= i; q++) used[q] = true; return T[j].v; }
     return null;
   };
+  /* 0. corrections (« finalement », « ajoute ») et effacement (« supprime le 5 », « efface toute la liste ») */
+  res.edit = false; res.clear = false; res.del = [];
+  const kw = (x, l) => x && x.k === 'w' && vcIs(x.key, l);
+  for (let i = 0; i < T.length; i++) {
+    if (kw(T[i], 'corr')) { used[i] = true; res.edit = true; continue; }
+    if (!kw(T[i], 'del')) continue;
+    used[i] = true;
+    let j = i + 1;
+    while (T[j] && (isSkip(T[j]) || kw(T[j], 'listw'))) j++;
+    const listSaid = T.slice(i + 1, j).some(x => kw(x, 'listw'));
+    if (listSaid || !T[j] || ['sep', 'stake', 'target', 'comm', 'cutk', 'refund'].includes(T[j].k) || kw(T[j], 'del') || kw(T[j], 'corr')) { for (let q = i + 1; q < j; q++) used[q] = true; res.clear = true; continue; }
+    // ce qu'il faut supprimer : des numéros (Turf) ou des noms (Sport), séparés par « et »
+    let k = i + 1, name = [];
+    const flush = () => { if (name.length) { res.del.push(name.join(' ')); name = []; } };
+    while (T[k]) {
+      const x = T[k];
+      if (isSkip(x) || x.k === 'sel' || (x.k === 'w' && vcIs(x.key, 'neg'))) { if (sport && isSkip(x)) flush(); used[k++] = true; continue; }
+      if (!sport && x.k === 'num' && x.int) { res.del.push(String(x.v)); used[k++] = true; continue; }
+      if (sport && (x.k === 'w' && !kw(x, 'del') && !kw(x, 'corr') || (x.k === 'num' && x.int) || x.k === 'dash')) { name.push(x.k === 'dash' ? x.a + '-' + x.b : x.w); used[k++] = true; continue; }
+      break;
+    }
+    flush(); i = k - 1;
+  }
   /* 1. remboursé, décote, commission : retenus avec leur place dans la phrase, pour les rattacher à la bonne sélection */
   const mods = [];
   for (let i = 0; i < T.length; i++) {
@@ -263,8 +292,11 @@ function parseVoice(text, o) {
       if (n && n.k === 'num' && n.int && n.v >= 1 && n.v <= 99 && !used[j]) {
         let k = j + 1;
         while (T[k] && (T[k].k === 'at' || (T[k].k === 'sel' && k === j + 1 && /^[號号]$/.test(T[k].w)) || T[k].k === 'mod' || T[k].k === 'cm' || isSkip(T[k]))) k++;
-        if (vcOddsTok(T[k]) && !used[k]) { push(String(n.v), T[k], i, k); i = k; continue; }
-        if (hasMod(j + 1, k)) { pushBare(String(n.v), i, k - 1); i = k - 1; continue; }
+        // « … remboursé, le 9 à 12 » : un nombre suivi de « à » et d'une cote est le numéro suivant, pas la cote de celui-ci
+        let q = k + 1; while (T[q] && (isSkip(T[q]) || T[q].k === 'cm')) q++;
+        const nextLab = T[k] && T[k].k === 'num' && T[k].int && T[q] && T[q].k === 'at' && vcOddsTok(T[q + 1]);
+        if (vcOddsTok(T[k]) && !used[k] && !nextLab) { push(String(n.v), T[k], i, k); i = k; continue; }
+        if (hasMod(j + 1, k) || (nextLab && hasMod(j + 1, k))) { pushBare(String(n.v), i, k - 1); i = k - 1; continue; }
         if (x.k === 'sel') { res.miss.push(T.slice(i, k).map(z => z.w).join(' ')); for (let q = i; q < k; q++) used[q] = true; i = k - 1; continue; }
       }
       if (x.k === 'at' && vcOddsTok(T[i + 1])) { push('', T[i + 1], i, i + 1); i++; continue; }
@@ -331,20 +363,25 @@ function vcStop() { try { if (vcRec) vcRec.stop(); } catch (e) {} }
 /* lignes déjà à l'écran visées par une phrase sans cote (« numéro 5 remboursé ») */
 const vcFind = lab => { const k = vcKey(String(lab).trim()); return S.rows.findIndex((r, i) => sp() ? vcKey((r.name || '').trim()) === k && k !== '' : String(label(r, i)) === String(lab)); };
 const vcNum = x => lc().dc === ',' ? String(x).replace('.', ',') : String(x);
+const vcEmpty = r => !r.num && !r.name && !r.odds && !r.cut && !r.refund && !r.manual;
 function vcShow() {
   const V = VT(), L = t(), txt = $('vcText').value;
-  vcRes = txt.trim() ? parseVoice(txt) : { rows: [], mode: null, total: null, target: null, comm: null, miss: [] };
-  const R = vcRes, fresh = R.rows.some(r => r.odds), lost = [];
+  vcRes = txt.trim() ? parseVoice(txt) : { rows: [], mode: null, total: null, target: null, comm: null, miss: [], del: [], clear: false, edit: false };
+  const R = vcRes, fresh = R.rows.some(r => r.odds) && !R.edit, lost = [];
   R.fresh = fresh;
   let h = R.rows.map(r => {
     const tags = (r.refund ? `<span class="tg">${esc(L.refund)}</span>` : '') + (r.cut > 0 && !r.refund ? `<span class="tg">${esc(L.cut + ' ' + cutTxt(r.cut))}</span>` : '') + (r.refund === false && !fresh ? `<span class="tg off">${esc(L.refund)}</span>` : '') + (r.cut === 0 && !fresh ? `<span class="tg off">${esc(L.cut)}</span>` : '');
-    const ko = !fresh && vcFind(r.lab) < 0;
+    const ko = !fresh && !r.odds && (R.clear || vcFind(r.lab) < 0);
     if (ko) lost.push(sp() ? r.lab : L.no + ' ' + r.lab);
     const odds = r.odds ? esc(r.odds) : '';
     if (sp()) return `<li${ko ? ' class="ko"' : ''}><span class="nm">${esc(r.lab || '?')}</span>${odds}${tags}</li>`;
     const [bg, fg] = r.lab ? clothOf(r.lab) : ['var(--line)', 'var(--ink)'];
     return `<li${ko ? ' class="ko"' : ''}><span class="no" style="background:${bg};color:${fg}">${esc(r.lab || '?')}</span>${odds}${tags}</li>`;
   }).join('');
+  if (R.clear) h = `<li class="amt clr">${esc(L.cleared)}</li>` + h;
+  let delOk = 0;
+  R.del.forEach(d => { const ko = R.clear || vcFind(d) < 0; if (ko) lost.push(sp() ? d : L.no + ' ' + d); else delOk++;
+    h += sp() ? `<li class="del${ko ? ' ko' : ''}"><span class="nm">${esc(d)}</span></li>` : (() => { const [bg, fg] = clothOf(d); return `<li class="del${ko ? ' ko' : ''}"><span class="no" style="background:${bg};color:${fg}">${esc(d)}</span></li>`; })(); });
   if (R.total != null) h += `<li class="amt">${esc(L.fixed)} ${esc(money(R.total))}</li>`;
   else if (R.target != null) h += `<li class="amt">${esc(L.target)} ${esc(money(R.target))}</li>`;
   else if (R.mode) h += `<li class="amt">${esc(R.mode === 'stake' ? L.fixed : L.target)}</li>`;
@@ -355,7 +392,7 @@ function vcShow() {
   $('vcMiss').textContent = [miss, lost.length ? V.notFound(lost.join(', ')) : ''].filter(Boolean).join(' — ');
   const n = R.rows.filter(r => r.odds).length;
   $('vcGo').textContent = fresh ? V.fill(R.rows.length) : V.apply;
-  $('vcGo').disabled = !(fresh || R.rows.length > lost.length || R.mode || R.total != null || R.target != null || R.comm);
+  $('vcGo').disabled = !(fresh || R.clear || delOk || R.rows.some(r => r.odds || (!R.clear && vcFind(r.lab) >= 0)) || R.mode || R.total != null || R.target != null || R.comm);
 }
 function openVoice() {
   closeMenus(); closeWin();
@@ -384,17 +421,31 @@ function vcFill() {
     if (row.refund && row.manual) row.refund = false;  // une mise verrouillée ne peut pas être remboursée
   };
   let n = 0;
-  if (R.fresh) {  // au moins une cote dite : nouvelle liste
+  if (R.clear) S.rows = freshRows();  // « efface toute la liste » : comme Vider (montants et réglages gardés)
+  if (!sp()) S.rows.forEach((r, i) => { if (!r.num && !vcEmpty(r)) r.num = String(label(r, i)); });  // les numéros affichés restent les mêmes
+  R.del.forEach(d => { const i = vcFind(d); if (i >= 0) { S.rows.splice(i, 1); n++; } });
+  while (S.rows.length < 2) S.rows.push(newRow());
+  if (R.fresh) {  // au moins une cote dite, sans « finalement » ni « ajoute » : nouvelle liste
     S.rows = R.rows.map(r => { const row = Object.assign(newRow(), sp() ? { name: r.lab } : { num: r.lab }, { odds: r.odds }); setMods(row, r); return row; });
     while (S.rows.length < 2) S.rows.push(newRow());
     n = R.rows.length;
-  } else R.rows.forEach(r => { const i = vcFind(r.lab); if (i >= 0) { setMods(S.rows[i], r); n++; } });  // sinon : on modifie les lignes à l'écran
+  } else R.rows.forEach(r => {  // sinon : on modifie les lignes à l'écran, et une sélection nouvelle avec sa cote est ajoutée
+    let i = r.lab !== '' ? vcFind(r.lab) : -1;
+    if (i < 0 && r.odds) {
+      i = S.rows.findIndex(vcEmpty);
+      if (i < 0) { S.rows.push(newRow()); i = S.rows.length - 1; }
+      if (sp()) S.rows[i].name = r.lab; else S.rows[i].num = r.lab || String(i + 1);
+    }
+    if (i < 0) return;
+    if (r.odds) S.rows[i].odds = r.odds;
+    setMods(S.rows[i], r); n++;
+  });
   if (R.mode) S.mode = R.mode;
   if (R.total != null) { S.mode = 'stake'; S.total = vcNum(R.total); }
   if (R.target != null) { S.mode = 'target'; S.target = vcNum(R.target); }
   if (R.comm) { S.commOn = R.comm.on; if (R.comm.rate != null) S.rate = vcNum(R.comm.rate); }
   closeVoice(); applyStatic(); renderRows(); update();
-  toast(R.fresh ? VT().filled(n) : VT().apply + ' ✓', () => { if (S.vol !== vol) return; const b = JSON.parse(before); S.rows = b.rows.map(r => Object.assign(r, { id: ++uid })); S.mode = b.mode; S.total = b.total; S.target = b.target; S.commOn = b.commOn; S.rate = b.rate; applyStatic(); renderRows(); update(); });
+  toast(R.fresh ? VT().filled(n) : R.clear && !n && !R.rows.length ? t().cleared : VT().apply + ' ✓', () => { if (S.vol !== vol) return; const b = JSON.parse(before); S.rows = b.rows.map(r => Object.assign(r, { id: ++uid })); S.mode = b.mode; S.total = b.total; S.target = b.target; S.commOn = b.commOn; S.rate = b.rate; applyStatic(); renderRows(); update(); });
 }
 $('voiceBtn').addEventListener('click', openVoice);
 $('vcClose').addEventListener('click', closeVoice);

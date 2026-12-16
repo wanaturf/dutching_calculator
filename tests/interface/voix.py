@@ -62,6 +62,18 @@ CASES2 = [
   ('Nummer 3 auf 4,5 erstattet, Nummer 7 auf 12 Abzug 30, Provision 5', 'turf', 'tenth', 'de',
    {'rows': [('3', '4,5', True, None), ('7', '12', None, 0.3)], 'comm': {'on': True, 'rate': 5}}),
   ('numéro 3 à 4,5 décote 95', 'turf', 'tenth', 'fr', {'rows': [('3', '4,5', None, None)]}),
+  # 1.45 : revenir sur la liste
+  ('le 3 finalement est remboursé', 'turf', 'tenth', 'fr', {'rows': [('3', '', True, None)], 'edit': True, 'clear': False, 'del': []}),
+  ('en fait le 3 passe à 5', 'turf', 'tenth', 'fr', {'rows': [('3', '5', None, None)], 'edit': True}),
+  ('ajoute le 9 à 12', 'turf', 'tenth', 'fr', {'rows': [('9', '12', None, None)], 'edit': True}),
+  ('supprime le 5', 'turf', 'tenth', 'fr', {'rows': [], 'del': ['5'], 'clear': False}),
+  ('enlève le 5 et le 7', 'turf', 'tenth', 'fr', {'rows': [], 'del': ['5', '7']}),
+  ('efface toute la liste', 'turf', 'tenth', 'fr', {'rows': [], 'clear': True, 'del': []}),
+  ('vide la liste puis numéro 2 à 3,5 numéro 4 à 6', 'turf', 'tenth', 'fr', {'rows': [('2', '3,5', None, None), ('4', '6', None, None)], 'clear': True}),
+  ('supprime PSG', 'sport', 'hundredth', 'fr', {'rows': [], 'del': ['PSG']}),
+  ('Marseille finalement à 3,8', 'sport', 'hundredth', 'fr', {'rows': [('Marseille', '3,80', None, None)], 'edit': True}),
+  ('number 3 actually refund, remove number 5', 'turf', 'tenth', 'en', {'rows': [('3', '', True, None)], 'del': ['5'], 'edit': True}),
+  ('clear the list', 'turf', 'tenth', 'en', {'rows': [], 'clear': True}),
 ]
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=os.environ.get('CHROME_PATH', '/opt/pw-browsers/chromium'))
@@ -107,6 +119,23 @@ with sync_playwright() as p:
     check('lignes modifiées sans perdre la liste', st['rows'] == [['3', '4,5', False, ''], ['5', '6', True, ''], ['7', '8', False, '0.3']] and st['mode'] == 'target' and st['target'] == '40' and st['total'] == '100' and st['commOn'] is True and st['rate'] == '3', st)
     if shots: pg2.screenshot(path=f'{shots}/modif-apres-390.png')
     check('sans erreur (modification)', not pg2._errs, pg2._errs)
+    # 1.45 : corrections sur la liste à l'écran (3, 5, 7 ; 5 remboursé, 7 décoté)
+    def say(t):
+        pg2.click('#voiceBtn'); pg2.wait_for_timeout(150); pg2.fill('#vcText', t); pg2.wait_for_timeout(80); pg2.click('#vcGo'); pg2.wait_for_timeout(250)
+        return pg2.evaluate("() => { const s = JSON.parse(localStorage.getItem('wanaturf.v1')); const v = s.vols[s.vol]; return v.rows.map(r => [r.num, r.odds, r.refund, r.cut]); }")
+    st = say('le 3 finalement est remboursé, ajoute le 9 à 12, le 7 passe à 10 en fait')
+    check('finalement / ajoute', st == [['3', '4,5', True, ''], ['5', '6', True, ''], ['7', '10', False, '0.3'], ['9', '12', False, '']], st)
+    st = say('supprime le 5')
+    check('supprime le 5 (numéros gardés)', st == [['3', '4,5', True, ''], ['7', '10', False, '0.3'], ['9', '12', False, '']], st)
+    pg2.click('#voiceBtn'); pg2.wait_for_timeout(150); pg2.fill('#vcText', 'efface toute la liste'); pg2.wait_for_timeout(80)
+    if shots: pg2.screenshot(path=f'{shots}/efface-390.png')
+    pg2.click('#vcGo'); pg2.wait_for_timeout(250)
+    st = pg2.evaluate("() => { const s = JSON.parse(localStorage.getItem('wanaturf.v1')); const v = s.vols[s.vol]; return { rows: v.rows.filter(r => r.num || r.odds).length, total: v.total, mode: v.mode }; }")
+    check('efface toute la liste (montants gardés)', st['rows'] == 0 and st['mode'] == 'target', st)
+    pg2.click('.toast button'); pg2.wait_for_timeout(250)
+    st = pg2.evaluate("() => { const s = JSON.parse(localStorage.getItem('wanaturf.v1')); return s.vols[s.vol].rows.filter(r => r.num).length; }")
+    check('Annuler rend la liste', st == 3, st)
+    check('sans erreur (corrections)', not pg2._errs, pg2._errs)
     # panneau : sans reconnaissance vocale (Chromium sans micro) on tape la phrase, puis « Remplir la liste »
     for w, h, scheme in ((360, 740, 'dark'), (390, 844, 'light'), (1024, 768, 'dark'), (1440, 900, 'light')):
         pg = page(w=w, h=h, scheme=scheme)

@@ -413,7 +413,7 @@ section{padding:72px 0}
   .steps,.arts,.inst{grid-template-columns:1fr}
   .adv{grid-template-columns:1fr}
   .ic.qrc{display:none}
-  .phones{display:block;height:430px;max-width:240px;margin:0 auto}
+  .phones{display:block;height:470px;width:220px;margin:0 auto}
   .phone.a{display:none}
   .phone.b{left:0;top:0;width:100%;transform:none}
   .about{grid-template-columns:1fr;padding:22px;gap:16px;justify-items:start}
@@ -466,7 +466,8 @@ section{padding:72px 0}
   .stp input{width:54px}
   .stp button{width:30px;height:30px}
   .sv{font-size:22px}
-  .vols button{padding:0 10px}
+  .vols button{padding:0 12px}
+  .vols button svg{display:none}
 }
 /* écrans de PC peu hauts (1366 × 768, 1280 × 800, navigateur avec ses barres) : la calculatrice reste entière dans le 1er écran */
 @media (min-width:1024px) and (max-height:860px){
@@ -494,3 +495,4 @@ section{padding:72px 0}
   .lead{display:none}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.art,.cov .bar i{transition:none}}
+.arts:has(>:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,380px));justify-content:center}

@@ -11,7 +11,7 @@ def chk(k, v): ok[k] = v
 def start(b, w, h, mode='dark'):
     pg = b.new_page(locale='fr-FR', viewport={'width': w, 'height': h}, device_scale_factor=1)
     pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('console', lambda m: m.type == 'error' and errs.append(m.text))
-    pg.add_init_script("localStorage.setItem('wanaturf.install', String(Date.now()));localStorage.setItem('wanaturf.tour','1');localStorage.setItem('wanaturf.swipehint','2');")
+    pg.add_init_script("localStorage.setItem('wanaturf.install', String(Date.now()));localStorage.setItem('wanaturf.tour','1');localStorage.setItem('wanaturf.swipehint','2');localStorage.setItem('wanaturf.voicehint','2');")
     pg.goto(f'http://127.0.0.1:{port}/index.html'); pg.wait_for_timeout(300)
     pg.evaluate("document.getElementById('splash')&&document.getElementById('splash').remove()")
     pg.click('.gear' if w < 1024 else '#prefBtn'); pg.wait_for_timeout(150)

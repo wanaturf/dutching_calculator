@@ -114,7 +114,8 @@ function swipeHint() {
     art.classList.add('lift'); art.style.transform = `translateY(${sh}px) scale(1.03)`;
   });
   at(6700, () => { art.style.transform = ''; });
-  at(7200, endHint);
+  at(7200, () => { endHint(); voiceHint(); });  // 1.52 : puis l'indice de la dictée
+  return true;
 }
 function endHint() {
   const r = hintRun; if (!r) return;

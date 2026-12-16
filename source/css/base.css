@@ -54,3 +54,6 @@ html.turn body{overflow:hidden}
 
 /* Crédit « WanaCreations » (symbole #wcr) dans le texte : hauteur des capitales, posé sur la ligne de base */
 .wcw{display:inline-block;height:.82em;width:6.69em;vertical-align:baseline;color:var(--ink);overflow:visible}
+/* 1.65 (accord d'Arnaud) : pas de « tirer pour actualiser » de Chrome sur Android, qui se déclenchait en glissant sur les interrupteurs
+   du ticket ; l'appli a son propre bandeau « Mise à jour disponible » */
+html,body{overscroll-behavior-y:contain}

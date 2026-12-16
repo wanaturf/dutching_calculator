@@ -93,7 +93,23 @@ $('tMinBtn').addEventListener('click', () => {
   if (S.mode === 'target') S.target = v; else S.total = v;
   applyStatic(); update();
 });
-$('commOn').addEventListener('click', () => { S.commOn = !S.commOn; applyStatic(); update(); });
+$('commOn').addEventListener('click', e => { if (Date.now() < commNoClick) { e.preventDefault(); return; } S.commOn = !S.commOn; applyStatic(); update(); });
+/* 1.65 : l'interrupteur de commission du ticket est debout (1.63). Glisser le doigt dessus déclenchait « tirer pour actualiser » de Chrome
+   (signalé par Arnaud sur Samsung). Le geste reste maintenant sur le bouton (touch-action:none dans ticket.css) et fait basculer
+   l'interrupteur comme on s'y attend : vers le haut = avec commission, vers le bas = sans (seuil 8 px). Le toucher marche toujours. */
+let commNoClick = 0;
+{
+  const sw = $('commOn'); let g = null;
+  sw.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') g = { id: e.pointerId, y: e.clientY, done: false }; });
+  sw.addEventListener('pointermove', e => {
+    if (!g || g.id !== e.pointerId || g.done) return;
+    const dy = e.clientY - g.y; if (Math.abs(dy) < 8) return;
+    g.done = true; commNoClick = Date.now() + 400;
+    const want = dy < 0; if (want !== S.commOn) { S.commOn = want; applyStatic(); update(); }
+  });
+  const end = e => { if (g && g.id === e.pointerId) g = null; };
+  sw.addEventListener('pointerup', end); sw.addEventListener('pointercancel', end);
+}
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-set]'); if (!b) return;
   const k = b.dataset.set, v = b.dataset.val;

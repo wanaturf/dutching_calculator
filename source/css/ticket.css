@@ -79,7 +79,7 @@ body.typing .t-stats,body.typing .t-note,body.typing .t-rnd{display:none}
 .t-comm .lbrow{display:contents}
 .t-comm .lbrow label{grid-area:lab;text-align:center;color:var(--tmuted)}
 /* 1.63 (choix B d'Arnaud) : interrupteur de commission debout et étroit (18 × 34 px), bouton en haut = avec commission, en bas = sans */
-.t-comm .lbrow .sw{grid-area:sw;width:20px;height:38px;margin:0}
+.t-comm .lbrow .sw{grid-area:sw;width:20px;height:38px;margin:0;touch-action:none;overscroll-behavior:contain}
 .t-comm .lbrow .sw span{width:18px;height:34px;border-radius:9px}
 .t-comm .lbrow .sw i{width:12px;height:12px;left:3px;top:19px;transition:top .2s}
 .t-comm .lbrow .sw[aria-pressed=true] i{left:3px;top:3px}

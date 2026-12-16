@@ -1,0 +1,29 @@
+---
+/* Racine (x-default) : envoie vers /fr/ ou /en/ selon la langue du navigateur ; liens visibles si le script ne tourne pas. */
+import '../styles/site.css';
+import { SITE } from '../i18n';
+---
+<!DOCTYPE html>
+<html lang="en" data-mode="dark">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Equilibet · Calculatrice de dutching · Dutching calculator</title>
+  <meta name="description" content="Equilibet : calculatrice de dutching gratuite pour les paris sportifs et le turf. Free dutching calculator for sports betting and horse racing.">
+  <link rel="canonical" href={SITE + '/'}>
+  <link rel="alternate" hreflang="fr" href={SITE + '/fr/'}>
+  <link rel="alternate" hreflang="en" href={SITE + '/en/'}>
+  <link rel="alternate" hreflang="x-default" href={SITE + '/'}>
+  <link rel="icon" href="/favicon-32.png" sizes="32x32">
+  <script is:inline>
+    (function(){var l=(navigator.languages&&navigator.languages[0]||navigator.language||'en').toLowerCase();
+    location.replace(l.indexOf('fr')===0?'/fr/':'/en/');})();
+  </script>
+</head>
+<body>
+  <main class="choose">
+    <img src="/img/icone-192.png" alt="Equilibet" width="96" height="96">
+    <h1>Equilibet</h1>
+    <p><a class="btn" href="/fr/" hreflang="fr" lang="fr">Français</a> <a class="btn ghost" href="/en/" hreflang="en" lang="en">English</a></p>
+  </main>
+</body>
+</html>

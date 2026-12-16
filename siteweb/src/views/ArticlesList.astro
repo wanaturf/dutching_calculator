@@ -1,0 +1,12 @@
+---
+import Base from '../layouts/Base.astro';
+import ArticleCards from '../components/ArticleCards.astro';
+import { ROUTES, type Lang } from '../i18n';
+const { lang } = Astro.props as { lang: Lang };
+const fr = lang === 'fr';
+const x = fr ? { title: 'Articles sur le dutching · Paris sportifs et turf · Equilibet', desc: 'Guides courts pour comprendre et réussir le dutching en paris sportifs et au turf, avec des exemples chiffrés à refaire dans la calculatrice.', h1: 'Apprendre le dutching', p: 'Des guides courts, avec des exemples chiffrés que tu peux refaire dans la calculatrice.' }
+  : { title: 'Dutching articles · Sports betting and horse racing · Equilibet', desc: 'Short guides to understand dutching for sports betting and horse racing, with worked examples you can try in the calculator.', h1: 'Learn dutching', p: 'Short guides with worked examples you can try in the calculator.' };
+---
+<Base lang={lang} title={x.title} description={x.desc} alt={ROUTES.articles} current="articles">
+  <section><div class="wrap"><div class="sh"><h1 class="h2">{x.h1}</h1><p>{x.p}</p></div><ArticleCards lang={lang} /></div></section>
+</Base>

@@ -1,0 +1,15 @@
+---
+import { getCollection } from 'astro:content';
+import { ROUTES, T, type Lang } from '../i18n';
+const { lang, exclude = '' } = Astro.props as { lang: Lang; exclude?: string };
+const t = T[lang];
+const arts = (await getCollection('articles', a => a.data.lang === lang && a.data.slug !== exclude)).sort((a, b) => a.data.order - b.data.order);
+---
+<div class="arts">
+  {arts.map(a => (
+    <a class="art" href={`${ROUTES.articles[lang]}${a.data.slug}/`}>
+      <div class={'pic ' + a.data.tag} aria-hidden="true"><span>{a.data.pic}</span></div>
+      <div class="bd"><span class="tag">{t.tags[a.data.tag]}</span><h3>{a.data.title}</h3><p>{a.data.description}</p><div class="meta">{t.readMin(a.data.minutes)}</div></div>
+    </a>
+  ))}
+</div>

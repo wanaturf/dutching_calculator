@@ -1,0 +1,10 @@
+---
+/* Deux captures de l'appli mobile (1.74), Paris sportifs devant. */
+import type { Lang } from '../i18n';
+const { lang } = Astro.props as { lang: Lang };
+const fr = lang === 'fr';
+---
+<div class="phones" aria-hidden="false">
+  <div class="phone a"><img class="dk" src="/img/tel-turf-dark.webp" alt={fr ? 'L’appli Equilibet sur téléphone, paris hippiques' : 'The Equilibet app on a phone, horse racing'} width="390" height="844" loading="lazy"><img class="lt" src="/img/tel-turf-light.webp" alt="" width="390" height="844" loading="lazy"></div>
+  <div class="phone b"><img class="dk" src="/img/tel-sport-dark.webp" alt={fr ? 'L’appli Equilibet sur téléphone, paris sportifs' : 'The Equilibet app on a phone, sports betting'} width="390" height="844" loading="lazy"><img class="lt" src="/img/tel-sport-light.webp" alt="" width="390" height="844" loading="lazy"></div>
+</div>

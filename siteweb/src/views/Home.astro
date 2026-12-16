@@ -1,0 +1,83 @@
+---
+/* Accueil : titre moderne + calculatrice visible en entier dans le 1er écran (référencement), puis
+   comment ça marche, installation, articles, à propos. Choix validés par Arnaud le 16/12/2026. */
+import Base from '../layouts/Base.astro';
+import Calc from '../components/Calc.astro';
+import Install from '../components/Install.astro';
+import ArticleCards from '../components/ArticleCards.astro';
+import { APP, ROUTES, SITE, T, type Lang } from '../i18n';
+const { lang } = Astro.props as { lang: Lang };
+const fr = lang === 'fr';
+const t = T[lang];
+const x = fr ? {
+  title: 'Calculatrice de dutching gratuite · Paris sportifs et turf · Equilibet',
+  desc: 'Répartis ta mise entre plusieurs issues ou plusieurs chevaux et gagne la même somme quel que soit le résultat. Calculatrice gratuite, sans inscription, appli hors connexion.',
+  kick: 'Calculatrice de dutching · Paris sportifs et turf',
+  h1a: 'Joue plusieurs issues.', h1b: 'Gagne la même somme', h1c: ', quel que soit le résultat.',
+  lead: 'Saisis tes cotes : Equilibet répartit ta mise au centime près. Gratuit, sans inscription.',
+  qrB: 'L’appli sur ton téléphone', qrP: 'Scanne pour l’installer. Elle marche même sans réseau.',
+  open: 'Ouvrir la calculatrice', how: 'Comment ça marche', howH: 'Trois gestes, et tu sais quoi jouer',
+  steps: [['Saisis les cotes', 'Ajoute les issues ou les chevaux que tu veux jouer. Les boutons − et + ajustent la cote.'], ['Choisis ta mise', 'Une mise totale fixe, ou le gain que tu vises. Commission, remboursé et décote sont gérés.'], ['Joue les mises', 'Chaque mise s’affiche au centime. Touche-la pour la copier.']],
+  learn: 'Apprendre', learnH: 'Le dutching, sans jargon', learnP: 'Des guides courts, avec des exemples chiffrés que tu peux refaire dans la calculatrice.',
+  aboutK: 'À propos', aboutH: 'Qui est derrière Equilibet ?', aboutP: 'Equilibet est une calculatrice gratuite, sans publicité et sans compte, créée par Arnaud sous la signature WanaCreations. Elle ne prend aucun pari : elle fait seulement les calculs.', aboutB: 'En savoir plus'
+} : {
+  title: 'Free dutching calculator · Sports betting and horse racing · Equilibet',
+  desc: 'Split your stake across several outcomes or horses and win the same amount whatever the result. Free calculator, no sign-up, offline app.',
+  kick: 'Dutching calculator · Sports betting and horse racing',
+  h1a: 'Back several outcomes.', h1b: 'Win the same amount', h1c: ', whatever the result.',
+  lead: 'Enter your odds: Equilibet splits your stake to the penny. Free, no sign-up.',
+  qrB: 'The app on your phone', qrP: 'Scan to install it. It even works offline.',
+  open: 'Open the calculator', how: 'How it works', howH: 'Three steps and you know what to bet',
+  steps: [['Enter the odds', 'Add the outcomes or horses you want to back. The − and + buttons adjust the odds.'], ['Choose your stake', 'A fixed total stake, or the profit you’re aiming for. Commission, refunds and deductions are handled.'], ['Place your bets', 'Each stake is shown to the penny. Tap it to copy it.']],
+  learn: 'Learn', learnH: 'Dutching, without the jargon', learnP: 'Short guides with worked examples you can try in the calculator.',
+  aboutK: 'About', aboutH: 'Who’s behind Equilibet?', aboutP: 'Equilibet is a free calculator with no ads and no account, made by Arnaud under the WanaCreations name. It takes no bets: it only does the maths.', aboutB: 'Find out more'
+};
+const app = {
+  '@context': 'https://schema.org', '@type': 'WebApplication', name: 'Equilibet', url: SITE + APP,
+  applicationCategory: 'UtilitiesApplication', operatingSystem: 'Android, iOS, Windows, macOS, Linux',
+  browserRequirements: 'HTML5', inLanguage: ['fr', 'en', 'de', 'it', 'es', 'sv', 'nb', 'zh-HK'],
+  description: x.desc, isAccessibleForFree: true,
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+  publisher: { '@id': SITE + '/#org' }
+};
+const site = { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Equilibet', url: SITE + ROUTES.home[lang], inLanguage: lang, publisher: { '@id': SITE + '/#org' } };
+---
+<Base lang={lang} title={x.title} description={x.desc} alt={ROUTES.home} current="home" jsonld={[site, app]}>
+  <div class="hero">
+    <div class="wrap">
+      <div class="hgrid">
+        <div>
+          <span class="kick">{x.kick}</span>
+          <h1 class="h1">{x.h1a} <em>{x.h1b}</em>{x.h1c}</h1>
+          <p class="lead">{x.lead}</p>
+          <div class="ctas mob"><a class="btn" href={APP}>{x.open}</a><a class="btn ghost" href={ROUTES.install[lang]}>{t.installFree}</a></div>
+        </div>
+        <a class="qr" href={ROUTES.install[lang]}><span class="code"><img src="/img/qr-appli.svg" alt="QR code" width="84" height="84"></span><span><b>{x.qrB}</b>{x.qrP}</span></a>
+      </div>
+      <div class="embed glow" id={fr ? 'calculer' : 'calculate'}><Calc lang={lang} compact /></div>
+    </div>
+  </div>
+
+  <section class="alt">
+    <div class="wrap">
+      <div class="sh"><span class="kick">{x.how}</span><h2 class="h2">{x.howH}</h2></div>
+      <ol class="steps">{x.steps.map((s, i) => <li class="step"><span class="n">{i + 1}</span><h3>{s[0]}</h3><p>{s[1]}</p></li>)}</ol>
+    </div>
+  </section>
+
+  <Install lang={lang} />
+
+  <section class="alt">
+    <div class="wrap">
+      <div class="sh"><span class="kick">{x.learn}</span><h2 class="h2">{x.learnH}</h2><p>{x.learnP}</p></div>
+      <ArticleCards lang={lang} />
+      <div class="more"><a class="btn ghost" href={ROUTES.articles[lang]}>{t.allArticles}</a></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="about"><img class="ph" src="/img/icone-512.png" alt="" width="260" height="260" loading="lazy"><div><span class="kick">{x.aboutK}</span><h2 class="h2">{x.aboutH}</h2><p>{x.aboutP}</p><a class="btn ghost" href={ROUTES.about[lang]}>{x.aboutB}</a></div></div>
+    </div>
+  </section>
+</Base>

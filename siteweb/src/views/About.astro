@@ -1,0 +1,35 @@
+---
+/* Page À propos. Le parcours d'Arnaud reste à écrire avec lui : rien d'inventé ici. */
+import Base from '../layouts/Base.astro';
+import { ROUTES, SITE, type Lang } from '../i18n';
+const { lang } = Astro.props as { lang: Lang };
+const fr = lang === 'fr';
+const x = fr ? {
+  title: 'À propos d’Equilibet · Qui a créé la calculatrice de dutching', desc: 'Equilibet est une calculatrice de dutching gratuite créée par Arnaud (WanaCreations) : pourquoi, comment, et ce qu’elle fait (et ne fait pas).',
+  h1: 'À propos', todo: 'Parcours d’Arnaud : texte à écrire avec lui avant la mise en ligne.',
+  lead: 'Equilibet est une calculatrice de dutching gratuite, créée par Arnaud sous la signature WanaCreations.',
+  sec: [['Ce que fait Equilibet', 'Elle calcule comment répartir une mise entre plusieurs issues d’un match ou plusieurs chevaux d’une course, pour gagner la même somme quel que soit le résultat. Elle gère la mise fixe, le gain visé, la commission, le remboursé et la décote.'],
+    ['Ce qu’Equilibet ne fait pas', 'Elle ne prend aucun pari, ne gère aucun argent, ne vend rien et n’est liée à aucun opérateur. Elle n’affiche aucune publicité et ne demande aucun compte. Elle ne donne pas de pronostics : c’est toi qui choisis tes sélections.'],
+    ['Où l’utiliser', 'Ici, sur le site, ou dans l’appli, à installer sur téléphone ou ordinateur. L’appli marche hors connexion, en 8 langues.']],
+  contact: 'Une idée, une question, un bug ? Écris à'
+} : {
+  title: 'About Equilibet · Who made the dutching calculator', desc: 'Equilibet is a free dutching calculator made by Arnaud (WanaCreations): why, how, and what it does (and doesn’t do).',
+  h1: 'About', todo: 'Arnaud’s story: to be written with him before going live.',
+  lead: 'Equilibet is a free dutching calculator, made by Arnaud under the WanaCreations name.',
+  sec: [['What Equilibet does', 'It works out how to split a stake across several outcomes of a match or several horses in a race, so you win the same amount whatever the result. It handles fixed stakes, target profit, commission, refunds and deductions.'],
+    ['What Equilibet doesn’t do', 'It takes no bets, handles no money, sells nothing and isn’t linked to any betting operator. It shows no ads and needs no account. It gives no tips: you choose your selections.'],
+    ['Where to use it', 'Here on the website, or in the app, which installs on phones and computers. The app works offline, in 8 languages.']],
+  contact: 'An idea, a question, a bug? Write to'
+};
+const ld = { '@context': 'https://schema.org', '@type': 'AboutPage', name: x.h1, url: SITE + ROUTES.about[lang], inLanguage: lang,
+  mainEntity: { '@type': 'Person', name: 'Arnaud', worksFor: { '@id': SITE + '/#org' } } };
+---
+<Base lang={lang} title={x.title} description={x.desc} alt={ROUTES.about} current="about" jsonld={[ld]}>
+  <div class="wrap narrow">
+    <h1 class="h2 top">{x.h1}</h1>
+    <p class="todo">{x.todo}</p>
+    <p class="lead">{x.lead}</p>
+    {x.sec.map(s => <section class="blk"><h2>{s[0]}</h2><p>{s[1]}</p></section>)}
+    <p class="contact">{x.contact} <a href="mailto:contact@equilibet.com">contact@equilibet.com</a></p>
+  </div>
+</Base>

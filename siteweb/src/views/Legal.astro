@@ -1,0 +1,44 @@
+---
+/* Mentions légales et confidentialité du site (reprend celles de l'appli, 1.64 ; le site n'a pas de mesure d'audience). */
+import Base from '../layouts/Base.astro';
+import { APP, ROUTES, type Lang } from '../i18n';
+const { lang } = Astro.props as { lang: Lang };
+const fr = lang === 'fr';
+const CF = fr ? 'Cloudflare, Inc., 101 Townsend Street, San Francisco, CA 94107, États-Unis (cloudflare.com).' : 'Cloudflare, Inc., 101 Townsend Street, San Francisco, CA 94107, USA (cloudflare.com).';
+const x = fr ? {
+  title: 'Mentions légales et confidentialité · Equilibet', desc: 'Éditeur, hébergeur, données et confidentialité du site equilibet.com : aucun cookie, aucune publicité, aucun compte.',
+  h1: 'Mentions légales et confidentialité', upd: 'Dernière mise à jour : 16 décembre 2026',
+  sec: [
+    ['En bref', ['Equilibet est une calculatrice. Le site ne prend aucun pari, ne demande aucun compte, n’affiche aucune publicité et ne dépose aucun cookie.']],
+    ['Éditeur', ['WanaCreations, éditeur particulier, à titre non professionnel. Conformément à l’article 1-1, II de la loi n° 2004-575 du 21 juin 2004 (LCEN), son identité a été communiquée à l’hébergeur.', 'Contact : contact@equilibet.com']],
+    ['Hébergeur', [CF]],
+    ['Ce que fait Equilibet', ['Equilibet calcule la répartition des mises entre plusieurs sélections (dutching). Elle ne prend aucun pari, ne gère aucun argent et n’est liée à aucun opérateur de paris.', 'Les résultats sont donnés à titre indicatif : vérifie tes mises chez ton opérateur avant de jouer. L’éditeur ne peut pas être tenu responsable d’une perte liée à l’usage du site ou de l’appli.', 'Les paris sont interdits aux mineurs. Jouer comporte des risques : endettement, dépendance… Besoin d’aide ? Joueurs Info Service : 09 74 75 13 13 (appel non surtaxé).']],
+    ['Ce qui reste sur ton appareil', ['Le site garde dans le stockage de ton navigateur ton choix clair ou sombre et la liste de la calculatrice, pour les retrouver à ta prochaine visite. Rien n’est envoyé. Pour tout effacer, supprime les données du site dans ton navigateur.']],
+    ['Hébergement', ['Comme pour tout site, l’hébergeur reçoit ton adresse IP pour t’envoyer les pages. Il la traite selon sa propre politique (cloudflare.com/privacypolicy). L’éditeur ne s’en sert pas pour t’identifier.']],
+    ['L’appli', ['L’appli Equilibet (equilibet.com/app/) a ses propres mentions, dans ses Réglages : elle envoie des statistiques anonymes d’utilisation, que tu peux couper.']],
+    ['Tes droits', ['L’éditeur ne garde aucune donnée qui permette de t’identifier. Tu peux écrire à l’adresse de contact pour toute question (RGPD et loi Informatique et Libertés), ou saisir la CNIL (cnil.fr).']],
+    ['Propriété intellectuelle', ['Le nom Equilibet, les logos Equilibet et WanaCreations, les textes, le graphisme et le code appartiennent à l’éditeur. Toute reproduction sans accord est interdite. Les polices Barlow sont sous licence SIL Open Font License.']]
+  ]
+} : {
+  title: 'Legal notice and privacy · Equilibet', desc: 'Publisher, host, data and privacy for equilibet.com: no cookies, no ads, no account.',
+  h1: 'Legal notice and privacy', upd: 'Last updated: 16 December 2026',
+  sec: [
+    ['In short', ['Equilibet is a calculator. The website takes no bets, needs no account, shows no ads and sets no cookies.']],
+    ['Publisher', ['WanaCreations, a private individual publishing on a non-commercial basis. In accordance with article 1-1, II of French law no. 2004-575 of 21 June 2004 (LCEN), their identity has been provided to the host.', 'Contact: contact@equilibet.com']],
+    ['Host', [CF]],
+    ['What Equilibet does', ['Equilibet works out how to split your stakes across several selections (dutching). It takes no bets, handles no money and is not linked to any betting operator.', 'Results are for guidance only: check your stakes with your operator before you bet. The publisher cannot be held liable for any loss arising from use of the website or the app.', 'Betting is for adults only and carries risks, including debt and addiction. Need help? In the UK, GamCare: 0808 8020 133 (free, 24/7).']],
+    ['What stays on your device', ['The website keeps your light or dark choice and the calculator list in your browser’s storage, so they are there on your next visit. Nothing is sent. To erase everything, clear this site’s data in your browser.']],
+    ['Hosting', ['As with any website, the host receives your IP address in order to send you the pages. It handles it under its own policy (cloudflare.com/privacypolicy). The publisher does not use it to identify you.']],
+    ['The app', ['The Equilibet app (equilibet.com/app/) has its own notice, in its Settings: it sends anonymous usage statistics, which you can turn off.']],
+    ['Your rights', ['The publisher keeps no data that could identify you. You can write to the contact address with any question (GDPR), or contact the French data protection authority, the CNIL (cnil.fr).']],
+    ['Intellectual property', ['The Equilibet name, the Equilibet and WanaCreations logos, the texts, design and code belong to the publisher. Reproduction without permission is prohibited. The Barlow fonts are under the SIL Open Font License.']]
+  ]
+};
+---
+<Base lang={lang} title={x.title} description={x.desc} alt={ROUTES.legal}>
+  <div class="wrap narrow">
+    <h1 class="h2 top">{x.h1}</h1>
+    <p class="meta">{x.upd}</p>
+    {x.sec.map(s => <section class="blk"><h2>{s[0]}</h2>{s[1].map(p => <p>{p}</p>)}</section>)}
+  </div>
+</Base>

@@ -1,0 +1,64 @@
+---
+/* Section « Installer l'appli » : Android, iPhone, ordinateur, Google Play (2027), QR code.
+   L'appareil du visiteur est mis en avant (script en bas). */
+import Phones from './Phones.astro';
+import { APP, type Lang } from '../i18n';
+const { lang } = Astro.props as { lang: Lang };
+const fr = lang === 'fr';
+const x = fr ? {
+  id: 'installer', kick: 'L’appli', h: 'Installe Equilibet en 10 secondes',
+  p: 'Pas besoin de boutique : l’appli s’installe depuis ton navigateur, sur téléphone comme sur ordinateur. Elle prend très peu de place et se met à jour toute seule.',
+  you: 'Ton appareil',
+  android: ['Ouvre l’appli dans Chrome', 'Touche <b>Installer</b> dans la fenêtre qui s’affiche', 'L’icône arrive sur ton écran d’accueil'], androidB: 'Ouvrir l’appli',
+  iphone: ['Ouvre l’appli dans <b>Safari</b>', 'Touche <b>Partager</b> (ou « ··· » puis Partager)', 'Choisis <b>Sur l’écran d’accueil</b>'], iphoneB: 'Ouvrir l’appli',
+  pc: 'Ordinateur', pcL: ['Ouvre l’appli dans <b>Chrome</b> ou <b>Edge</b>', 'Clique sur l’icône <b>Installer</b> à droite de la barre d’adresse', 'Épingle-la à la barre des tâches, comme YouTube ou WhatsApp'], pcMac: 'Sur Mac avec Safari : menu Fichier, puis <b>Ajouter au Dock</b>.', pcB: 'Ouvrir l’appli',
+  play: 'Equilibet arrivera aussi sur Google Play. Ton appli installée aujourd’hui garde tes réglages.', soon: 'Bientôt', year: 'Prévu en 2027',
+  qrH: 'Tu es sur ordinateur ?', qrP: 'Scanne ce code avec l’appareil photo de ton téléphone : il ouvre Equilibet, prêt à installer.',
+  adv: ['Marche sans réseau, même au fond de la tribune', 'S’ouvre en plein écran, sans barre de navigateur', 'Moins de 1 Mo, aucune publicité', 'Tes réglages restent sur ton appareil']
+} : {
+  id: 'install', kick: 'The app', h: 'Install Equilibet in 10 seconds',
+  p: 'No app store needed: the app installs straight from your browser, on your phone or your computer. It takes up very little space and updates itself.',
+  you: 'Your device',
+  android: ['Open the app in Chrome', 'Tap <b>Install</b> in the window that appears', 'The icon lands on your home screen'], androidB: 'Open the app',
+  iphone: ['Open the app in <b>Safari</b>', 'Tap <b>Share</b> (or “···” then Share)', 'Choose <b>Add to Home Screen</b>'], iphoneB: 'Open the app',
+  pc: 'Computer', pcL: ['Open the app in <b>Chrome</b> or <b>Edge</b>', 'Click the <b>Install</b> icon on the right of the address bar', 'Pin it to your taskbar, like YouTube or WhatsApp'], pcMac: 'On a Mac with Safari: File menu, then <b>Add to Dock</b>.', pcB: 'Open the app',
+  play: 'Equilibet is coming to Google Play too. The app you install today keeps your settings.', soon: 'Coming soon', year: 'Planned for 2027',
+  qrH: 'On a computer?', qrP: 'Scan this code with your phone’s camera: it opens Equilibet, ready to install.',
+  adv: ['Works offline, even at the back of the stand', 'Opens full screen, with no browser bar', 'Under 1 MB, no ads', 'Your settings stay on your device']
+};
+const tick = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12.5l4 4L19 7"/></svg>';
+---
+<section id={x.id} class="install">
+  <div class="wrap">
+    <div class="sh"><span class="kick">{x.kick}</span><h2 class="h2">{x.h}</h2><p>{x.p}</p></div>
+    <div class="instwrap">
+      <Phones lang={lang} />
+      <div class="inst">
+        <div class="ic" data-dev="android"><span class="you">{x.you}</span>
+          <h3><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" style="color:#3DDC84" aria-hidden="true"><path d="M17.6 9.5l1.8-3.2a.4.4 0 0 0-.7-.4l-1.9 3.3a11 11 0 0 0-9.6 0L5.3 5.9a.4.4 0 0 0-.7.4l1.8 3.2A10 10 0 0 0 1.5 17h21a10 10 0 0 0-4.9-7.5zM7 14.3a1 1 0 1 1 0-2 1 1 0 0 1 0 2zm10 0a1 1 0 1 1 0-2 1 1 0 0 1 0 2z"/></svg>Android</h3>
+          <ol>{x.android.map(s => <li set:html={s} />)}</ol>
+          <a class="btn sm" href={APP}>{x.androidB}</a></div>
+        <div class="ic" data-dev="iphone"><span class="you">{x.you}</span>
+          <h3><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9a4.7 4.7 0 0 0-3.7-2c-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9a5 5 0 0 0-4.2 2.6c-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8s2 .8 3.4.8c1.4 0 2.3-1.3 3.1-2.5a11 11 0 0 0 1.4-2.9 4.5 4.5 0 0 1-2.7-4.1zM13.9 5c.7-.9 1.2-2 1.1-3.2a4.8 4.8 0 0 0-3.1 1.6 4.5 4.5 0 0 0-1.1 3.1c1.2.1 2.4-.6 3.1-1.5z"/></svg>iPhone</h3>
+          <ol>{x.iphone.map(s => <li set:html={s} />)}</ol>
+          <a class="btn sm ghost" href={APP}>{x.iphoneB}</a></div>
+        <div class="ic" data-dev="pc"><span class="you">{x.you}</span>
+          <h3><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>{x.pc}</h3>
+          <ol>{x.pcL.map(s => <li set:html={s} />)}</ol>
+          <p class="small" set:html={x.pcMac}></p>
+          <a class="btn sm ghost" href={APP}>{x.pcB}</a></div>
+        <div class="ic play"><h3><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" style="color:#34A853" aria-hidden="true"><path d="M3.6 2.3l10.2 10.2L3.6 22.7a1.5 1.5 0 0 1-.6-1.2V3.5c0-.5.2-.9.6-1.2zm11.3 11.3l2.6 2.6-11.8 6.7 9.2-9.3zm3.9-5.2l3 1.7c.9.5.9 1.8 0 2.3l-3 1.7-2.8-2.8 2.8-2.9zM5.7 1.1l11.8 6.7-2.6 2.6-9.2-9.3z"/></svg>Google Play</h3>
+          <p>{x.play}</p><span class="soon"><span class="badge-soon">{x.soon}</span> {x.year}</span></div>
+        <div class="ic qrc"><span class="code"><img src="/img/qr-appli.svg" alt="QR code : equilibet.com/app/" width="150" height="150" loading="lazy"></span><div><h3>{x.qrH}</h3><p>{x.qrP}</p></div></div>
+      </div>
+    </div>
+    <ul class="adv">{x.adv.map(a => <li><Fragment set:html={tick} />{a}</li>)}</ul>
+  </div>
+</section>
+<script>
+  /* met en avant la carte de l'appareil du visiteur */
+  const ua = navigator.userAgent;
+  const dev = /android/i.test(ua) ? 'android' : /iphone|ipad|ipod/i.test(ua) || (/macintosh/i.test(ua) && navigator.maxTouchPoints > 1) ? 'iphone' : 'pc';
+  document.querySelectorAll<HTMLElement>(`.ic[data-dev="${dev}"]`).forEach(c => c.classList.add('mine'));
+  document.documentElement.dataset.dev = dev;
+</script>

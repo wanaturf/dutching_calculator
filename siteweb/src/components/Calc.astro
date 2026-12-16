@@ -1,0 +1,72 @@
+---
+/* Calculatrice du site, deux colonnes : sélections à gauche, ticket à droite.
+   Les montants viennent de WTEngine.compute (source/engine.js de l'appli, lu tel quel : aucune formule ici).
+   Paris sportifs d'abord (règle d'Arnaud). */
+import type { Lang } from '../i18n';
+interface Props { lang: Lang; compact?: boolean }
+const { lang, compact = false } = Astro.props;
+const fr = lang === 'fr';
+const tx = fr ? {
+  sport: 'Paris sportifs', turf: 'Paris hippiques', sels: 'Sélections', cov: '% des chances couvertes', sort: 'Trier', add: 'Ajouter',
+  no: 'N°', name: 'Issue', odds: 'Cote', chance: 'Chance', stake: 'Mise', gross: 'Brut', namePh: 'Nom de l’issue', oddsPh: 'Cote',
+  hint1: 'Touche une mise pour la copier', hint2: '⋮ : remboursé, décote, verrouiller', hint3: '↑ ↓ : changer la cote',
+  fixed: 'Mise fixe', target: 'Gain visé', amtFixed: 'Mise totale', amtTarget: 'Gain visé (brut)', totPlay: 'Mise totale à jouer',
+  comm: 'Commission', net: 'Gain net', same: 'quel que soit le résultat', depends: 'au pire ; il dépend du résultat', empty: 'Saisis au moins deux cotes',
+  ret: 'Retour', fo: 'Cote finale', share: 'Copier les mises', clear: 'Vider', undo: 'Annuler', cleared: 'Liste vidée',
+  refund: 'Remboursé', refundS: 'La mise totale revient si elle gagne', cut: 'Décote', cutS: 'Réduit le gain de cette sélection', lock: 'Verrouiller la mise', unlock: 'Déverrouiller', lockS: 'Ce montant fixe, le reste suit', del: 'Supprimer la ligne',
+  copied: 'Copié', locked: 'Mise verrouillée', over: 'Plus de 100 % : tu perds quel que soit le résultat.', loss: 'Attention : perte possible',
+  sortOdds: 'Par cote', sortStake: 'Par mise', cur: 'Monnaie', menu: 'Options de la ligne'
+} : {
+  sport: 'Sports', turf: 'Horse racing', sels: 'Selections', cov: '% of chances covered', sort: 'Sort', add: 'Add',
+  no: 'No.', name: 'Outcome', odds: 'Odds', chance: 'Chance', stake: 'Stake', gross: 'Profit', namePh: 'Outcome name', oddsPh: 'Odds',
+  hint1: 'Tap a stake to copy it', hint2: '⋮ : refunded, deduction, lock', hint3: '↑ ↓ : change the odds',
+  fixed: 'Fixed stake', target: 'Target profit', amtFixed: 'Total stake', amtTarget: 'Target profit (gross)', totPlay: 'Total stake to bet',
+  comm: 'Commission', net: 'Net profit', same: 'whatever the result', depends: 'worst case; depends on the result', empty: 'Enter at least two odds',
+  ret: 'Return', fo: 'Combined odds', share: 'Copy the stakes', clear: 'Clear', undo: 'Undo', cleared: 'List cleared',
+  refund: 'Refunded', refundS: 'Your total stake comes back if it wins', cut: 'Deduction', cutS: 'Reduces this selection’s profit', lock: 'Lock this stake', unlock: 'Unlock', lockS: 'Fix this amount, the rest follows', del: 'Delete row',
+  copied: 'Copied', locked: 'Locked stake', over: 'Over 100%: you lose whatever the result.', loss: 'Warning: possible loss',
+  sortOdds: 'By odds', sortStake: 'By stake', cur: 'Currency', menu: 'Row options'
+};
+const conf = { lang, tx };
+---
+<div class={'calc' + (compact ? ' compact' : '')} data-conf={JSON.stringify(conf)} data-vol="sport">
+  <div class="cbar">
+    <div class="vols" role="tablist">
+      <button type="button" role="tab" data-v="sport"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.6l4.2 3-1.6 4.9H9.4l-1.6-4.9z"/><path d="M12 3v4.6M16.2 10.6l4.4-1.4M14.6 15.5l2.7 3.8M9.4 15.5l-2.7 3.8M7.8 10.6L3.4 9.2"/></svg>{tx.sport}</button>
+      <button type="button" role="tab" data-v="turf"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20c1-3 2-5 4-6.5L8 9l3-4 2 2 3-1 3 3-2 2-3-.5-1 3 3 2.5V20"/></svg>{tx.turf}</button>
+    </div>
+    <div class="sp"></div>
+    <button type="button" class="pill cur" aria-label={tx.cur}></button>
+  </div>
+  <div class="sels">
+    <div class="stop">
+      <div><h2>{tx.sels}</h2><div class="cov"><span class="bar"><i></i></span><span class="covt"></span></div></div>
+      <div class="sp"></div>
+      <button type="button" class="ob q srt"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></svg>{tx.sort}</button>
+      <button type="button" class="ob add">＋ {tx.add}</button>
+    </div>
+    <div class="thead" aria-hidden="true"><span></span><span>{tx.no}</span><span class="c-name">{tx.name}</span><span>{tx.odds}</span><span class="c-ch">{tx.chance}</span><span class="r">{tx.stake}</span><span class="r">{tx.gross}</span><span></span></div>
+    <div class="list"></div>
+    <p class="warn" hidden></p>
+    <div class="hint"><span>{tx.hint1}</span><span>{tx.hint2}</span><span>{tx.hint3}</span></div>
+  </div>
+  <aside class="tk" aria-live="polite">
+    <div class="seg" role="group"><button type="button" data-m="stake">{tx.fixed}</button><button type="button" data-m="target">{tx.target}</button></div>
+    <div class="lockbox" hidden><span>{tx.locked}</span><b class="lockv"></b></div>
+    <div class="amtw"><div class="lb"><label class="amtl"></label></div><div class="amt"><span class="cs pre"></span><input class="amti" inputmode="decimal" autocomplete="off"><span class="cs suf"></span></div></div>
+    <div class="tot"><span>{tx.totPlay}</span><b class="totv"></b></div>
+    <div class="comm"><button type="button" class="tg" role="switch" aria-checked="false" aria-label={tx.comm}></button><span>{tx.comm}</span><input class="rate" inputmode="decimal" aria-label={tx.comm + ' %'}><span class="pc">%</span></div>
+    <div class="res"><div class="lb"><span>{tx.net}</span></div><div class="net"></div><div class="sub"></div></div>
+    <div class="stats"><div>{tx.ret}<b class="sret"></b></div><div>{tx.fo}<b class="sodd"></b></div><div>{tx.comm}<b class="scom"></b></div></div>
+    <div class="acts"><button type="button" class="btn copy"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>{tx.share}</button><button type="button" class="btn ghost clr" title={tx.clear} aria-label={tx.clear}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button></div>
+  </aside>
+  <div class="toast" hidden><span></span><button type="button"></button></div>
+</div>
+
+<script>
+  import engineSrc from '../../../source/engine.js?raw';
+  import { mountCalc } from '../scripts/calc';
+  // le moteur de l'appli est un script sans export : on le lit tel quel
+  const WTEngine = new Function(engineSrc + '\nreturn WTEngine;')();
+  document.querySelectorAll<HTMLElement>('.calc').forEach(el => mountCalc(el, WTEngine));
+</script>

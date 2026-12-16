@@ -1,0 +1,43 @@
+---
+import Base from '../layouts/Base.astro';
+import ArticleCards from '../components/ArticleCards.astro';
+import { render, type CollectionEntry } from 'astro:content';
+import { ROUTES, SITE, T, type Lang } from '../i18n';
+const { entry } = Astro.props as { entry: CollectionEntry<'articles'> };
+const a = entry.data, lang = a.lang as Lang, t = T[lang], o = lang === 'fr' ? 'en' : 'fr';
+const { Content, headings } = await render(entry);
+const url = (l: Lang, s: string) => `${ROUTES.articles[l]}${s}/`;
+const alt = { [lang]: url(lang, a.slug), [o]: url(o as Lang, a.alt) } as { fr: string; en: string };
+const ld = [{
+  '@context': 'https://schema.org', '@type': 'Article', headline: a.title, description: a.description, inLanguage: lang,
+  datePublished: a.date.toISOString().slice(0, 10), dateModified: (a.updated || a.date).toISOString().slice(0, 10),
+  mainEntityOfPage: SITE + alt[lang], image: SITE + '/img/icone-512.png',
+  author: { '@type': 'Person', name: 'Arnaud', url: SITE + ROUTES.about[lang] }, publisher: { '@id': SITE + '/#org' }
+}, {
+  '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: t.nav.home, item: SITE + ROUTES.home[lang] },
+    { '@type': 'ListItem', position: 2, name: t.nav.articles, item: SITE + ROUTES.articles[lang] },
+    { '@type': 'ListItem', position: 3, name: a.title, item: SITE + alt[lang] }]
+}];
+const toc = headings.filter(h => h.depth === 2);
+---
+<Base lang={lang} title={`${a.title} · Equilibet`} description={a.description} alt={alt} current="articles" jsonld={ld} ogType="article">
+  <div class="wrap">
+    <nav class="crumb" aria-label="Fil d’Ariane"><a href={ROUTES.home[lang]}>{t.nav.home}</a> › <a href={ROUTES.articles[lang]}>{t.nav.articles}</a> › {t.tags[a.tag]}</nav>
+    <div class="apage">
+      <nav class="toc" aria-label={t.toc}><b>{t.toc}</b>{toc.map(h => <a href={'#' + h.slug}>{h.text}</a>)}</nav>
+      <article class="prose">
+        <span class="kick">{t.tags[a.tag]}</span>
+        <h1>{a.title}</h1>
+        <div class="meta">{t.by} <a href={ROUTES.about[lang]}>Arnaud</a> · {t.readMin(a.minutes)} · {t.updated} {t.date(a.updated || a.date)}</div>
+        <Content />
+      </article>
+      <aside class="side">
+        <div class="sc"><div class="row"><img class="app" src="/img/icone-192.png" alt="" width="52" height="52"><div><h2>Equilibet</h2><p>{t.sideTitle}</p></div></div>
+          <a class="btn" href={ROUTES.install[lang]}>{t.install}</a>
+          <div class="code"><img src="/img/qr-appli.svg" alt="QR code" width="96" height="96" loading="lazy"></div><p class="c">{t.sideScan}</p></div>
+      </aside>
+    </div>
+  </div>
+  <section class="alt"><div class="wrap"><div class="sh"><h2 class="h2">{t.readNext}</h2></div><ArticleCards lang={lang} exclude={a.slug} /></div></section>
+</Base>

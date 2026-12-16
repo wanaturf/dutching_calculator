@@ -1,0 +1,10 @@
+---
+import Article from '../../../views/Article.astro';
+import { getCollection } from 'astro:content';
+export async function getStaticPaths() {
+  const arts = await getCollection('articles', a => a.data.lang === 'fr');
+  return arts.map(entry => ({ params: { slug: entry.data.slug }, props: { entry } }));
+}
+const { entry } = Astro.props;
+---
+<Article entry={entry} />

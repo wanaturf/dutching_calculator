@@ -1,0 +1,33 @@
+---
+import Logo from './Logo.astro';
+import { ROUTES, T, type Lang } from '../i18n';
+import { getCollection } from 'astro:content';
+const { lang } = Astro.props as { lang: Lang };
+const t = T[lang];
+const arts = (await getCollection('articles', a => a.data.lang === lang)).sort((a, b) => a.data.order - b.data.order);
+const inst = ROUTES.install[lang];
+---
+<footer class="foot">
+  <div class="wrap">
+    <div class="cols">
+      <div><Logo lang={lang} /><p class="tag">{t.tagline}</p></div>
+      <div><h2>{t.footApp}</h2><ul>
+        <li><a href={ROUTES.calc[lang]}>{t.footLinks.calc}</a></li>
+        <li><a href={inst}>{t.footLinks.android}</a></li>
+        <li><a href={inst}>{t.footLinks.iphone}</a></li>
+        <li><a href={inst}>{t.footLinks.pc}</a></li>
+        <li>{t.footLinks.play} <span class="badge-soon">2027</span></li>
+      </ul></div>
+      <div><h2>{t.footLearn}</h2><ul>
+        {arts.map(a => <li><a href={`${ROUTES.articles[lang]}${a.data.slug}/`}>{a.data.short}</a></li>)}
+      </ul></div>
+      <div><h2>{t.footBrand}</h2><ul>
+        <li><a href={ROUTES.about[lang]}>{t.nav.about}</a></li>
+        <li><a href="mailto:contact@equilibet.com">{t.contact} : contact@equilibet.com</a></li>
+        <li><a href={ROUTES.legal[lang]}>{t.legal}</a></li>
+      </ul></div>
+    </div>
+    <div class="rg"><span class="b18" aria-hidden="true">18+</span><p>{t.rg} <a href={t.rgUrl} rel="noopener">{t.rgHelp}</a></p></div>
+    <div class="cred"><span>{t.noBet}</span><span>{t.madeBy} <img class="dk" src="/img/wanacreations-fond-sombre.svg" alt="WanaCreations" width="110" height="14"><img class="lt" src="/img/wanacreations-fond-clair.svg" alt="WanaCreations" width="110" height="14"> · 2026</span></div>
+  </div>
+</footer>

@@ -1,0 +1,79 @@
+---
+/* Squelette commun : en-tête de page (titre, description, adresses par langue, données structurées), barre du haut, pied de page. */
+import '../styles/site.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { SITE, T, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  alt: { fr: string; en: string };   // adresse de cette page dans chaque langue
+  current?: string;                  // lien actif dans le menu
+  jsonld?: object[];
+  ogType?: string;
+}
+const { lang, title, description, alt, current = '', jsonld = [], ogType = 'website' } = Astro.props;
+const t = T[lang];
+const canonical = SITE + alt[lang];
+const org = {
+  '@context': 'https://schema.org', '@type': 'Organization', '@id': SITE + '/#org',
+  name: 'Equilibet', url: SITE + '/', logo: SITE + '/img/icone-512.png',
+  email: 'contact@equilibet.com',
+  parentOrganization: { '@type': 'Organization', name: 'WanaCreations' }
+};
+const ld = [org, ...jsonld];
+---
+<!DOCTYPE html>
+<html lang={t.htmlLang} data-mode="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{title}</title>
+  <meta name="description" content={description}>
+  <link rel="canonical" href={canonical}>
+  <link rel="alternate" hreflang="fr" href={SITE + alt.fr}>
+  <link rel="alternate" hreflang="en" href={SITE + alt.en}>
+  <link rel="alternate" hreflang="x-default" href={SITE + '/'}>
+  <meta property="og:type" content={ogType}>
+  <meta property="og:title" content={title}>
+  <meta property="og:description" content={description}>
+  <meta property="og:url" content={canonical}>
+  <meta property="og:site_name" content="Equilibet">
+  <meta property="og:locale" content={t.ogLocale}>
+  <meta property="og:image" content={SITE + '/img/icone-512.png'}>
+  <meta name="twitter:card" content="summary">
+  <meta name="theme-color" content="#08112C">
+  <link rel="icon" href="/favicon-32.png" sizes="32x32">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preload" href="/fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <!-- thème avant l'affichage : choix enregistré, sinon celui de l'appareil -->
+  <script is:inline>
+    (function(){var m;try{m=localStorage.getItem('equilibet.site.theme')}catch(e){}
+    if(m!=='light'&&m!=='dark')m=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';
+    document.documentElement.dataset.mode=m;
+    document.querySelector('meta[name=theme-color]').content=m==='light'?'#E6EAF2':'#08112C';})();
+  </script>
+  {ld.map(o => <script type="application/ld+json" set:html={JSON.stringify(o)} />)}
+</head>
+<body>
+  <a class="skip" href="#main">{t.skip}</a>
+  <Header lang={lang} alt={alt} current={current} />
+  <main id="main"><slot /></main>
+  <Footer lang={lang} />
+  <script>
+    /* bouton clair / sombre (le choix est gardé sur l'appareil) */
+    document.querySelectorAll<HTMLButtonElement>('.th').forEach(b => b.addEventListener('click', () => {
+      const h = document.documentElement, m = h.dataset.mode === 'light' ? 'dark' : 'light';
+      h.dataset.mode = m;
+      try { localStorage.setItem('equilibet.site.theme', m); } catch (e) {}
+      const tc = document.querySelector<HTMLMetaElement>('meta[name=theme-color]'); if (tc) tc.content = m === 'light' ? '#E6EAF2' : '#08112C';
+    }));
+    /* menu du téléphone */
+    const bg = document.querySelector<HTMLButtonElement>('.burger'), nav = document.querySelector('.nav');
+    bg?.addEventListener('click', () => { const o = nav!.classList.toggle('open'); bg.setAttribute('aria-expanded', String(o)); });
+  </script>
+</body>
+</html>

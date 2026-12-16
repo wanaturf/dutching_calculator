@@ -1,0 +1,28 @@
+---
+/* Page « Calculatrice » : l'outil seul, en grand. */
+import Base from '../layouts/Base.astro';
+import Calc from '../components/Calc.astro';
+import { APP, ROUTES, SITE, type Lang } from '../i18n';
+const { lang } = Astro.props as { lang: Lang };
+const fr = lang === 'fr';
+const x = fr ? {
+  title: 'Calculatrice de dutching en ligne · Equilibet',
+  desc: 'Calcule tes mises de dutching en ligne : paris sportifs et turf, mise fixe ou gain visé, commission, remboursé et décote. Gratuit et sans inscription.',
+  h1: 'Calculatrice de dutching', intro: 'Les sélections à gauche, ton ticket à droite. Tout se recalcule à chaque touche, et ta liste reste sur cet appareil.',
+  app: 'Tu préfères l’appli ? Elle s’installe aussi sur ordinateur et marche hors connexion.', appB: 'Installer l’appli'
+} : {
+  title: 'Online dutching calculator · Equilibet',
+  desc: 'Work out your dutching stakes online: sports betting and horse racing, fixed stake or target profit, commission, refunds and deductions. Free, no sign-up.',
+  h1: 'Dutching calculator', intro: 'Selections on the left, your bet slip on the right. Everything updates as you type, and your list stays on this device.',
+  app: 'Prefer the app? It installs on computers too and works offline.', appB: 'Get the app'
+};
+const ld = { '@context': 'https://schema.org', '@type': 'WebApplication', name: x.h1 + ' · Equilibet', url: SITE + ROUTES.calc[lang], applicationCategory: 'UtilitiesApplication', operatingSystem: 'Any', isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' }, inLanguage: lang, publisher: { '@id': SITE + '/#org' } };
+---
+<Base lang={lang} title={x.title} description={x.desc} alt={ROUTES.calc} current="calc" jsonld={[ld]}>
+  <div class="wrap cpage">
+    <h1>{x.h1}</h1>
+    <p class="intro">{x.intro}</p>
+    <Calc lang={lang} />
+    <p class="appline"><img src="/img/icone-192.png" alt="" width="36" height="36">{x.app} <a href={ROUTES.install[lang]}>{x.appB}</a></p>
+  </div>
+</Base>

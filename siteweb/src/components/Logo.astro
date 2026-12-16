@@ -1,0 +1,10 @@
+---
+/* Camembert Equilibet + mot-logo deux tons (« Equili » encre ou blanc, « bet » doré), selon le thème. */
+import { ROUTES, type Lang } from '../i18n';
+const { lang } = Astro.props as { lang: Lang };
+---
+<a class="logo" href={ROUTES.home[lang]} aria-label="Equilibet">
+  <svg class="em" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="currentColor"><g stroke-width="14"><path d="M50 14A36 36 0 0 1 84.6 40.1"/><path d="M85.8 46A36 36 0 0 1 33 81.7" opacity=".75"/><path d="M28 79A36 36 0 0 1 44 14.5" opacity=".5"/></g><path stroke-width="6.5" stroke-linecap="round" d="M38 43H62M38 57H62"/></g></svg>
+  <img class="dk" src="/img/equilibet-fond-sombre.svg" alt="" width="104" height="25">
+  <img class="lt" src="/img/equilibet-fond-clair.svg" alt="" width="104" height="25">
+</a>

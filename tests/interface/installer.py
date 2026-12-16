@@ -7,7 +7,14 @@ class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory=site)); port = srv.server_address[1]
 threading.Thread(target=srv.serve_forever, daemon=True).start()
-UA = {'android': 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36',
+UA = {'ig-ios': 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 350.0.0.0 (iPhone14,5; iOS 18_0; fr_FR; fr; scale=3.00; 1170x2532)',
+      'fb-android': 'Mozilla/5.0 (Linux; Android 14; Pixel 8 Build/AP1A; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/131.0.0.0 Mobile Safari/537.36 [FB_IAB/FB4A;FBAV/450.0.0.0;]',
+      'chrome-ios': 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/131.0.0.0 Mobile/15E148 Safari/604.1',
+      'firefox-ios': 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) FxiOS/133.0 Mobile/15E148 Safari/605.1.15',
+      'opera-ios': 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 OPiOS/5.0 Mobile/15E148 Safari/604.1',
+      'samsung': 'Mozilla/5.0 (Linux; Android 14; SM-S921B) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/27.0 Chrome/125.0.0.0 Mobile Safari/537.36',
+      'firefox': 'Mozilla/5.0 (Android 14; Mobile; rv:133.0) Gecko/133.0 Firefox/133.0',
+      'android': 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36',
       'ios': 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1'}
 FAKE_BIP = """addEventListener('load',()=>setTimeout(()=>{const e=new Event('beforeinstallprompt');e.prompt=()=>{window.__prompted=(window.__prompted||0)+1};
   e.userChoice=Promise.resolve({outcome:window.__accept?'accepted':'dismissed'});dispatchEvent(e)},50));"""
@@ -90,6 +97,30 @@ with sync_playwright() as p:
     check('PC: pas de fenêtre', not vis(pg, '#instDlg'))
     check('PC: pas d’entrée Réglages', pg.evaluate("document.getElementById('instBtn').hidden"))
     check('PC: aucune erreur', not pg.errs); pg.close()
+    # 1.59 : navigateurs intégrés et inconnus : fenêtre « Ouvre Equilibet dans Safari / Chrome » + Copier le lien
+    for kind, b_, app in (('ig-ios', 'Safari', 'Instagram'), ('fb-android', 'Chrome', 'Facebook')):
+        pg = page(b, kind); fill(pg); pg.wait_for_timeout(4500)
+        check(f'{kind}: fenêtre « ouvrir dans »', vis(pg, '#instDlg') and pg.inner_text('#idTitle') == f'Ouvre Equilibet dans {b_}' and app in pg.inner_text('#idSub'))
+        check(f'{kind}: étapes et Copier le lien', vis(pg, '#idSteps') and vis(pg, '#idCopy') and not vis(pg, '#idList') and pg.inner_text('#idGo') == f'Ouvrir dans {b_}')
+        pg.click('#idLater'); pg.wait_for_timeout(200)
+        pg.click('.gear'); pg.wait_for_timeout(300)
+        check(f'{kind}: Réglages « Ouvre Equilibet dans »', f'Ouvre Equilibet dans {b_}' in pg.inner_text('#instBtn'))
+        pg.click('#instBtn'); pg.wait_for_timeout(300)
+        check(f'{kind}: depuis Réglages, même fenêtre', vis(pg, '#instDlg') and not vis(pg, '#sheet'))
+        pg.click('#idClose'); pg.wait_for_timeout(200)
+        check(f'{kind}: retour aux Réglages, refus non compté', vis(pg, '#sheet') and json.loads(mem(pg))['n'] == 1)
+        check(f'{kind}: aucune erreur', not pg.errs); pg.close()
+    pg = page(b, 'opera-ios'); fill(pg); pg.wait_for_timeout(4500)
+    check('navigateur inconnu: copier le lien', vis(pg, '#instDlg') and 'Ce navigateur' in pg.inner_text('#idSub') and 'Copie le lien' in pg.inner_text('#idSteps')); pg.close()
+    # Guide adapté au navigateur
+    for kind, want, auto in (('chrome-ios', 'barre d’adresse', True), ('firefox-ios', 'puis Partager', True), ('samsung', 'Ajouter la page à', False), ('firefox', 'Ajouter à l’écran d’accueil', True)):
+        pg = page(b, kind); fill(pg); pg.wait_for_timeout(4500)
+        check(f'{kind}: fenêtre automatique = {auto}', vis(pg, '#instDlg') == auto)
+        if auto: pg.click('#idGo')
+        else: pg.click('.gear'); pg.wait_for_timeout(300); pg.click('#instBtn')
+        pg.wait_for_timeout(300)
+        check(f'{kind}: guide « {want} »', vis(pg, '#instGuide') and want in pg.inner_text('#igSteps'))
+        check(f'{kind}: aucune erreur', not pg.errs); pg.close()
     # Anglais
     if os.environ.get('SEUL_ANGLAIS'): pass
     pg = page(b, 'ios', lang='en'); fill(pg); pg.wait_for_timeout(4500)
@@ -100,12 +131,13 @@ with sync_playwright() as p:
         os.makedirs(out, exist_ok=True)
         for w in (360, 390):
             for mode in ('dark', 'light'):
-                for kind in ('android', 'ios'):
+                for kind in ('android', 'ios', 'ig-ios'):
                     pg = page(b, kind, w=w, mode=mode); fill(pg); pg.wait_for_timeout(4500)
                     pg.screenshot(path=f'{out}/{w}-{mode}-{kind}-fenetre.png')
                     ov = pg.evaluate("[...document.querySelectorAll('#instDlg *')].filter(e=>e.getBoundingClientRect().right>innerWidth+.5).length")
                     check(f'{w} {mode} {kind}: fenêtre sans débordement', ov == 0)
-                    if kind == 'ios':
+                    if kind in ('ios', 'ig-ios'):
+                        if kind == 'ig-ios': pg.click('#idLater'); pg.wait_for_timeout(200); pg.click('.gear'); pg.wait_for_timeout(300); pg.evaluate("document.getElementById('instBtn').scrollIntoView({block:'center'})"); pg.wait_for_timeout(200); pg.screenshot(path=f'{out}/{w}-{mode}-{kind}-reglages.png'); pg.close(); continue
                         pg.click('#idGo'); pg.wait_for_timeout(300); pg.screenshot(path=f'{out}/{w}-{mode}-ios-guide.png')
                         ov = pg.evaluate("[...document.querySelectorAll('#instGuide *')].filter(e=>e.getBoundingClientRect().right>innerWidth+.5).length")
                         check(f'{w} {mode}: guide sans débordement', ov == 0); pg.click('#igOk'); pg.wait_for_timeout(200)

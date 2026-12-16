@@ -41,3 +41,8 @@
 .instguide .wd-ok{margin-top:12px}
 :root[data-mode=light] .ig-n{color:#fff}
 @media (min-width:1024px){.instguide{top:50%;bottom:auto;transform:translate(-50%,-50%);width:420px;border:1px solid var(--line);border-radius:24px;padding:20px;box-shadow:0 24px 60px rgba(0,0,0,.45)}.instguide .cs-grab{display:none}}
+/* 1.59 : navigateurs intégrés (Instagram, Facebook…) et inconnus : la même fenêtre montre « Ouvre Equilibet dans Safari / Chrome », ses étapes et « Copier le lien » */
+.id-steps{margin-top:4px;text-align:left;border-bottom:1px solid var(--line)}
+.id-steps[hidden],.id-list[hidden],.id-alt[hidden]{display:none}
+.id-alt{height:46px;margin-top:8px;border-radius:23px;border:1.5px solid var(--gold);background:none;color:var(--gink);font-weight:600;font-size:15px}
+.id-alt.ok{border-color:var(--pos);color:var(--pos)}

@@ -538,6 +538,8 @@ body.typing .t-stats,body.typing .t-note,body.typing .t-rnd{display:none}
 .sel{scroll-margin-top:calc(env(safe-area-inset-top) + 64px)}
 }
 @media (max-width:389px){.ticket{grid-template-columns:auto 72px 76px minmax(0,1fr);column-gap:8px;padding:12px 12px}.t-mode .seg button{padding:0 8px;font-size:12px}.t-amt .box{padding:0 8px}.t-comm .box{padding:0 7px}:root.locked .ticket{grid-template-columns:minmax(0,1.15fr) auto minmax(0,1fr);column-gap:12px}}
+/* 1.62 : de l'air sous Retour, Cote finale et Commission, pour que le micro en relief (#voiceTab) ne touche pas les montants */
+@media (max-width:1023px){.ticket{padding-bottom:24px}}
 /* libellé long (PC) ou court (ticket du téléphone), 1.31 ; hors de tout bloc @media (en 1.33 il était pris dans le bloc téléphone : « Gain netGain net » sur PC) */
 @media (max-width:1023px){.lw{display:none!important}}@media (min-width:1024px){.ls{display:none!important}}
 .foot{grid-area:foot;margin:4px 0 0;text-align:center;font-size:13px;color:var(--muted)}
@@ -593,7 +595,7 @@ body.typing .tabbar{display:none}
 /* 1.47 : micro de la dictée au centre de la barre du bas, en relief (téléphone seulement) */
 .tabbar .tabmic{flex:none;width:84px;justify-content:flex-end;padding-bottom:1px;color:var(--gink);font-weight:600}
 .tabbar .tabmic::before,.tabbar .tabmic+button::before{display:none}
-.tabmic .mc{position:absolute;left:50%;top:-23px;transform:translateX(-50%);width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:var(--grad);color:#1A1405;border:4px solid var(--bg);box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.tabmic .mc{position:absolute;left:50%;top:-20px;transform:translateX(-50%);width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:var(--grad);color:#1A1405;border:4px solid var(--bg);box-shadow:0 6px 18px rgba(0,0,0,.35)}
 .tabmic:active .mc{transform:translateX(-50%) scale(.94)}
 .tabmic .ml{font-size:12.5px}
 /* Téléphone : la barre se cache quand on fait défiler vers le bas et le ticket descend tout en bas ; elle revient dès qu'on remonte un peu.
@@ -1257,7 +1259,7 @@ if (typeof module !== 'undefined') module.exports = WTEngine;
 <script>
 {
 const KEY = 'wanaturf.v1';
-const APPVER = { v: '1.61', d: '2026-12-16' };
+const APPVER = { v: '1.62', d: '2026-12-16' };
 const dchipTxt = (c, on) => on ? t().cut + ' ' + cutTxt(c) : t().cut;
 const cutTxt = c => (c > 0 ? '−' : '') + Math.round(c * 100) + lc().pct;
 const CLOTH = [['#D7263D','#fff'],['#F2F2EE','#111'],['#1F5FBF','#fff'],['#F6D02F','#111'],['#1E8A4C','#fff'],['#141414','#F6D02F'],['#F28C28','#111'],['#F4A6C1','#111'],['#2BB3B1','#111'],['#6B3FA0','#fff'],['#A3A8AE','#6E0B1C'],['#B5D334','#111'],['#7A4A2A','#fff'],['#7B1E3A','#F6D02F'],['#C8B88A','#111'],['#8EC5F0','#7A0F22'],['#22337A','#fff'],['#1F4D2B','#F6D02F'],['#3B5BDB','#fff'],['#D4A017','#111']];

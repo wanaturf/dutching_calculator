@@ -1181,7 +1181,7 @@ if (typeof module !== 'undefined') module.exports = WTEngine;
 <script>
 {
 const KEY = 'wanaturf.v1';
-const APPVER = { v: '1.52', d: '2026-12-16' };
+const APPVER = { v: '1.53', d: '2026-12-16' };
 const dchipTxt = (c, on) => on ? t().cut + ' ' + cutTxt(c) : t().cut;
 const cutTxt = c => (c > 0 ? '−' : '') + Math.round(c * 100) + lc().pct;
 const CLOTH = [['#D7263D','#fff'],['#F2F2EE','#111'],['#1F5FBF','#fff'],['#F6D02F','#111'],['#1E8A4C','#fff'],['#141414','#F6D02F'],['#F28C28','#111'],['#F4A6C1','#111'],['#2BB3B1','#111'],['#6B3FA0','#fff'],['#A3A8AE','#6E0B1C'],['#B5D334','#111'],['#7A4A2A','#fff'],['#7B1E3A','#F6D02F'],['#C8B88A','#111'],['#8EC5F0','#7A0F22'],['#22337A','#fff'],['#1F4D2B','#F6D02F'],['#3B5BDB','#fff'],['#D4A017','#111']];
@@ -3819,14 +3819,14 @@ let vcRec = null, vcOn = false, vcRes = null, vcErr = '';
 const VT = () => VC_TX[S.lang] || VC_TX.en;
 /* 1.47 : fenêtre centrée, exemples courts en pastilles, aide repliée, bouton Annuler */
 const VC_UI = {
-  fr: { hintT: 'Pilote toute l’appli à la voix', hintS: 'Touche le micro et dis : ', reload: 'Actualiser', rows: c => (c.op === 'add' ? '+' : c.op === 'rm' ? '−' : '') + c.n + (c.n > 1 ? ' lignes' : ' ligne'), help: 'Que puis-je dire ?', cancel: 'Annuler', chips: ['remboursé', 'décote 30'] },
-  en: { hintT: 'Control the whole app by voice', hintS: 'Tap the mic and say: ', reload: 'Refresh', rows: c => (c.op === 'add' ? '+' : c.op === 'rm' ? '−' : '') + c.n + (c.n > 1 ? ' rows' : ' row'), help: 'What can I say?', cancel: 'Cancel', chips: ['refund', 'cut 30'] },
-  de: { hintT: 'Steuere die ganze App per Stimme', hintS: 'Tippe aufs Mikrofon und sag: ', reload: 'Aktualisieren', rows: c => (c.op === 'add' ? '+' : c.op === 'rm' ? '−' : '') + c.n + (c.n > 1 ? ' Zeilen' : ' Zeile'), help: 'Was kann ich sagen?', cancel: 'Abbrechen', chips: ['erstattet', 'Abzug 30'] },
-  it: { hintT: 'Comanda tutta l’app con la voce', hintS: 'Tocca il microfono e di’: ', reload: 'Aggiorna', rows: c => (c.op === 'add' ? '+' : c.op === 'rm' ? '−' : '') + c.n + (c.n > 1 ? ' righe' : ' riga'), help: 'Cosa posso dire?', cancel: 'Annulla', chips: ['rimborsato', 'riduzione 30'] },
-  es: { hintT: 'Controla toda la app con la voz', hintS: 'Toca el micrófono y di: ', reload: 'Actualizar', rows: c => (c.op === 'add' ? '+' : c.op === 'rm' ? '−' : '') + c.n + (c.n > 1 ? ' filas' : ' fila'), help: '¿Qué puedo decir?', cancel: 'Cancelar', chips: ['reembolsado', 'reducción 30'] },
-  sv: { hintT: 'Styr hela appen med rösten', hintS: 'Tryck på mikrofonen och säg: ', reload: 'Uppdatera', rows: c => (c.op === 'add' ? '+' : c.op === 'rm' ? '−' : '') + c.n + (c.n > 1 ? ' rader' : ' rad'), help: 'Vad kan jag säga?', cancel: 'Avbryt', chips: ['återbetald', 'avdrag 30'] },
-  nb: { hintT: 'Styr hele appen med stemmen', hintS: 'Trykk på mikrofonen og si: ', reload: 'Oppdater', rows: c => (c.op === 'add' ? '+' : c.op === 'rm' ? '−' : '') + c.n + (c.n > 1 ? ' rader' : ' rad'), help: 'Hva kan jeg si?', cancel: 'Avbryt', chips: ['refundert', 'fradrag 30'] },
-  zh: { hintT: '用聲音操控整個應用程式', hintS: '按咪高峰，然後說：', reload: '重新整理', rows: c => (c.op === 'add' ? '+' : c.op === 'rm' ? '−' : '') + c.n + ' 行', help: '可以說甚麼？', cancel: '取消', chips: ['退款', '扣減 30'] }
+  fr: { kbd: 'Utilise le micro de ton clavier : touche le texte ci-dessous, puis 🎤 sur le clavier.', hintT: 'Pilote toute l’appli à la voix', hintS: 'Touche le micro et dis : ', reload: 'Actualiser', rows: c => (c.op === 'add' ? '+' : c.op === 'rm' ? '−' : '') + c.n + (c.n > 1 ? ' lignes' : ' ligne'), help: 'Que puis-je dire ?', cancel: 'Annuler', chips: ['remboursé', 'décote 30'] },
+  en: { kbd: 'Use your keyboard’s mic: tap the text below, then 🎤 on the keyboard.', hintT: 'Control the whole app by voice', hintS: 'Tap the mic and say: ', reload: 'Refresh', rows: c => (c.op === 'add' ? '+' : c.op === 'rm' ? '−' : '') + c.n + (c.n > 1 ? ' rows' : ' row'), help: 'What can I say?', cancel: 'Cancel', chips: ['refund', 'cut 30'] },
+  de: { kbd: 'Nutze das Mikrofon deiner Tastatur: Tippe auf den Text unten, dann auf 🎤.', hintT: 'Steuere die ganze App per Stimme', hintS: 'Tippe aufs Mikrofon und sag: ', reload: 'Aktualisieren', rows: c => (c.op === 'add' ? '+' : c.op === 'rm' ? '−' : '') + c.n + (c.n > 1 ? ' Zeilen' : ' Zeile'), help: 'Was kann ich sagen?', cancel: 'Abbrechen', chips: ['erstattet', 'Abzug 30'] },
+  it: { kbd: 'Usa il microfono della tastiera: tocca il testo qui sotto, poi 🎤 sulla tastiera.', hintT: 'Comanda tutta l’app con la voce', hintS: 'Tocca il microfono e di’: ', reload: 'Aggiorna', rows: c => (c.op === 'add' ? '+' : c.op === 'rm' ? '−' : '') + c.n + (c.n > 1 ? ' righe' : ' riga'), help: 'Cosa posso dire?', cancel: 'Annulla', chips: ['rimborsato', 'riduzione 30'] },
+  es: { kbd: 'Usa el micrófono del teclado: toca el texto de abajo y luego 🎤 en el teclado.', hintT: 'Controla toda la app con la voz', hintS: 'Toca el micrófono y di: ', reload: 'Actualizar', rows: c => (c.op === 'add' ? '+' : c.op === 'rm' ? '−' : '') + c.n + (c.n > 1 ? ' filas' : ' fila'), help: '¿Qué puedo decir?', cancel: 'Cancelar', chips: ['reembolsado', 'reducción 30'] },
+  sv: { kbd: 'Använd tangentbordets mikrofon: tryck på texten nedan och sedan på 🎤.', hintT: 'Styr hela appen med rösten', hintS: 'Tryck på mikrofonen och säg: ', reload: 'Uppdatera', rows: c => (c.op === 'add' ? '+' : c.op === 'rm' ? '−' : '') + c.n + (c.n > 1 ? ' rader' : ' rad'), help: 'Vad kan jag säga?', cancel: 'Avbryt', chips: ['återbetald', 'avdrag 30'] },
+  nb: { kbd: 'Bruk mikrofonen på tastaturet: trykk på teksten under, så på 🎤.', hintT: 'Styr hele appen med stemmen', hintS: 'Trykk på mikrofonen og si: ', reload: 'Oppdater', rows: c => (c.op === 'add' ? '+' : c.op === 'rm' ? '−' : '') + c.n + (c.n > 1 ? ' rader' : ' rad'), help: 'Hva kan jeg si?', cancel: 'Avbryt', chips: ['refundert', 'fradrag 30'] },
+  zh: { kbd: '請用鍵盤的咪高峰：按下面的文字，再按鍵盤上的 🎤。', hintT: '用聲音操控整個應用程式', hintS: '按咪高峰，然後說：', reload: '重新整理', rows: c => (c.op === 'add' ? '+' : c.op === 'rm' ? '−' : '') + c.n + ' 行', help: '可以說甚麼？', cancel: '取消', chips: ['退款', '扣減 30'] }
 };
 const VU = () => VC_UI[S.lang] || VC_UI.en;
 function vcLang() {
@@ -3851,11 +3851,22 @@ function vcStart() {
   vcErr = '';
   const r = new SR(); vcRec = r;
   r.lang = vcLang(); r.interimResults = true; r.continuous = false; r.maxAlternatives = 1;
-  r.onstart = () => { vcOn = true; vcPaintMic(); vcMsg(V.listen); };
+  /* 1.53 (sécurité iPhone, accord d'Arnaud) : si la dictée du navigateur ne démarre pas (souvent dans l'appli installée sur iPhone),
+     on passe au micro du clavier : message, et le texte prend le focus pour ouvrir le clavier */
+  let started = false;
+  clearTimeout(vcWatch); vcWatch = setTimeout(() => { if (started || vcRec !== r) return; r.onerror = r.onend = r.onresult = null; vcRec = null; try { r.abort(); } catch (e) {} vcKbd(); }, 3000);
+  r.onstart = () => { started = true; clearTimeout(vcWatch); vcOn = true; vcPaintMic(); vcMsg(V.listen); };
   r.onresult = e => { let s = ''; for (let i = 0; i < e.results.length; i++) s += e.results[i][0].transcript; $('vcText').value = s.trim(); vcShow(); };
-  r.onerror = e => { vcErr = e.error; vcMsg(e.error === 'not-allowed' ? V.denied : e.error === 'service-not-allowed' || e.error === 'language-not-supported' ? V.none : e.error === 'no-speech' ? V.silent : e.error === 'network' ? V.offline : e.error === 'aborted' ? V.again : V.fail, e.error !== 'aborted'); };
+  r.onerror = e => { vcErr = e.error; clearTimeout(vcWatch); if (!['no-speech', 'aborted'].includes(e.error)) { vcKbd(e.error === 'not-allowed' ? V.denied : e.error === 'network' ? V.offline : ''); return; } vcMsg(e.error === 'not-allowed' ? V.denied : e.error === 'service-not-allowed' || e.error === 'language-not-supported' ? V.none : e.error === 'no-speech' ? V.silent : e.error === 'network' ? V.offline : e.error === 'aborted' ? V.again : V.fail, e.error !== 'aborted'); };
   r.onend = () => { vcOn = false; vcPaintMic(); if (!vcErr) vcMsg(V.again); if (vcRec === r) vcRec = null; };
-  try { r.start(); } catch (e) { vcMsg(V.fail, true); }
+  try { r.start(); } catch (e) { clearTimeout(vcWatch); vcKbd(); }
+}
+let vcWatch = 0;
+function vcKbd(first) {  // passer au micro du clavier
+  vcOn = false; vcPaintMic();
+  vcMsg((first ? first + ' ' : '') + VU().kbd, !!first);
+  $('vcSt').classList.add('kbd');
+  try { const ta = $('vcText'); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } catch (e) {}
 }
 function vcStop() { try { if (vcRec) vcRec.stop(); } catch (e) {} }
 /* lignes déjà à l'écran visées par une phrase sans cote (« numéro 5 remboursé ») */
@@ -3914,12 +3925,13 @@ function openVoice(e) {
   $('vcCancel').textContent = U.cancel;
   vcShow(); vcPaintMic();
   $('scrim').hidden = false; $('voiceSheet').hidden = false;
-  if (SR && navigator.onLine) vcStart(); else { vcMsg(SR ? V.offline : V.none, true); }
+  $('vcSt').classList.remove('kbd');
+  if (SR && navigator.onLine) vcStart(); else vcKbd(SR ? V.offline : '');
 }
 function closeVoice() {
   if ($('voiceSheet').hidden) return;
   try { if (vcRec) vcRec.abort(); } catch (e) {}
-  vcOn = false; $('voiceSheet').hidden = true; $('scrim').hidden = true;
+  clearTimeout(vcWatch); vcOn = false; $('voiceSheet').hidden = true; $('scrim').hidden = true;
   (vcFrom || $('voiceBtn')).focus({ preventScroll: true });
 }
 function vcFill() {

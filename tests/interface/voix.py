@@ -109,6 +109,43 @@ CASES2 = [
   ('number 3 actually refund, remove number 5', 'turf', 'tenth', 'en', {'rows': [('3', '', True, None)], 'del': ['5'], 'edit': True}),
   ('clear the list', 'turf', 'tenth', 'en', {'rows': [], 'clear': True}),
 ]
+# 1.67 : commandes de toute l'appli (phrase, volet, langue, commandes attendues [(clé, valeur)], lignes attendues)
+CMDS = [
+  ('ouvre les mentions légales', 'turf', 'fr', [('legal', True)], []),
+  ('jeu responsable', 'turf', 'fr', [('rg', True)], []),
+  ("installe l'appli", 'turf', 'fr', [('install', True)], []),
+  ('comment ça marche ?', 'turf', 'fr', [('tour', True)], []),
+  ('détail des gains', 'turf', 'fr', [('win', True)], []),
+  ('passe en mode sombre', 'turf', 'fr', [('theme', 'dark')], []),
+  ('thème système', 'turf', 'fr', [('theme', 'system')], []),
+  ('passe en anglais', 'turf', 'fr', [('lang', 'en')], []),
+  ('monnaie en livres', 'turf', 'fr', [('cur', 'GBP')], []),
+  ('devise dollars de Hong Kong', 'turf', 'fr', [('cur', 'HKD')], []),
+  ('cotes au centième', 'turf', 'fr', [('fmt', 'hundredth')], []),
+  ('arrondi à 10 centimes', 'turf', 'fr', [('rnd', 'mid')], []),
+  ("arrondi à l'euro", 'turf', 'fr', [('rnd', 'big')], []),
+  ('mise minimale de 2,5 euros', 'turf', 'fr', [('min', '2.5')], []),
+  ('sans mise minimale', 'turf', 'fr', [('min', '')], []),
+  ('trie par cote', 'turf', 'fr', [('sort', 'odds')], []),
+  ('range les chevaux par numéro', 'turf', 'fr', [('sort', 'num')], []),
+  ('trie par nom', 'sport', 'fr', [('sort', 'name')], []),
+  ('verrouille la mise du 3 à 20', 'turf', 'fr', [('lock', {'lab': '3', 'amt': 20})], []),
+  ('déverrouille la mise', 'turf', 'fr', [('unlock', True)], []),
+  ('copie la mise du 7', 'turf', 'fr', [('copy', {'lab': '7'})], []),
+  ('région Royaume-Uni', 'turf', 'fr', [('reg', 'GB')], []),
+  ('désactive les statistiques anonymes', 'turf', 'fr', [('stats', False)], []),
+  ('statistiques anonymes', 'turf', 'fr', [('stats', 'open')], []),
+  ('numéro 3 à 4,5 numéro 7 à 8 mise minimale 2 mise 100 et trie par cote', 'turf', 'fr', [('min', '2'), ('sort', 'odds')], [('3', '4,5'), ('7', '8')]),
+  ('PSG 2,10 nul 3,40 verrouille PSG à 20', 'sport', 'fr', [('lock', {'lab': 'PSG', 'amt': 20})], [('PSG', '2,10'), ('Nul', '3,40')]),
+  ('switch to dark mode', 'turf', 'en', [('theme', 'dark')], []),
+  ('sort by odds', 'turf', 'en', [('sort', 'odds')], []),
+  ('lock number 3 at 20', 'turf', 'en', [('lock', {'lab': '3', 'amt': 20})], []),
+  ('open the legal notice', 'turf', 'en', [('legal', True)], []),
+  ('turn off analytics', 'turf', 'en', [('stats', False)], []),
+  # sans commande : rien ne doit être pris pour une commande
+  ('numéro 3 à 4,5 numéro 7 à 8 mise 100 euros', 'turf', 'fr', [], [('3', '4,5'), ('7', '8')]),
+  ('PSG 2,10 nul 3,40 France 3,60', 'sport', 'fr', [], [('PSG', '2,10'), ('Nul', '3,40'), ('France', '3,60')]),
+]
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=os.environ.get('CHROME_PATH', '/opt/pw-browsers/chromium'))
     def page(locale='fr-FR', w=390, h=844, scheme='dark', store=None):
@@ -138,6 +175,11 @@ with sync_playwright() as p:
             if k != 'rows': got[k] = r.get(k)
         ok = all((got[k] == exp[k]) if k != 'rows' else (got['rows'] == [tuple(x) for x in exp['rows']]) for k in exp)
         check(f'« {txt} »', ok, json.dumps(r, ensure_ascii=False))
+    for txt, vol, lang, cmds, rows in CMDS:
+        r = pg.evaluate("([t, v, l]) => window.__parseVoice(t, { vol: v, fmt: v === 'sport' ? 'hundredth' : 'tenth', lang: l })", [txt, vol, lang])
+        got = [(c['k'], c['v']) for c in r['cmds']]
+        gr = [(x['lab'], x['odds']) for x in r['rows']]
+        check(f'commande « {txt} »', got == cmds and gr == rows and not r['miss'], json.dumps(r, ensure_ascii=False))
     # phrase sans cote : modifie la liste à l'écran, ne la remplace pas
     pg2 = page(w=390)
     pg2.evaluate("document.querySelector('#tabbar button[data-vol=turf]').click()"); pg2.wait_for_timeout(100)
@@ -186,6 +228,40 @@ with sync_playwright() as p:
     st = pg2.evaluate("() => { const s = JSON.parse(localStorage.getItem('wanaturf.v1')); return s.vols[s.vol].rows.map(r => r.name); }")
     check('Marseille devient OM et partage', st[2] == 'OM' and pg2.is_visible('#shareDlg'), st)
     check('sans erreur (corrections)', not pg2._errs, pg2._errs)
+    # 1.67 : la dictée pilote toute l'appli (réglages, panneaux, verrou, tri, statistiques)
+    pg3 = page(w=390)
+    pg3.evaluate("document.querySelector('#tabbar button[data-vol=turf]').click()"); pg3.wait_for_timeout(100)
+    def say3(t, wait=300):
+        pg3.click('#voiceTab'); pg3.wait_for_timeout(150); pg3.fill('#vcText', t); pg3.wait_for_timeout(80); pg3.click('#vcGo'); pg3.wait_for_timeout(wait)
+        return pg3.evaluate("() => { const s = JSON.parse(localStorage.getItem('wanaturf.v1')); const v = s.vols[s.vol]; return { s, v, rows: v.rows.map(r => [r.num, r.odds, !!r.manual, r.manualStake]) }; }")
+    st = say3('numéro 3 à 4,5, numéro 5 à 2,5, numéro 7 à 8, mise 100')
+    st = say3('mode clair')
+    check('voix : mode clair', st['s']['theme'] == 'light' and pg3.evaluate("document.documentElement.dataset.mode") == 'light', st['s']['theme'])
+    st = say3('passe en anglais'); check('voix : anglais', st['s']['lang'] == 'en', st['s']['lang'])
+    st = say3('switch to French'); check('voix : retour en français', st['s']['lang'] == 'fr', st['s']['lang'])
+    st = say3('monnaie en livres'); check('voix : monnaie £', st['s']['cur'] == 'GBP', st['s']['cur'])
+    st = say3("arrondi à l'euro"); check('voix : arrondi', st['v']['rnd'] == 'big', st['v'].get('rnd'))
+    st = say3('mise minimale 2'); check('voix : mise minimale', st['v']['minStake'] == '2', st['v'].get('minStake'))
+    st = say3('trie par cote'); check('voix : trie par cote', [r[0] for r in st['rows'][:3]] == ['5', '3', '7'], st['rows'])
+    st = say3('verrouille le 3 à 20'); lk = [r for r in st['rows'] if r[2]]
+    check('voix : verrouille le 3 à 20', lk == [['3', '4,5', True, '20']], st['rows'])
+    st = say3('déverrouille'); check('voix : déverrouille', not any(r[2] for r in st['rows']), st['rows'])
+    st = say3('désactive les statistiques'); check('voix : statistiques coupées', pg3.evaluate("localStorage.getItem('wanaturf.stats')") == '0')
+    st = say3('région Royaume-Uni'); check('voix : région', st['s']['reg'] == 'GB', st['s'].get('reg'))
+    st = say3('passe en français'); st = say3('cotes au dixième')
+    for t, sel in (('mentions légales', '#lgSheet'), ('jeu responsable', '#rgSheet'), ('détail des gains', '#winDlg'), ('mise minimale', '#sheet')):
+        say3(t, 450); check(f'voix : {t} ouvre {sel}', pg3.is_visible(sel), '')
+        if shots and sel == '#lgSheet': pg3.screenshot(path=f'{shots}/voix-mentions-390.png')
+        pg3.keyboard.press('Escape'); pg3.wait_for_timeout(150)
+        pg3.evaluate("['lgSheet','rgSheet','winDlg','sheet','regSheet'].forEach(i => { const e = document.getElementById(i); if (e) e.hidden = true; }); document.getElementById('scrim').hidden = true")
+    say3('comment ça marche', 450); check('voix : présentation', pg3.is_visible('#tour'), '')
+    pg3.evaluate("document.getElementById('tourSkip').click()"); pg3.wait_for_timeout(200)
+    pg3.click('#voiceTab'); pg3.wait_for_timeout(150); pg3.fill('#vcText', 'mode sombre, passe en anglais, verrouille le 7 à 15'); pg3.wait_for_timeout(80)
+    chips = pg3.eval_on_selector_all('#vcList li', 'l => l.map(x => x.textContent)')
+    check('aperçu des commandes', len(chips) == 3, chips)
+    if shots: pg3.screenshot(path=f'{shots}/voix-commandes-390.png')
+    pg3.click('#vcCancel')
+    check('sans erreur (commandes)', not pg3._errs, pg3._errs)
     # panneau : sans reconnaissance vocale (Chromium sans micro) on tape la phrase, puis « Remplir la liste »
     for w, h, scheme in ((360, 740, 'dark'), (390, 844, 'light'), (1024, 768, 'dark'), (1440, 900, 'light')):
         pg = page(w=w, h=h, scheme=scheme)

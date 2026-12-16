@@ -30,7 +30,10 @@ with sync_playwright() as p:
         pg.evaluate("document.activeElement.blur()"); pg.wait_for_timeout(150)
         k = f'{w}-{sch}'; sy = pg.evaluate('scrollY')
         drag(pg, 'stake', 0.3); res[k + ' petit glissement: reste Mise fixe'] = mode(pg) == 'stake'
-        drag(pg, 'stake', 0.75, f'{out}/{k}-pendant.png'); res[k + ' glissement: Gain visé'] = mode(pg) == 'target'
+        pg.evaluate("window.T=[];window.TR=true;(function f(){const r=document.querySelector('#modeSeg .knob').getBoundingClientRect();T.push(r.left+r.top);TR&&requestAnimationFrame(f)})()")
+        drag(pg, 'stake', 0.75, f'{out}/{k}-pendant.png'); t = pg.evaluate('TR=false;T')
+        res[k + ' pas de retour en arrière (1.53)'] = all(b >= a - 1 for a, b in zip(t, t[1:]))
+        res[k + ' glissement: Gain visé'] = mode(pg) == 'target'
         res[k + ' pastille sous Gain visé'] = pg.evaluate("(()=>{const k=document.querySelector('#modeSeg .knob').getBoundingClientRect(),b=document.querySelector('#modeSeg button[data-mode=target]').getBoundingClientRect();return Math.abs(k.top-b.top)<1&&Math.abs(k.left-b.left)<1})()")
         drag(pg, 'stake', 0.9); res[k + ' glisser depuis l\'autre choix: rien'] = mode(pg) == 'target'
         pg.click('#modeSeg button[data-mode=stake]'); pg.wait_for_timeout(300); res[k + ' toucher marche'] = mode(pg) == 'stake'

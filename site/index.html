@@ -189,8 +189,8 @@ html.locked #modeSeg,html.locked .fld.grow,html.locked #tAmt .box{display:none}
 #modeSeg button{position:relative;z-index:1;transition:color .15s}
 #modeSeg button[aria-pressed=true]{background:none;box-shadow:none}
 #modeSeg.drag .knob{transition:none}
-#modeSeg.drag button[aria-pressed=true]{color:var(--muted);font-weight:500}
-#modeSeg.drag:not(.over) button[aria-pressed=true],#modeSeg.drag.over button[aria-pressed=false]{color:#1A1405;font-weight:600}
+#modeSeg.drag button[aria-pressed=true]{color:var(--muted)}
+#modeSeg.drag:not(.over) button[aria-pressed=true],#modeSeg.drag.over button[aria-pressed=false]{color:#1A1405}
 :root[data-mode=light] #modeSeg .knob{background:var(--sel);box-shadow:inset 0 0 0 1.5px var(--gold)}
 :root[data-mode=light] #modeSeg.drag:not(.over) button[aria-pressed=true],:root[data-mode=light] #modeSeg.drag.over button[aria-pressed=false]{color:#08112C}
 .t-mode #modeSeg .knob{border-radius:15px}
@@ -1182,7 +1182,7 @@ if (typeof module !== 'undefined') module.exports = WTEngine;
 <script>
 {
 const KEY = 'wanaturf.v1';
-const APPVER = { v: '1.52', d: '2026-12-16' };
+const APPVER = { v: '1.53', d: '2026-12-16' };
 const dchipTxt = (c, on) => on ? t().cut + ' ' + cutTxt(c) : t().cut;
 const cutTxt = c => (c > 0 ? '−' : '') + Math.round(c * 100) + lc().pct;
 const CLOTH = [['#D7263D','#fff'],['#F2F2EE','#111'],['#1F5FBF','#fff'],['#F6D02F','#111'],['#1E8A4C','#fff'],['#141414','#F6D02F'],['#F28C28','#111'],['#F4A6C1','#111'],['#2BB3B1','#111'],['#6B3FA0','#fff'],['#A3A8AE','#6E0B1C'],['#B5D334','#111'],['#7A4A2A','#fff'],['#7B1E3A','#F6D02F'],['#C8B88A','#111'],['#8EC5F0','#7A0F22'],['#22337A','#fff'],['#1F4D2B','#F6D02F'],['#3B5BDB','#fff'],['#D4A017','#111']];
@@ -2762,7 +2762,9 @@ let segNoClick = 0;
   const seg = $('modeSeg'), knob = document.createElement('i');
   knob.className = 'knob'; knob.setAttribute('aria-hidden', 'true'); seg.prepend(knob);
   const btn = m => seg.querySelector(`button[data-mode="${m}"]`);
-  const place = () => { const b = btn(S.mode); if (!b || !b.offsetWidth) return; knob.style.cssText = `left:${b.offsetLeft}px;top:${b.offsetTop}px;width:${b.offsetWidth}px;height:${b.offsetHeight}px`; };
+  // (1.53) ne touche pas au décalage du doigt : avant, réécrire tout le style effaçait le translate en plein glissement, la pastille
+  // revenait d'un coup à son point de départ au passage de la moitié (l'« effet rebond » vu par Arnaud)
+  const place = () => { const b = btn(S.mode); if (!b || !b.offsetWidth) return; Object.assign(knob.style, { left: b.offsetLeft + 'px', top: b.offsetTop + 'px', width: b.offsetWidth + 'px', height: b.offsetHeight + 'px' }); };
   new ResizeObserver(place).observe(seg);
   new MutationObserver(place).observe(seg, { subtree: true, attributes: true, attributeFilter: ['aria-pressed'] });
   let d = null;

@@ -1,4 +1,4 @@
-# 1.73 : volets affichés (les deux, Sport seul, Turf seul), ordre (volet de la région en premier, « Inverser »), réouverture sur le dernier volet.
+# 1.73 : ordre des volets (celui de la région en premier, ou « Volet en premier » dans les Réglages), réouverture sur le dernier volet.
 # Usage : python tests/interface/volets.py site [dossier_captures]
 import os, sys, json, threading, http.server, functools
 from playwright.sync_api import sync_playwright
@@ -46,49 +46,32 @@ with sync_playwright() as p:
     pg.click('#tabbar [data-vol=turf]'); pg.wait_for_timeout(150); reload(pg)
     check('rouvre sur le dernier volet (Turf)', vol(pg) == 'turf', vol(pg))
     check('ordre inchangé après changement de volet', pg.evaluate(ORDER) == ['sport', 'turf'], pg.evaluate(ORDER))
-    # 4. Inverser
+    # 4. « Volet en premier » dans les Réglages : Sport coché par défaut (région France)
     settings(pg, 390)
-    hint = pg.text_content('#vsHint')
-    check('ligne grise « Paris sportifs en premier · Inverser »', 'Paris sportifs en premier' in hint and 'Inverser' in hint, hint)
+    pr = lambda: pg.evaluate("[...document.querySelectorAll('#sheet [data-set=vfirst]')].filter(b => b.getAttribute('aria-pressed') === 'true').map(b => b.dataset.val)")
+    check('Réglages : Sport coché par défaut (France)', pr() == ['sport'], pr())
     if shots: pg.screenshot(path=f'{shots}/reglages-390-sombre.png')
-    pg.click('#vsSwap'); pg.wait_for_timeout(150)
-    check('après Inverser : « Paris hippiques en premier »', 'Paris hippiques en premier' in pg.text_content('#vsHint'), pg.text_content('#vsHint'))
-    close(pg); reload(pg)
-    check('Inverser : Turf en premier, gardé après rechargement', pg.evaluate(ORDER) == ['turf', 'sport'], pg.evaluate(ORDER))
-    settings(pg, 390); pg.click('#vsSwap'); pg.wait_for_timeout(100); close(pg)
-    check('Inverser deux fois : retour à Sport en premier', pg.evaluate(ORDER) == ['sport', 'turf'], pg.evaluate(ORDER))
-    # 5. Sport seulement : barre cachée, micro dans la barre Sélections, Turf impossible
-    settings(pg, 390); pg.click('#sheet [data-set=vshow][data-val=sport]'); pg.wait_for_timeout(150)
-    check('Sport seul : passe sur Sport', vol(pg) == 'sport', vol(pg))
-    check('ligne grise « Paris hippiques masqués »', 'Paris hippiques masqués' in pg.text_content('#vsHint'), pg.text_content('#vsHint'))
-    if shots: pg.screenshot(path=f'{shots}/reglages-sport-seul-390.png')
-    close(pg); pg.wait_for_timeout(200)
-    st = pg.evaluate("() => ({ bar: getComputedStyle(document.getElementById('tabbar')).display, mic: getComputedStyle(document.getElementById('voiceBtn')).display, nh: getComputedStyle(document.documentElement).getPropertyValue('--nh').trim(), tb: Math.round(innerHeight - document.getElementById('ticket').getBoundingClientRect().bottom) })")
-    st.update(pg.evaluate("() => ({ tabs: [...document.querySelectorAll('#tabbar [data-vol]')].filter(b => b.offsetWidth).length, tab: (r => Math.round(r.left + r.width / 2))(document.querySelector('#voiceTab .mc').getBoundingClientRect()), w: innerWidth })"))
-    check('Sport seul : barre du bas réduite au micro, centré', st['bar'] != 'none' and st['tabs'] == 0 and st['mic'] == 'none' and abs(st['tab'] - st['w'] / 2) <= 1, st)
-    if shots: pg.screenshot(path=f'{shots}/sport-seul-390-sombre.png')
+    pg.click('#sheet [data-set=vfirst][data-val=turf]'); pg.wait_for_timeout(150)
+    check('Turf choisi : coché', pr() == ['turf'], pr())
+    close(pg)
+    check('Turf en premier tout de suite', pg.evaluate(ORDER) == ['turf', 'sport'], pg.evaluate(ORDER))
+    if shots: pg.screenshot(path=f'{shots}/turf-en-premier-390-sombre.png')
     reload(pg)
-    check('Sport seul : gardé après rechargement', vol(pg) == 'sport' and pg.evaluate("document.documentElement.hasAttribute('data-one')"), vol(pg))
-    pg.click('#voiceTab'); pg.wait_for_timeout(200)
-    check('Sport seul : le micro ouvre la dictée', pg.evaluate("!document.getElementById('voiceSheet').hidden"))
-    pg.click('#vcCancel'); pg.wait_for_timeout(200)
-    # 6. Turf seulement : bascule sur Turf, la liste Sport est gardée
-    pg.fill('.rows .sel .odds >> nth=0', '2,5'); pg.dispatch_event('.rows .sel .odds >> nth=0', 'input'); pg.evaluate("document.activeElement.blur()")
-    settings(pg, 390); pg.click('#sheet [data-set=vshow][data-val=turf]'); pg.wait_for_timeout(150); close(pg)
-    check('Turf seul : passe sur Turf', vol(pg) == 'turf', vol(pg))
-    settings(pg, 390); pg.click('#sheet [data-set=vshow][data-val=both]'); pg.wait_for_timeout(150); close(pg)
-    pg.click('#tabbar [data-vol=sport]'); pg.wait_for_timeout(150)
-    check('Les deux : onglets revenus, liste Sport gardée', pg.evaluate("[...document.querySelectorAll('#tabbar [data-vol]')].every(b => b.offsetWidth)") and pg.input_value('.rows .sel .odds >> nth=0') == '2,5', pg.input_value('.rows .sel .odds >> nth=0'))
+    check('Turf en premier, gardé après rechargement (volet ouvert inchangé)', pg.evaluate(ORDER) == ['turf', 'sport'] and vol(pg) == 'turf', [pg.evaluate(ORDER), vol(pg)])
+    st = pg.evaluate("() => { const m = document.querySelector('#voiceTab .mc').getBoundingClientRect(); return Math.abs(m.left + m.width / 2 - innerWidth / 2) <= 1; }")
+    check('micro toujours au milieu en bas', st)
+    settings(pg, 390); pg.click('#sheet [data-set=vfirst][data-val=sport]'); pg.wait_for_timeout(100); close(pg)
+    check('retour à Sport en premier', pg.evaluate(ORDER) == ['sport', 'turf'], pg.evaluate(ORDER))
     check('sans erreur (téléphone)', not pg._errs, pg._errs)
     pg.close()
-    # 7. PC : un seul volet, plus d'onglets dans l'en-tête
+    # 5. PC : ordre des onglets de l'en-tête
     for w in (1024, 1440):
         pg = page(w=w, h=900, scheme='light')
-        settings(pg, w); pg.click('#sheet [data-set=vshow][data-val=turf]'); pg.wait_for_timeout(150)
+        settings(pg, w); pg.click('#sheet [data-set=vfirst][data-val=turf]'); pg.wait_for_timeout(150)
         if shots: pg.screenshot(path=f'{shots}/pc-{w}-reglages-clair.png')
         close(pg)
-        check(f'PC {w} : Turf seul, onglets cachés', vol(pg) == 'turf' and pg.evaluate("getComputedStyle(document.getElementById('tabbar')).display") == 'none')
-        if shots: pg.screenshot(path=f'{shots}/pc-{w}-turf-seul-clair.png')
+        check(f'PC {w} : Turf en premier dans l\'en-tête', pg.evaluate(ORDER) == ['turf', 'sport'], pg.evaluate(ORDER))
+        if shots: pg.screenshot(path=f'{shots}/pc-{w}-turf-en-premier-clair.png')
         check(f'sans erreur (PC {w})', not pg._errs, pg._errs)
         pg.close()
     # 8. Réglages : tiennent sans défiler à 360 × 740, rien ne déborde, dans les 8 langues

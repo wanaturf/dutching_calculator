@@ -53,5 +53,3 @@
 .sheet#sheet,.regsheet{top:50%;bottom:auto;transform:translate(-50%,-50%);width:420px;border:1px solid var(--line);border-radius:24px;padding:20px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
 #sheet .sh-about{display:none}
 }
-/* 1.73 : avec la ligne « Volets », les Réglages restent sans défilement dès 360 × 740 : lignes Volets et Apparence resserrées sur les écrans bas */
-@media(max-width:1023px) and (max-height:800px){#sheet{gap:10px}.sh-theme{padding-top:6px;padding-bottom:6px}.sh-theme .seg{height:38px}#sheet .sh-li{min-height:54px}}

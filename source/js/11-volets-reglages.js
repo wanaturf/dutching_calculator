@@ -26,27 +26,40 @@ $('lockTag').addEventListener('click', () => { const r = S.rows.find(x => x.manu
 $('modeSeg').addEventListener('click', e => {
   if (Date.now() < segNoClick) { e.preventDefault(); return; }  // le clic qui suit un glissement est ignoré
   const b = e.target.closest('button'); if (!b) return;
-  S.mode = b.dataset.mode; applyStatic(); update();
+  const from = $('modeSeg').querySelector('.knob').getBoundingClientRect();
+  S.mode = b.dataset.mode; applyStatic(); update(); segSlide(from);
 });
 /* Glisser la pastille dorée Mise fixe / Gain visé (1.52) : on peut aussi la faire glisser au doigt d'une position à l'autre, comme un
    interrupteur de téléphone. Le geste ne part que de la pastille elle-même et reste limité au bouton (touch-action:none) : il ne gêne ni
    le défilement ni les gestes sur les cartes. Seuil : la pastille doit dépasser la moitié du trajet, sinon elle revient à sa place.
    Le toucher reste possible. Sur téléphone les deux choix sont empilés (glissement vertical), sur PC côte à côte (horizontal). */
-let segNoClick = 0;
+let segNoClick = 0, segSlide = null;
 {
-  const seg = $('modeSeg'), knob = document.createElement('i');
+  const seg = $('modeSeg'), knob = document.createElement('i'); let d = null;
   knob.className = 'knob'; knob.setAttribute('aria-hidden', 'true'); seg.prepend(knob);
   const btn = m => seg.querySelector(`button[data-mode="${m}"]`);
-  // (1.53) ne touche pas au décalage du doigt : avant, réécrire tout le style effaçait le translate en plein glissement, la pastille
-  // revenait d'un coup à son point de départ au passage de la moitié (l'« effet rebond » vu par Arnaud)
-  const place = () => { const b = btn(S.mode); if (!b || !b.offsetWidth) return; Object.assign(knob.style, { left: b.offsetLeft + 'px', top: b.offsetTop + 'px', width: b.offsetWidth + 'px', height: b.offsetHeight + 'px' }); };
-  new ResizeObserver(place).observe(seg);
-  new MutationObserver(place).observe(seg, { subtree: true, attributes: true, attributeFilter: ['aria-pressed'] });
-  let d = null;
+  /* (1.54) Seul le translate est animé, jamais left/top : la pastille est posée d'un coup à sa nouvelle place, puis glisse depuis
+     l'endroit où on la voyait (technique « FLIP »). Avant, left/top (calculés par la page) et le translate (calculé à part par la carte
+     graphique) s'animaient en sens contraires : sur téléphone ils n'avançaient pas au même rythme, d'où le liseré qui tremblait à
+     l'arrivée. Positions exactes au centième de pixel (getBoundingClientRect), plus d'arrondi au pixel près (offsetTop). */
+  const spot = b => { const r = b.getBoundingClientRect(), q = seg.getBoundingClientRect(); return { x: r.left - q.left - seg.clientLeft, y: r.top - q.top - seg.clientTop, w: r.width, h: r.height }; };
+  const place = from => {
+    const b = btn(S.mode); if (!b || !b.offsetWidth || (d && d.moved)) return;
+    const p = spot(b);
+    Object.assign(knob.style, { left: p.x + 'px', top: p.y + 'px', width: p.w + 'px', height: p.h + 'px' });
+    if (!from) return;
+    const k = knob.getBoundingClientRect(); knob.style.transition = 'none'; knob.style.transform = '';
+    const n = knob.getBoundingClientRect(), dx = from.left - n.left, dy = from.top - n.top;
+    if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) { knob.style.transition = ''; return; }
+    knob.style.transform = `translate(${dx}px,${dy}px)`; void knob.offsetWidth;  // part d'où on la voyait…
+    knob.style.transition = ''; knob.style.transform = '';                           // …et glisse jusqu'à sa place
+  };
+  new ResizeObserver(() => place()).observe(seg);
+  new MutationObserver(() => place()).observe(seg, { subtree: true, attributes: true, attributeFilter: ['aria-pressed'] });
   seg.addEventListener('pointerdown', e => {
     const b = e.target.closest('button'); if (!b || b.dataset.mode !== S.mode || (e.pointerType === 'mouse' && e.button)) return;
     const o = btn(S.mode === 'target' ? 'stake' : 'target'), v = getComputedStyle(seg).flexDirection === 'column';
-    const span = v ? o.offsetTop - b.offsetTop : o.offsetLeft - b.offsetLeft;  // trajet signé vers l'autre choix
+    const span = v ? spot(o).y - spot(b).y : spot(o).x - spot(b).x;  // trajet signé vers l'autre choix
     d = { id: e.pointerId, v, span, x: e.clientX, y: e.clientY, moved: false, off: 0 };
   });
   seg.addEventListener('pointermove', e => {
@@ -61,11 +74,12 @@ let segNoClick = 0;
     if (!d || e.pointerId !== d.id) return;
     const g = d; d = null; if (!g.moved) return;
     segNoClick = Date.now() + 400;
-    const go = e.type === 'pointerup' && Math.abs(g.off) > Math.abs(g.span) / 2;
-    seg.classList.remove('drag', 'over'); knob.style.transform = '';
+    const go = e.type === 'pointerup' && Math.abs(g.off) > Math.abs(g.span) / 2, from = knob.getBoundingClientRect();
+    seg.classList.remove('drag', 'over');
     if (go) { S.mode = S.mode === 'target' ? 'stake' : 'target'; applyStatic(); update(); }
-    place();
+    place(from);
   };
+  segSlide = place;
   seg.addEventListener('pointerup', end); seg.addEventListener('pointercancel', end);
 }
 $('amount').addEventListener('input', e => { if (S.mode === 'target') S.target = e.target.value; else S.total = e.target.value; update(); });

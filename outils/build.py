@@ -17,8 +17,8 @@ import re
 import shutil
 from pathlib import Path
 
-VERSION = '1.73'
-DATE = '2026-12-16'  # format AAAA-MM-JJ, affiché « 14/12/2026 » dans l'appli
+VERSION = '1.74'
+DATE = '2026-12-16'
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / 'source'

@@ -24,7 +24,8 @@
 @font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/barlow-condensed-latin-700-normal.woff2) format('woff2')}</style>
 <script>try{var ua=navigator.userAgent;if(!(/iphone|ipad|ipod|android/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)))document.documentElement.classList.add('nosplash')}catch(e){}
 try{(function(){var d=document.documentElement,sc=window.screen,mq=window.matchMedia;function f(){var tch=(navigator.maxTouchPoints||0)>0||(mq&&mq('(pointer:coarse)').matches),phone=tch&&Math.min(sc.width,sc.height)<600,t=sc.orientation&&sc.orientation.type,land=t?t.indexOf('landscape')===0:(typeof window.orientation==='number'?Math.abs(window.orientation)===90:sc.width>sc.height);d.classList.toggle('turn',!!(phone&&land))}f();window.addEventListener('resize',f);window.addEventListener('orientationchange',f);if(sc.orientation&&sc.orientation.addEventListener)sc.orientation.addEventListener('change',f)})()}catch(e){}
-try{var s=JSON.parse(localStorage.getItem('wanaturf.v1')||'{}');document.documentElement.dataset.mode=s.theme==='light'||s.theme==='dark'?s.theme:(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=document.documentElement.dataset.mode==='light'?'#E6EAF2':'#08112C';var H={fr:'fr',en:'en',de:'de',it:'it',es:'es',sv:'sv',nb:'nb',zh:'zh-HK'},M={nn:'nb',no:'nb',yue:'zh'},g=s.lang;if(!H[g]){g=String((navigator.languages&&navigator.languages[0])||navigator.language||'fr').split(/[-_]/)[0].toLowerCase();g=M[g]||g;if(!H[g])g=s.lang?'fr':'en'}document.documentElement.lang=H[g];document.documentElement.dataset.vol=s.vol==='sport'?'sport':'turf'}catch(e){}</script>
+try{if(window.self!==window.top)document.documentElement.classList.add('embed','nosplash')}catch(e){document.documentElement.classList.add('embed','nosplash')}
+try{var s=JSON.parse(localStorage.getItem('wanaturf.v1')||'{}');document.documentElement.dataset.mode=s.theme==='light'||s.theme==='dark'?s.theme:(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');if(document.documentElement.classList.contains('embed')){var st=localStorage.getItem('equilibet.site.theme');if(st==='light'||st==='dark')document.documentElement.dataset.mode=st}var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=document.documentElement.dataset.mode==='light'?'#E6EAF2':'#08112C';var H={fr:'fr',en:'en',de:'de',it:'it',es:'es',sv:'sv',nb:'nb',zh:'zh-HK'},M={nn:'nb',no:'nb',yue:'zh'},g=s.lang;if(!H[g]){g=String((navigator.languages&&navigator.languages[0])||navigator.language||'fr').split(/[-_]/)[0].toLowerCase();g=M[g]||g;if(!H[g])g=s.lang?'fr':'en'}document.documentElement.lang=H[g];document.documentElement.dataset.vol=s.vol==='sport'?'sport':'turf'}catch(e){}</script>
 <style>
 :root{--bet:#F2F4F8;--wcg:var(--gink);--bg:#08112C;--card:#0F1B3E;--field:#16264F;--line:#24345E;--ink:#EEF1F8;--muted:#9AA7C7;--gold:#D3B34C;--gink:#E3C66C;--pos:#5FD49B;--neg:#FF8A80;--negbg:rgba(255,138,128,.13);--sel:#2A3040;--ring:rgba(255,255,255,.16);--tbg:#0F1B3E;--tink:#EEF1F8;--tmuted:#9AA7C7;--tline:#24345E;--tpos:#5FD49B;--tneg:#FF8A80;--grad:linear-gradient(90deg,#D3B34C,#F2E3BB);--logo:#E2C46E;--word:#E2C46E;--warn:#F0A030;color-scheme:dark}
 :root[data-mode=light]{--bet:var(--gink);--bg:#F1F3F8;--card:#FFFFFF;--field:#F7F7F8;--line:#DDE2EC;--ink:#08112C;--muted:#55607E;--gold:#C9A640;--gink:#8A6A10;--pos:#157548;--neg:#C62828;--negbg:#FDECEC;--sel:#FAF3DE;--ring:rgba(8,17,44,.14);--tbg:#FFFFFF;--tink:#08112C;--tmuted:#55607E;--tline:#DDE2EC;--tpos:#157548;--tneg:#C62828;--logo:#B08A2A;--word:#08112C;--warn:#B86A00;color-scheme:light}
@@ -229,20 +230,6 @@ html.locked #modeSeg,html.locked .fld.grow,html.locked #tAmt .box{display:none}
 :root[data-mode=light] .seg.glide .knob{background:var(--sel);box-shadow:inset 0 0 0 1.5px var(--gold)}
 :root[data-mode=light] .seg.glide.drag button.hot,:root[data-mode=light] .seg.glide.drag button.hot[aria-pressed]{color:#08112C}
 </style>
-<section class="set" aria-labelledby="amountLabel">
-  <button type="button" class="lockTag" id="lockTag" hidden></button><div class="seg" role="group" id="modeSeg"><button type="button" data-mode="stake" data-t="fixed">Fixed stake</button><button type="button" data-mode="target"><span class="lw" data-t="target">Target profit</span><span class="ls" data-t="tTgt">Target profit</span></button></div>
-  <div class="fields">
-    <div class="fld grow">
-      <label for="amount" id="amountLabel">Total stake</label>
-      <div class="box"><span class="sym pre">€</span><input id="amount" inputmode="decimal" autocomplete="off" enterkeyhint="done"><span class="sym post">€</span></div>
-    </div>
-    <p class="tgt-total" id="amountHint" hidden><span id="amountHintLbl"></span><b id="amountHintVal"></b></p>
-    <div class="fld comm">
-      <div class="lbrow"><label for="rate" data-t="commission">Commission</label><button type="button" class="sw" id="commOn"><span><i></i></span></button></div>
-      <div class="box"><input id="rate" inputmode="decimal" autocomplete="off" enterkeyhint="done"><span class="sym">%</span></div>
-    </div>
-  </div>
-</section>
 
 <style>
 .sels{grid-area:sel;display:grid;gap:10px}
@@ -434,6 +421,21 @@ body.dragging{-webkit-user-select:none;user-select:none;cursor:grabbing}
   <div class="tbl">
     <div class="sel head-row" aria-hidden="true"><span class="c-no" data-t="no">No.</span><span class="c-odds" data-t="odds">Odds</span><span class="c-chance" data-t="chance">Chance</span><span class="c-cut" data-t="cutHead">Profit cut</span><span class="c-stake"><span data-t="stake">Stake</span> <svg class="ci" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></span><span class="c-ret" data-t="ret">Return</span><span class="c-gross" data-t="gross">Gross</span><span class="c-menu"></span></div>
     <div class="rows" id="rows"></div>
+  </div>
+</section>
+<!-- 1.79 : le montant après la liste (ordre de la touche Tab : liste, puis montant et ticket ; la grille place chaque bloc) -->
+<section class="set" aria-labelledby="amountLabel">
+  <button type="button" class="lockTag" id="lockTag" hidden></button><div class="seg" role="group" id="modeSeg"><button type="button" data-mode="stake" data-t="fixed">Fixed stake</button><button type="button" data-mode="target"><span class="lw" data-t="target">Target profit</span><span class="ls" data-t="tTgt">Target profit</span></button></div>
+  <div class="fields">
+    <div class="fld grow">
+      <label for="amount" id="amountLabel">Total stake</label>
+      <div class="box"><span class="sym pre">€</span><input id="amount" inputmode="decimal" autocomplete="off" enterkeyhint="done"><span class="sym post">€</span></div>
+    </div>
+    <p class="tgt-total" id="amountHint" hidden><span id="amountHintLbl"></span><b id="amountHintVal"></b></p>
+    <div class="fld comm">
+      <div class="lbrow"><label for="rate" data-t="commission">Commission</label><button type="button" class="sw" id="commOn"><span><i></i></span></button></div>
+      <div class="box"><input id="rate" inputmode="decimal" autocomplete="off" enterkeyhint="done"><span class="sym">%</span></div>
+    </div>
   </div>
 </section>
 
@@ -1106,6 +1108,56 @@ html.touring,html.touring body{overflow:hidden}
 
 /* 1.42 : la petite pastille « 🔒 N°1 » du ticket est réservée au téléphone (PC : encadré « Mise verrouillée ») */
 @media (min-width:1024px){.lockMini:not([hidden]){display:none}}
+
+/* Appli affichée dans le site equilibet.com (cadre) : sans logo ni pied de page, les volets et les Réglages restent */
+.embed .brand,.embed .foot{display:none}
+.embed body{background:transparent}
+@media (min-width:1024px){.embed .app{padding:12px 4px 16px;max-width:none}.embed .head{justify-content:flex-start;gap:16px}.embed .prefs{margin-left:auto}}
+
+/* ---------- 1.79 : habillage PC du site equilibet.com (choix d'Arnaud, 17/12/2026) ----------
+   Sélections à gauche, réglages du montant et ticket à droite ; volets et Réglages sur une ligne ;
+   lignes compactes : Remboursé et Décote en pastilles sous la cote (comme sur téléphone), la décote s'ouvre dans une fenêtre. */
+@media (min-width:1024px){
+.app{grid-template-columns:minmax(0,1fr) 340px;grid-template-areas:"head head" "inst inst" "sel set" "sel tick" "foot foot";column-gap:22px;row-gap:14px}
+.head{flex-wrap:nowrap}
+.head .brand{order:0}.head .tabbar{order:1}.head .prefs{order:2;margin-left:auto}.head .b18h,.head .gear{order:3}
+.tabbar{flex:none;margin:0 auto 0 24px;padding:4px;gap:0;border:1px solid var(--line)!important;border-radius:999px;background:var(--card)}
+.tabbar button{height:40px;padding:0 18px;border-radius:999px}
+.tabbar .ic{width:auto;height:auto;background:none!important;color:inherit!important;box-shadow:none!important}
+.tabbar button[aria-pressed=true]{background:var(--grad);color:#08112C}
+:root[data-mode=light] .tabbar button[aria-pressed=true]{background:#8F6F1A;color:#fff;box-shadow:none}
+.set{grid-area:set;align-self:start}
+.sels{grid-area:sel;padding:18px 22px 12px}
+.ticket{grid-area:tick;position:static;top:auto}
+.t-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+.t-net{font-size:min(52px,calc(260px / (var(--n,8) * .47)))}
+/* lignes : une ligne + pastilles dessous */
+.head-row,.rows{min-width:0}
+.tbl{overflow:visible}
+.sel,.rows .sel{grid-template-columns:40px minmax(90px,1fr) 128px 64px 100px 90px 28px;grid-template-rows:auto;grid-template-areas:"no name odds chance stake gross menu" "no chip chip . . . menu";row-gap:4px;column-gap:8px;padding:10px 6px}
+:root[data-vol=turf] .sel,:root[data-vol=turf] .rows .sel{grid-template-columns:40px 128px minmax(150px,1fr) 64px 100px 90px 28px;grid-template-areas:"no odds chip chance stake gross menu"}
+:root[data-mode=light] .rows .sel{box-shadow:none}
+:root[data-vol=sport] .rows .sel{grid-template-areas:"no name odds chance stake gross menu" "no chip chip . . . menu"}
+.sel.head-row{grid-template-areas:"no name odds chance stake gross menu"}
+:root[data-vol=turf] .sel.head-row{grid-template-areas:"no odds chip chance stake gross menu"}
+:root[data-vol=turf] .c-nrow{display:none}
+.c-nrow{grid-area:name;min-width:0}
+.c-cut{display:none!important}
+.c-chip,.rows .c-chip{display:flex;grid-area:chip;grid-column:auto;justify-self:start;gap:6px;align-self:center}
+.c-chip .rchip,.c-chip .dchip{height:24px;font-size:12px;padding:0 10px}
+.c-stake,.c-gross,.c-chance{align-self:center}
+.c-ret{display:none!important} /* le retour est dans le ticket : plus de place pour le nom de l'issue */
+.c-menu{grid-area:menu;align-self:center}
+#cutSheet{top:50%;bottom:auto;transform:translate(-50%,-50%);width:440px;border:1px solid var(--line);border-radius:24px;padding:20px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+}
+@media (min-width:1024px) and (max-width:1279px){
+.app{grid-template-columns:minmax(0,1fr) 300px}
+.sel,.rows .sel{grid-template-columns:40px minmax(80px,1fr) 124px 96px 84px 26px;grid-template-areas:"no name odds stake gross menu" "no chip chip . . menu"}
+:root[data-vol=sport] .rows .sel{grid-template-areas:"no name odds stake gross menu" "no chip chip . . menu"}
+:root[data-vol=turf] .sel,:root[data-vol=turf] .rows .sel{grid-template-columns:40px 124px minmax(150px,1fr) 96px 84px 26px;grid-template-areas:"no odds chip stake gross menu"}
+.sel.head-row{grid-template-areas:"no name odds stake gross menu"}
+:root[data-vol=turf] .sel.head-row{grid-template-areas:"no odds chip stake gross menu"}
+}
 </style>
 
 <script>
@@ -1285,7 +1337,7 @@ if (typeof module !== 'undefined') module.exports = WTEngine;
 <script>
 {
 const KEY = 'wanaturf.v1';
-const APPVER = { v: '1.78', d: '2026-12-16' };
+const APPVER = { v: '1.79', d: '2026-12-17' };
 const dchipTxt = (c, on) => on ? t().cut + ' ' + cutTxt(c) : t().cut;
 const cutTxt = c => (c > 0 ? '−' : '') + Math.round(c * 100) + lc().pct;
 const CLOTH = [['#D7263D','#fff'],['#F2F2EE','#111'],['#1F5FBF','#fff'],['#F6D02F','#111'],['#1E8A4C','#fff'],['#141414','#F6D02F'],['#F28C28','#111'],['#F4A6C1','#111'],['#2BB3B1','#111'],['#6B3FA0','#fff'],['#A3A8AE','#6E0B1C'],['#B5D334','#111'],['#7A4A2A','#fff'],['#7B1E3A','#F6D02F'],['#C8B88A','#111'],['#8EC5F0','#7A0F22'],['#22337A','#fff'],['#1F4D2B','#F6D02F'],['#3B5BDB','#fff'],['#D4A017','#111']];
@@ -1806,7 +1858,9 @@ const clothOf = n => CLOTH[((parseInt(n, 10) || 1) - 1) % CLOTH.length];
 
 /* ---------- thème : Système (suit le téléphone, même quand il bascule tout seul le soir), Clair ou Sombre ---------- */
 const darkMq = window.matchMedia('(prefers-color-scheme: dark)'), lightMq = window.matchMedia('(prefers-color-scheme: light)');
-const modeOf = th => th === 'light' || th === 'dark' ? th : lightMq.matches ? 'light' : 'dark';
+/* dans le site equilibet.com (appli dans un cadre), le thème choisi sur le site l'emporte */
+const siteTheme = () => { if (!document.documentElement.classList.contains('embed')) return ''; try { const v = localStorage.getItem('equilibet.site.theme'); return v === 'light' || v === 'dark' ? v : ''; } catch (e) { return ''; } };
+const modeOf = th => siteTheme() || (th === 'light' || th === 'dark' ? th : lightMq.matches ? 'light' : 'dark');
 function paintTheme() {
   const m = modeOf(S.theme);
   document.documentElement.dataset.mode = m;
@@ -1823,6 +1877,7 @@ function applyStatic() {
   root.lang = lc().html;
   root.dataset.vol = S.vol;
   root.dataset.vfirst = firstVol();
+  { const tb = $('tabbar'), f = firstVol(); tb.append(tb.querySelector(`[data-vol="${f}"]`), $('voiceTab'), tb.querySelector(`[data-vol="${f === 'sport' ? 'turf' : 'sport'}"]`)); } // ordre de la touche Tab = ordre affiché (1.79)
   paintTheme();
   { const vb = $('voiceBtn'), vl = { fr: 'Dicter la liste', en: 'Dictate the list', de: 'Liste diktieren', it: 'Detta la lista', es: 'Dictar la lista', sv: 'Diktera listan', nb: 'Dikter listen', zh: '口述清單' }[S.lang] || 'Dictate the list'; vb.setAttribute('aria-label', vl); vb.title = vl; $('voiceTab').setAttribute('aria-label', vl);
     $('voiceTabL').textContent = { fr: 'Dicter', en: 'Dictate', de: 'Diktieren', it: 'Detta', es: 'Dictar', sv: 'Diktera', nb: 'Dikter', zh: '口述' }[S.lang] || 'Dictate'; }
@@ -1888,15 +1943,15 @@ function rowHTML(r, i) {
   const dOn = cv > 0 && !r.refund && !noEff.has(r.id);
   const chip = `<button type="button" class="cut rchip" data-cut="refund" aria-pressed="${r.refund}"${r.manual ? ' disabled' : ''}>${L.refund}</button><button type="button" class="dchip${dOn ? ' on' : ''}" aria-haspopup="dialog" aria-label="${esc(L.cutHead + ' ' + who)}"${noEff.has(r.id) || r.manual || r.refund ? ' disabled' : ''}>${dchipTxt(cv, dOn)}</button>`;
   return `<article class="sel${r.showCut || cv > 0 ? ' cut-on' : ''}" data-id="${r.id}">
+<button type="button" class="grip" aria-label="${esc(L.moveRow + ' ' + who)}" title="${esc(L.moveRow)}"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.8"/><circle cx="15" cy="6" r="1.8"/><circle cx="9" cy="12" r="1.8"/><circle cx="15" cy="12" r="1.8"/><circle cx="9" cy="18" r="1.8"/><circle cx="15" cy="18" r="1.8"/></svg></button>
 ${S.vol === 'sport' ? `<span class="c-no badge${sBadgeCls(r.name, i)}" aria-hidden="true" style="--bc:${colOf(r, i)}">${esc(initials(r.name))}</span><div class="c-nrow"><label class="c-name"><input class="nm" value="${esc(r.name)}" placeholder="${esc(sportEx(i))}" maxlength="30" autocomplete="off" enterkeyhint="${i === S.rows.length - 1 ? 'done' : 'next'}" aria-label="${esc(L.outcome + ' ' + (i + 1))}"></label></div>` : `<label class="cloth c-no" style="background:${bg};color:${fg}" title="${esc(L.runner)}"><input class="n" value="${esc(r.num)}" placeholder="${i + 1}" inputmode="numeric" maxlength="2" autocomplete="off" enterkeyhint="${i === S.rows.length - 1 ? 'done' : 'next'}" aria-label="${esc(L.runner)}"></label>`}
 <div class="c-odds"><div class="c-oh"><label class="lb" for="o${r.id}">${L.odds}</label></div><div class="ost"><button type="button" class="ob" data-k="odds" data-d="-1" aria-label="${esc(L.oddsDown)}"${dMinus ? ' disabled' : ''}>−</button><input id="o${r.id}" class="odds${String(r.odds || '').length > 4 ? ' long' : ''}" value="${esc(r.odds)}" placeholder="${esc(L.odds)}" inputmode="decimal" enterkeyhint="${i === S.rows.length - 1 ? 'done' : 'next'}" autocomplete="off" aria-label="${esc(L.odds + ' ' + who)}"><button type="button" class="ob" data-k="odds" data-d="1" aria-label="${esc(L.oddsUp)}"${dPlus ? ' disabled' : ''}>+</button></div></div>
+<div class="c-chip">${chip}</div>
 <div class="c-chance"><span class="v" data-o="chance">–</span></div>
 <div class="c-stake"><span class="lb">${r.manual ? L.lockShort : L.stake + ' ' + ICON_CP}</span>${stake}<span class="c-min" data-o="min" hidden></span></div>
 <div class="c-ret"><span class="v" data-o="ret">–</span></div>
 <div class="c-gross"><span class="lb">${L.gross}</span><span class="v" data-o="gross">–</span></div>
-<div class="c-chip">${chip}</div>
 <div class="c-menu"><button type="button" class="kb" aria-haspopup="menu" aria-label="${esc(L.options(n))}">${ICON_DOTS}</button></div>
-<button type="button" class="grip" aria-label="${esc(L.moveRow + ' ' + who)}" title="${esc(L.moveRow)}"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.8"/><circle cx="15" cy="6" r="1.8"/><circle cx="9" cy="12" r="1.8"/><circle cx="15" cy="12" r="1.8"/><circle cx="9" cy="18" r="1.8"/><circle cx="15" cy="18" r="1.8"/></svg></button>
 <div class="c-cut" role="group" aria-label="${esc(L.cutHead + ' ' + who)}"><span class="lb">${L.cut}</span>${cutGroup}</div>
 <div class="c-loss" data-o="loss" hidden></div>
 <p class="c-err" data-o="err" hidden></p>
@@ -3860,7 +3915,7 @@ $('tour').addEventListener('touchend', e => {
   if (!tourX) return; const p = e.changedTouches[0], dx = p.clientX - tourX.x, dy = p.clientY - tourX.y; tourX = null;
   if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) tourGo(tourStep + (dx < 0 ? 1 : -1));
 }, { passive: true });
-if (TOUR_NEW) openTour();
+if (TOUR_NEW && window.self === window.top) openTour(); // pas dans la calculatrice du site (appli affichée dans une page)
 /* ===== Dicter la liste (1.40 ; remboursé, décote, mode et commission en 1.43 ; corrections et effacement en 1.45) =====
    Le bouton micro ouvre un panneau : la phrase dictée (ou tapée, ou dictée avec le micro du clavier) est lue par parseVoice(),
    qui ne fait que remplir les champs (numéro ou nom, cote, remboursé, décote, mise fixe ou gain visé et montant, commission).

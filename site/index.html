@@ -1279,7 +1279,7 @@ if (typeof module !== 'undefined') module.exports = WTEngine;
 <script>
 {
 const KEY = 'wanaturf.v1';
-const APPVER = { v: '1.67', d: '2026-12-16' };
+const APPVER = { v: '1.68', d: '2026-12-16' };
 const dchipTxt = (c, on) => on ? t().cut + ' ' + cutTxt(c) : t().cut;
 const cutTxt = c => (c > 0 ? '−' : '') + Math.round(c * 100) + lc().pct;
 const CLOTH = [['#D7263D','#fff'],['#F2F2EE','#111'],['#1F5FBF','#fff'],['#F6D02F','#111'],['#1E8A4C','#fff'],['#141414','#F6D02F'],['#F28C28','#111'],['#F4A6C1','#111'],['#2BB3B1','#111'],['#6B3FA0','#fff'],['#A3A8AE','#6E0B1C'],['#B5D334','#111'],['#7A4A2A','#fff'],['#7B1E3A','#F6D02F'],['#C8B88A','#111'],['#8EC5F0','#7A0F22'],['#22337A','#fff'],['#1F4D2B','#F6D02F'],['#3B5BDB','#fff'],['#D4A017','#111']];
@@ -3908,7 +3908,7 @@ const VC_NEAR = ['ouvre', 'ouvrir', 'ouvres', 'open', 'affiche', 'afficher', 'mo
   'offne', 'apri', 'abre', 'oppna', 'apne', 'gehe', 'vai', 've', 'ga', 'passe', 'passer', 'switch', 'zu'];
 const vcKey = w => w.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const vcIs = (k, list) => VC_KW[list].includes(k);
-/* 1.67 (demande d'Arnaud : « la dictée doit tout piloter, y compris ce qu'on ajoute ») : commandes reconnues sur la phrase entière,
+/* 1.68 (demande d'Arnaud : « la dictée doit tout piloter, y compris ce qu'on ajoute ») : commandes reconnues sur la phrase entière,
    puis effacées avant la lecture des sélections. Chaque fonction de l'appli a sa ligne ici ; une nouvelle fonction doit y être ajoutée.
    Le texte est mis en minuscules sans accents, caractère par caractère (mêmes positions que la phrase d'origine). */
 const VC_CB = '(?<![\\p{L}\\p{N}])', VC_CE = '(?![\\p{L}\\p{N}])';
@@ -4073,7 +4073,7 @@ const vcOddsTok = x => x && (x.k === 'num' || x.k === 'frac' || x.k === 'us' || 
    Rien n'est calculé ici : ce sont les valeurs des champs, comme si on les avait tapées. */
 function parseVoice(text, o) {
   o = o || {};
-  const C = vcCmds(text, (o.vol || S.vol) === 'sport'); text = C.rest;  // 1.67 : commandes de toute l'appli
+  const C = vcCmds(text, (o.vol || S.vol) === 'sport'); text = C.rest;  // 1.68 : commandes de toute l'appli
   let fmt = o.fmt || S.oddsFmt, sport = (o.vol || S.vol) === 'sport';
   const T = vcTokens(text, o.lang || S.lang), used = new Array(T.length).fill(false), res = { rows: [], mode: null, total: null, target: null, comm: null, miss: [] };
   const isSkip = x => x && x.k === 'w' && vcIs(x.key, 'skip');
@@ -4437,7 +4437,7 @@ function vcFill() {
   if (!vcRes) return;
   mz('dictee', { etape: 'remplie', langue: S.lang, volet: vcRes.vol || S.vol });
   if (vcRes.vol && vcRes.vol !== S.vol) { setVol(vcRes.vol); vcRes = parseVoice($('vcText').value); }  // 1.52 : changer de volet d'abord
-  if (vcRes.cmds.some(c => VC_SETS.includes(c.k))) { const fr = vcRes.fresh; vcRunSet(vcRes); vcRes = parseVoice($('vcText').value); vcRes.fresh = fr; }  // 1.67 : réglages avant les lignes
+  if (vcRes.cmds.some(c => VC_SETS.includes(c.k))) { const fr = vcRes.fresh; vcRunSet(vcRes); vcRes = parseVoice($('vcText').value); vcRes.fresh = fr; }  // 1.68 : réglages avant les lignes
   const R = vcRes, before = JSON.stringify({ rows: S.rows, mode: S.mode, total: S.total, target: S.target, commOn: S.commOn, rate: S.rate }), vol = S.vol;
   const setMods = (row, r) => {
     if (r.refund != null) row.refund = r.refund;
@@ -4482,7 +4482,7 @@ function vcFill() {
   if (R.target != null) { S.mode = 'target'; S.target = vcNum(R.target); }
   if (R.comm) { S.commOn = R.comm.on; if (R.comm.rate != null) S.rate = vcNum(R.comm.rate); }
   closeVoice(); applyStatic(); renderRows(); update();
-  const lk = vcRunLock(R);  // 1.67 : verrouiller / déverrouiller une mise (après le calcul, pour reprendre la mise affichée)
+  const lk = vcRunLock(R);  // 1.68 : verrouiller / déverrouiller une mise (après le calcul, pour reprendre la mise affichée)
   R.cmds.filter(c => c.k === 'copy').slice(0, 1).forEach(c => { const i = vcFind(c.v.lab); if (i >= 0) copyStake(i); });  // tout de suite : le presse-papiers demande un toucher récent
   const changed = n || R.clear || R.del.length || R.mode || R.total != null || R.target != null || R.comm || R.count || lk;
   const later = R.cmds.filter(c => VC_LATER.includes(c.k) && !vcCmdLab(c).ko);
@@ -4497,7 +4497,7 @@ function vcFill() {
   if (!changed) return;
   toast(R.fresh ? VT().filled(n) : R.clear && !n && !R.rows.length ? t().cleared : VT().apply + ' ✓', () => { if (S.vol !== vol) return; const b = JSON.parse(before); S.rows = b.rows.map(r => Object.assign(r, { id: ++uid })); S.mode = b.mode; S.total = b.total; S.target = b.target; S.commOn = b.commOn; S.rate = b.rate; applyStatic(); renderRows(); update(); });
 }
-/* 1.67 : libellé, réglages, verrou et ouvertures des commandes de toute l'appli (vcCmds) */
+/* 1.68 : libellé, réglages, verrou et ouvertures des commandes de toute l'appli (vcCmds) */
 const VC_SETS = ['theme', 'lang', 'cur', 'fmt', 'rnd', 'reg', 'min', 'stats'], VC_LATER = ['legal', 'rg', 'install', 'tour', 'win', 'sort', 'min', 'stats'];
 const vcSortLab = k => { const L = t(); return k === 'odds' ? L.sOdds : k === 'stake' ? L.sStake : k === 'name' ? L.sName : L.sNum; };
 const vcBtnTxt = (k, v) => { const b = document.querySelector(`[data-set="${k}"][data-val="${v}"]`); return b ? b.textContent.trim() : v; };

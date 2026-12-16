@@ -109,7 +109,7 @@ CASES2 = [
   ('number 3 actually refund, remove number 5', 'turf', 'tenth', 'en', {'rows': [('3', '', True, None)], 'del': ['5'], 'edit': True}),
   ('clear the list', 'turf', 'tenth', 'en', {'rows': [], 'clear': True}),
 ]
-# 1.67 : commandes de toute l'appli (phrase, volet, langue, commandes attendues [(clé, valeur)], lignes attendues)
+# 1.68 : commandes de toute l'appli (phrase, volet, langue, commandes attendues [(clé, valeur)], lignes attendues)
 CMDS = [
   ('ouvre les mentions légales', 'turf', 'fr', [('legal', True)], []),
   ('jeu responsable', 'turf', 'fr', [('rg', True)], []),
@@ -228,7 +228,7 @@ with sync_playwright() as p:
     st = pg2.evaluate("() => { const s = JSON.parse(localStorage.getItem('wanaturf.v1')); return s.vols[s.vol].rows.map(r => r.name); }")
     check('Marseille devient OM et partage', st[2] == 'OM' and pg2.is_visible('#shareDlg'), st)
     check('sans erreur (corrections)', not pg2._errs, pg2._errs)
-    # 1.67 : la dictée pilote toute l'appli (réglages, panneaux, verrou, tri, statistiques)
+    # 1.68 : la dictée pilote toute l'appli (réglages, panneaux, verrou, tri, statistiques)
     pg3 = page(w=390)
     pg3.evaluate("document.querySelector('#tabbar button[data-vol=turf]').click()"); pg3.wait_for_timeout(100)
     def say3(t, wait=300):

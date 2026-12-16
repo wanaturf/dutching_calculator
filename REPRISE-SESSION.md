@@ -1,14 +1,14 @@
 # Fichier de reprise : Equilibet, site equilibet.com (fil « Créer le site Equilibet et la version PC »)
 
-Rédigé le 16/12/2026 (soir), juste après un compactage de la conversation. Les faits techniques ont été vérifiés par commande au moment d'écrire.
+Rédigé le 16/12/2026 (soir), mis à jour le 16/12 vers 23 h 10 (heure de Paris) par le fil « Terminer le codage du site Equilibet ». Les faits techniques ont été vérifiés par commande au moment d'écrire.
 
 ## 1. En-tête
 
 - **Projet** : Equilibet (ex-WanaTurf), calculatrice de dutching en PWA. Créateur : WanaCreations (Arnaud).
 - **Dépôt** : `wanaturf/dutching_calculator` (GitHub, **public** : n'y écrire aucune information personnelle, ni le sous-domaine Cloudflare d'Arnaud).
-- **Branche de travail** : `claude/project-thread-craxhp`, partie de `4194a7f` (version **1.74** du 2026-12-16, sommet de la branche d'aperçu `claude/project-thread-33683s`).
-- **Rien n'est envoyé sur GitHub** (consigne du projet : pas de push, fusion ni PR sans l'accord d'Arnaud ; le coordinateur a précisé « ne rien pousser sur l'aperçu, ne rien fusionner, ne pas toucher aux DNS »). Le commit de ce fichier est **local**. Sauvegarde : `/mnt/project-files/site-equilibet/site-travail.bundle`. Pour la récupérer dans une nouvelle session : `git fetch origin claude/project-thread-33683s && git fetch /mnt/project-files/site-equilibet/site-travail.bundle HEAD:refs/heads/site-travail && git checkout site-travail`.
-- **Production (`main`)** : `cf8bd50` (1.6.2). Aperçu : 1.74.
+- **Branche de travail** : `claude/project-thread-8xah5r` (locale), partie de `eb13954` (version **1.78**, sommet de la branche d'aperçu `claude/project-thread-33683s`) ; le travail de `claude/project-thread-craxhp` y a été repris par cherry-pick.
+- **Rien n'est envoyé sur GitHub** (consigne du projet : pas de push, fusion ni PR sans l'accord d'Arnaud ; le coordinateur a précisé « ne rien pousser sur l'aperçu, ne rien fusionner, ne pas toucher aux DNS »). Le commit de ce fichier est **local**. Sauvegarde : `/mnt/project-files/site-equilibet/site-travail.bundle`. Pour la récupérer dans une nouvelle session : `git fetch origin claude/project-thread-33683s && git fetch /mnt/project-files/site-equilibet/site-travail.bundle HEAD:refs/heads/site-travail && git checkout site-travail` (le bundle contient la branche ci-dessus).
+- **Production (`main`)** : `cf8bd50` (1.6.2). Aperçu : 1.78.
 - **Outils** : Node + Astro 7.5.2 et @astrojs/sitemap 3.7.8 (dans `siteweb/package.json`). Playwright : lancer Chromium avec `executable_path='/opt/pw-browsers/chromium'`.
 
 ## 2. Consignes d'Arnaud
@@ -44,11 +44,21 @@ Rédigé le 16/12/2026 (soir), juste après un compactage de la conversation. Le
 
 ## 5. Où on en est / prochaine étape exacte
 
-1. **Aligner `src/styles/site.css`** (copié de la maquette) sur le nouveau balisage : `.hgrid` du héros, `a.qr`, `.embed .calc.compact` (ticket plus petit pour tenir en entier dans le 1er écran à 1440 × 900), `ol.steps > li.step`, `.drawer` (menu téléphone), `.skip`, `.toast`, `.warn`, `.lockbox`/`.lockin`, menu de ligne `.mi`/`.cutstp`, `.cov.over`, `.instwrap .phones`, `.inst.mine` et `.you`, `.adv li`, `.choose`, `.narrow`, `.top`, `.todo`, `.blk`, `.appline`, tableaux et liens-boutons de `.prose`, `.sc h2`, `.foot h2`, `.foot .tag`, `.about img.ph`, `.calc .sv`, h2 de `.sels .stop`.
-2. Servir `siteweb/dist` en local, captures Playwright à 360, 390, 1024, 1440 px en clair et sombre ; vérifier : aucun débordement, aucune erreur, montants = moteur, bascule FR/EN, hreflang.
-3. Écrire `siteweb/scripts/copier-appli.mjs` (copie `../site` dans `dist/app`) et l'ajouter au script `build` ; petit README de `siteweb/`.
-4. Commit local, nouveau bundle, captures + aperçu en artefact privé pour Arnaud.
-5. Plus tard, **avec son accord seulement** : hébergement (equilibet.com = site, `/app/` = PWA ; `wrangler.jsonc`), DNS, installation sur PC dans l'appli, refonte PC de l'appli, texte « À propos ».
+Fait le 16/12 au soir (fil « Terminer le codage du site Equilibet ») :
+- `src/styles/site.css` réécrit pour le vrai balisage (plus aucune classe de la maquette orpheline). Accueil : titre sur 2 lignes + QR à droite, calculatrice compacte **entière dans le 1er écran** de 1024 × 768 à 1920 × 950 (vérifié par script : bas de la calculatrice ≤ hauteur de l'écran, FR et EN, Sport et Turf ; réglages `max-height:860px` et `700px` pour les PC peu hauts ; seul 1366 × 650 est coupé de 45 px).
+- Calculatrice en cartes sur téléphone (page Calculatrice), menu ⋮, Remboursé, Décote, Mise verrouillée, toast Vider/Annuler, alerte > 100 %.
+- Bug corrigé dans `calc.ts` : le menu ⋮ se refermait aussitôt (le bouton cliqué était remplacé ; `composedPath`).
+- `scripts/copier-appli.mjs` + `npm run build` : copie `../site` dans `dist/app/` et ajoute ses règles de cache à `dist/_headers` sous `/app/`. Vérifié : l'appli 1.78 s'ouvre sous `/app/`, service worker de portée `/app/`, manifeste trouvé, aucune erreur.
+- `siteweb/README.md`.
+- Tests : 80 captures (10 pages × 360/390/1024/1440 × clair/sombre) sans débordement ni erreur ; montants vérifiés (50 € sur 2,30/3,60 → 30,51/19,49, +20,17 ; décote 20 % ; verrou 40 € → 25,56 €, total 65,56 €).
+- Captures pour Arnaud : `/mnt/project-files/site-equilibet/captures-site/`.
+
+Reste, **avec l'accord d'Arnaud seulement** :
+1. Son avis sur les captures.
+2. Envoi de la branche (aperçu) ; hébergement equilibet.com = site, `/app/` = PWA (`wrangler.jsonc` : publier `siteweb/dist`, donc build Node chez Cloudflare ou dist envoyé) ; DNS.
+3. Dans l'appli : proposer l'installation sur PC (règle « jamais sur PC » à changer), refonte PC de l'appli.
+4. Texte « À propos » (parcours d'Arnaud).
+5. Captures des téléphones de la section Installer : encore celles de la 1.74 (à refaire en 1.78 si besoin).
 
 ## 6. Problèmes rencontrés
 

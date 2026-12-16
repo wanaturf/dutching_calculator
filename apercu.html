@@ -3278,14 +3278,23 @@ $('tour').addEventListener('click', e => {
 });
 $('tourSkip').addEventListener('click', closeTour);
 /* 1.39 : fenêtre « Jeu responsable » (depuis la ligne 18+ du bas ou les Réglages) */
-let rgFrom = null, rgScrim = false;
-function openRG(from) { closeMenus(); rgFrom = from; rgScrim = $('scrim').hidden; $('scrim').hidden = false; $('rgSheet').hidden = false; $('rgClose').focus({ preventScroll: true }); }
-function closeRG() { if ($('rgSheet').hidden) return false; $('rgSheet').hidden = true; if (rgScrim) $('scrim').hidden = true; if (rgFrom) rgFrom.focus({ preventScroll: true }); return true; }
+/* 1.48 : ouverte depuis les Réglages, la fenêtre les remplace (ils sont masqués, puis reviennent à la fermeture) au lieu de s'empiler dessus */
+let rgFrom = null, rgScrim = false, rgUnder = false;
+function openRG(from) { closeMenus(); rgFrom = from; rgScrim = $('scrim').hidden; rgUnder = !$('sheet').hidden; if (rgUnder) $('sheet').hidden = true; $('scrim').hidden = false; $('rgSheet').hidden = false; $('rgClose').focus({ preventScroll: true }); }
+function closeRG(all) {
+  if ($('rgSheet').hidden) return false;
+  $('rgSheet').hidden = true;
+  if (rgUnder && !all) $('sheet').hidden = false;  // retour aux Réglages
+  else if (rgScrim || rgUnder) $('scrim').hidden = true;
+  rgUnder = false;
+  if (rgFrom && rgFrom.offsetParent) rgFrom.focus({ preventScroll: true });
+  return true;
+}
 $('rgLine').addEventListener('click', () => openRG($('rgLine')));
 $('rgHead').addEventListener('click', () => openRG($('rgHead')));
 $('rgBtn').addEventListener('click', () => openRG($('rgBtn')));
-$('rgClose').addEventListener('click', closeRG);
-$('scrim').addEventListener('click', () => { if (!$('rgSheet').hidden) { rgScrim = true; closeRG(); } });
+$('rgClose').addEventListener('click', () => closeRG());
+$('scrim').addEventListener('click', () => { if (!$('rgSheet').hidden) closeRG(true); });  // toucher à côté ferme tout
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('rgSheet').hidden) { e.stopImmediatePropagation(); closeRG(); } }, true);
 $('howBtn').addEventListener('click', () => openTour(window.matchMedia('(min-width:1024px)').matches ? $('prefBtn') : $('gear')));
 document.addEventListener('keydown', e => {

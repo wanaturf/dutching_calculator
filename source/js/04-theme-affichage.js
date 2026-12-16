@@ -97,6 +97,7 @@ ${S.vol === 'sport' ? `<span class="c-no badge${sBadgeCls(r.name, i)}" aria-hidd
 
 function renderRows(focusId, focusSel) {
   $('rows').innerHTML = S.rows.map(rowHTML).join('');
+  try { fitCards(); } catch (e) {}  // cartes resserrées si besoin (12-ecran.js)
   if (focusId) {
     const el = document.querySelector(`.sel[data-id="${focusId}"] ${focusSel || '.odds'}`);
     if (el) {

@@ -55,9 +55,28 @@ $('sortBtn').before(sortSpot);
 const placeSort = () => { if (narrow.matches) sortSpot.after($('sortBtn')); else $('add').before($('sortBtn')); };
 placeSort();
 narrow.addEventListener('change', placeSort);
-const slipObs = new ResizeObserver(setTh);
+/* Cartes resserrées (1.49) : hauteur réellement visible = 100svh (navigateur avec ses barres affichées, ou appli installée), moins le ticket
+   et la barre des volets. Si les premières cartes (Sport 3, Turf selon l'écran) dépassent sous le ticket, --sq les resserre, jusqu'à 1 au plus.
+   svh ne bouge ni avec la barre d'adresse qui se cache au défilement ni avec le clavier : les cartes ne changent pas de taille en cours de route. */
+const svhProbe = document.createElement('div');
+svhProbe.style.cssText = 'position:fixed;left:0;top:0;width:0;height:100svh;visibility:hidden;pointer-events:none';
+document.body.appendChild(svhProbe);
+function fitCards() {
+  const st = document.documentElement.style, cards = $('rows').children;
+  const n = Math.min(cards.length, defRows());
+  if (!narrow.matches || n < 1) { st.removeProperty('--sq'); return; }
+  const prev = st.getPropertyValue('--sq'); st.removeProperty('--sq');
+  const vis = svhProbe.offsetHeight || window.innerHeight;
+  const th = $('ticket').offsetHeight + $('tabbar').offsetHeight;
+  const need = cards[n - 1].getBoundingClientRect().bottom + window.scrollY + 8 - (vis - th);
+  const room = n * (S.vol === 'sport' ? 18 : 15) + (n - 1) * 6;
+  const sq = Math.max(0, Math.min(1, need / room));
+  if (sq > 0) st.setProperty('--sq', sq.toFixed(3)); else if (prev) st.removeProperty('--sq');
+}
+const slipObs = new ResizeObserver(() => { setTh(); fitCards(); });
 slipObs.observe($('ticket')); slipObs.observe($('tabbar'));
-narrow.addEventListener('change', setTh);
+narrow.addEventListener('change', () => { setTh(); fitCards(); });
+window.addEventListener('resize', fitCards);
 /* Barre des volets cachée au défilement : téléphone seulement (écran de moins de 600 px de petit côté), jamais sur tablette ni PC.
    Vers le bas (plus de 12 px d'affilée, hors du haut de la page) : cachée tout de suite.
    Vers le haut : elle ne revient qu'une fois le défilement terminé (doigt levé et page immobile depuis 250 ms), ou en haut de page. */

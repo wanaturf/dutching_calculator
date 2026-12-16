@@ -323,7 +323,10 @@ body.dragging{-webkit-user-select:none;user-select:none;cursor:grabbing}
 .dchip:disabled{opacity:.35}
 .c-chip{grid-area:chip}
 @media (max-width:1023px){
-.rows .sel{grid-template-rows:26px 44px 26px;grid-template-areas:"top top stake menu" "no odds stake menu" ". chip gross menu";row-gap:4px;padding:8px 12px}
+.rows .sel{grid-template-rows:26px 44px 26px;grid-template-areas:"top top stake menu" "no odds stake menu" ". chip gross menu";row-gap:calc(4px - var(--sq,0) * 3px);padding:calc(8px - var(--sq,0) * 6px) 12px}
+/* Cartes resserrées (1.49) : --sq (0 à 1), posé par fitCards(), retire jusqu'à 6 px en haut et en bas de chaque carte, 3 px entre ses lignes
+   et 6 px entre deux cartes, pour que la liste par défaut tienne au-dessus du ticket dans la hauteur visible (navigateur ou appli installée). */
+.rows{gap:calc(10px - var(--sq,0) * 6px)}
 .rows .c-cut,.rows .c-loss,.rows .c-err{grid-area:auto;grid-column:1/-1}
 .rows .sel .c-cut{display:none}
 .c-cut .cut.wide{display:none}
@@ -332,7 +335,7 @@ body.dragging{-webkit-user-select:none;user-select:none;cursor:grabbing}
 .rows .c-nrow{grid-area:top}
 .rows .nm{height:26px;padding:0 10px;border-radius:10px;font-size:15px}
 .rows .badge{align-self:center}
-.rows .c-stake{display:grid;grid-template-rows:26px 44px;row-gap:4px;align-self:stretch}
+.rows .c-stake{display:grid;grid-template-rows:26px 44px;row-gap:calc(4px - var(--sq,0) * 3px);align-self:stretch}
 .rows .c-stake .lb{align-self:end;line-height:1.2}
 .rows .c-stake .cp,.rows .c-stake .man{align-self:center}
 .rows .c-gross,.rows .c-chip,.rows .c-menu{align-self:center}
@@ -1168,7 +1171,7 @@ if (typeof module !== 'undefined') module.exports = WTEngine;
 <script>
 {
 const KEY = 'wanaturf.v1';
-const APPVER = { v: '1.47', d: '2026-12-16' };
+const APPVER = { v: '1.49', d: '2026-12-16' };
 const dchipTxt = (c, on) => on ? t().cut + ' ' + cutTxt(c) : t().cut;
 const cutTxt = c => (c > 0 ? '−' : '') + Math.round(c * 100) + lc().pct;
 const CLOTH = [['#D7263D','#fff'],['#F2F2EE','#111'],['#1F5FBF','#fff'],['#F6D02F','#111'],['#1E8A4C','#fff'],['#141414','#F6D02F'],['#F28C28','#111'],['#F4A6C1','#111'],['#2BB3B1','#111'],['#6B3FA0','#fff'],['#A3A8AE','#6E0B1C'],['#B5D334','#111'],['#7A4A2A','#fff'],['#7B1E3A','#F6D02F'],['#C8B88A','#111'],['#8EC5F0','#7A0F22'],['#22337A','#fff'],['#1F4D2B','#F6D02F'],['#3B5BDB','#fff'],['#D4A017','#111']];
@@ -1752,6 +1755,7 @@ ${S.vol === 'sport' ? `<span class="c-no badge${sBadgeCls(r.name, i)}" aria-hidd
 
 function renderRows(focusId, focusSel) {
   $('rows').innerHTML = S.rows.map(rowHTML).join('');
+  try { fitCards(); } catch (e) {}  // cartes resserrées si besoin (12-ecran.js)
   if (focusId) {
     const el = document.querySelector(`.sel[data-id="${focusId}"] ${focusSel || '.odds'}`);
     if (el) {
@@ -2933,9 +2937,28 @@ $('sortBtn').before(sortSpot);
 const placeSort = () => { if (narrow.matches) sortSpot.after($('sortBtn')); else $('add').before($('sortBtn')); };
 placeSort();
 narrow.addEventListener('change', placeSort);
-const slipObs = new ResizeObserver(setTh);
+/* Cartes resserrées (1.49) : hauteur réellement visible = 100svh (navigateur avec ses barres affichées, ou appli installée), moins le ticket
+   et la barre des volets. Si les premières cartes (Sport 3, Turf selon l'écran) dépassent sous le ticket, --sq les resserre, jusqu'à 1 au plus.
+   svh ne bouge ni avec la barre d'adresse qui se cache au défilement ni avec le clavier : les cartes ne changent pas de taille en cours de route. */
+const svhProbe = document.createElement('div');
+svhProbe.style.cssText = 'position:fixed;left:0;top:0;width:0;height:100svh;visibility:hidden;pointer-events:none';
+document.body.appendChild(svhProbe);
+function fitCards() {
+  const st = document.documentElement.style, cards = $('rows').children;
+  const n = Math.min(cards.length, defRows());
+  if (!narrow.matches || n < 1) { st.removeProperty('--sq'); return; }
+  const prev = st.getPropertyValue('--sq'); st.removeProperty('--sq');
+  const vis = svhProbe.offsetHeight || window.innerHeight;
+  const th = $('ticket').offsetHeight + $('tabbar').offsetHeight;
+  const need = cards[n - 1].getBoundingClientRect().bottom + window.scrollY + 8 - (vis - th);
+  const room = n * (S.vol === 'sport' ? 18 : 15) + (n - 1) * 6;
+  const sq = Math.max(0, Math.min(1, need / room));
+  if (sq > 0) st.setProperty('--sq', sq.toFixed(3)); else if (prev) st.removeProperty('--sq');
+}
+const slipObs = new ResizeObserver(() => { setTh(); fitCards(); });
 slipObs.observe($('ticket')); slipObs.observe($('tabbar'));
-narrow.addEventListener('change', setTh);
+narrow.addEventListener('change', () => { setTh(); fitCards(); });
+window.addEventListener('resize', fitCards);
 /* Barre des volets cachée au défilement : téléphone seulement (écran de moins de 600 px de petit côté), jamais sur tablette ni PC.
    Vers le bas (plus de 12 px d'affilée, hors du haut de la page) : cachée tout de suite.
    Vers le haut : elle ne revient qu'une fois le défilement terminé (doigt levé et page immobile depuis 250 ms), ou en haut de page. */

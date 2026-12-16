@@ -136,7 +136,7 @@ narrow.addEventListener('change', setStuck); setStuck();
 
 /* 1.50 (demande d'Arnaud) : téléphone, les panneaux qui montent du bas se ferment en les tirant vers le bas,
    par la barre grise du haut ou par le titre ; au-delà d'un quart (ou d'un geste rapide), ils se ferment comme avec la croix */
-const SHEET_X = { sheet: 'sheetClose', regSheet: 'regClose', rgSheet: 'rgClose', cutSheet: 'csClose', shareDlg: 'shClose' };
+const SHEET_X = { sheet: 'sheetClose', regSheet: 'regClose', rgSheet: 'rgClose', cutSheet: 'csClose', shareDlg: 'shClose', lgSheet: 'lgClose' };
 Object.keys(SHEET_X).forEach(id => {
   const el = $(id);
   if (!el.querySelector('.cs-grab')) el.prepend(Object.assign(document.createElement('div'), { className: 'cs-grab' }));

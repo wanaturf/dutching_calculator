@@ -29,7 +29,7 @@ function applyStatic() {
   $('clearAll').setAttribute('aria-label', L.clearLbl);
   $('shareBtn').setAttribute('aria-label', L.shareLbl);
   $('ver').textContent = $('ver2').textContent = L.version(APPVER.v, APPVER.d);
-  rgText();
+  rgText(); lgText();
   updText();
   installText();
   document.querySelectorAll('#modeSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === S.mode));

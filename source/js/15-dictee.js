@@ -633,7 +633,7 @@ let vhRun = null;
 function voiceHint() {
   let c = 2; try { c = +localStorage.getItem(VH_KEY) || 0; } catch (e) {}
   if (vhRun || c >= 2 || !narrow.matches || tourOn() || document.body.classList.contains('typing')) return;
-  if (['sheet', 'voiceSheet', 'rgSheet', 'cutSheet', 'shareDlg', 'winDlg'].some(id => $(id) && !$(id).hidden)) return;
+  if (['sheet', 'voiceSheet', 'rgSheet', 'lgSheet', 'cutSheet', 'shareDlg', 'winDlg'].some(id => $(id) && !$(id).hidden)) return;
   try { localStorage.setItem(VH_KEY, String(c + 1)); } catch (e) {}
   document.body.classList.remove('navhide');
   const U = VU(), V = VT(), ex = V.ex[sp() ? 'sport' : 'turf'][S.oddsFmt].split(/,\s+|\s*，\s*/), q = S.lang === 'fr' ? ['« ', ' »'] : ['“', '”'];

@@ -17,18 +17,25 @@ button{cursor:pointer;touch-action:manipulation}
 .sp-emb .pc{stroke-dasharray:100;stroke-dashoffset:100;animation:spDraw .45s ease-out forwards}
 .sp-emb .p1{animation-delay:.15s}.sp-emb .p2{animation-delay:.5s}.sp-emb .p3{animation-delay:.85s}
 .sp-emb .pct{transform-origin:50px 50px;transform:scale(0);animation:spPop .4s cubic-bezier(.3,1.6,.5,1) 1.25s forwards}
+/* 1.81 : la balance apparaît à plat (le « = »), puis penche du côté du gain (plateau plein) et se pose en oscillant */
+.sp-emb .bm{transform-origin:50px 37px;animation:spBeam 1s ease-in-out 1.75s both}
+.sp-emb .pl{animation:spPanL 1s ease-in-out 1.75s both}.sp-emb .pr{animation:spPanR 1s ease-in-out 1.75s both}
+@keyframes spBeam{0%{transform:rotate(-13deg)}55%{transform:rotate(3deg)}80%{transform:rotate(-1deg)}100%{transform:none}}
+@keyframes spPanL{0%{transform:translateY(3.8px)}55%{transform:translateY(-.9px)}80%{transform:translateY(.3px)}100%{transform:none}}
+@keyframes spPanR{0%{transform:translateY(-3.8px)}55%{transform:translateY(.9px)}80%{transform:translateY(-.3px)}100%{transform:none}}
 .sp-word{display:block;width:179px;height:43px;color:var(--word)}
 .sp-sub{margin:7px 0 0;font-size:16px;line-height:1.2;color:var(--muted);text-align:left}
 /* 1.20 : le dutching en une image (3 mises, le même retour), animé après le logo ; montants remplis par le script */
-.sp-demo{margin:34px 0 0;display:flex;align-items:center;justify-content:center;gap:12px;font:700 20px/1 'Barlow Condensed',sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+.sp-demo{margin:18px 0 0;display:flex;align-items:center;justify-content:center;gap:12px;font:700 20px/1 'Barlow Condensed',sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
 .sp-demo .m{display:flex;flex-direction:column;gap:6px}
 .sp-demo .m span{min-width:62px;padding:5px 12px;border-radius:14px;border:1px solid var(--line);background:var(--card);animation:spChip .45s ease-out both}
 .sp-demo .m span:nth-child(1){animation-delay:1.45s}.sp-demo .m span:nth-child(2){animation-delay:1.6s}.sp-demo .m span:nth-child(3){animation-delay:1.75s}
 .sp-demo .ar{width:34px;height:16px;color:var(--logo);overflow:visible}
 .sp-demo .ar path{stroke-dasharray:100;animation:spArrow .4s ease-out 2.05s both}
 .sp-demo .g{padding:9px 16px;border-radius:18px;background:var(--gold);color:#08112C;font-size:24px;transform-origin:left center;animation:spPop2 .45s cubic-bezier(.3,1.6,.5,1) 2.4s both}
-.sp-cap{margin:12px 0 0;font-size:15px;color:var(--muted);animation:spIn .5s ease-out 2.75s both}
-.sp-demo+.sp-cap+.sp-hi{margin-top:34px}
+/* 1.81 (demande d'Arnaud) : la phrase clé s'affiche dès le début, juste sous le nom, et l'exemple l'illustre ensuite */
+.sp-cap{margin:30px 0 0;font-size:18px;font-weight:600;line-height:1.25;color:var(--ink);max-width:310px;text-wrap:balance;animation:spIn .5s ease-out .45s both}
+.sp-demo+.sp-hi{margin-top:34px}
 @keyframes spChip{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
 @keyframes spArrow{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
 @keyframes spPop2{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}

@@ -127,7 +127,7 @@ function renderTour() {
   const body = $('tourBody');
   let h = '';
   if (n === 0) {
-    h = `<svg class="tr-emb" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="currentColor"><g stroke-width="14"><path d="M50 14A36 36 0 0 1 84.6 40.1"/><path d="M85.8 46A36 36 0 0 1 33 81.7" opacity=".75"/><path d="M28 79A36 36 0 0 1 44 14.5" opacity=".5"/></g><g stroke-width="4.5" stroke-linecap="round"><circle cx="43" cy="43" r="4.5"/><circle cx="57" cy="57" r="4.5"/><path d="M58 40L42 60"/></g></g></svg>`
+    h = `<svg class="tr-emb" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="currentColor"><g stroke-width="14"><path d="M50 14A36 36 0 0 1 84.6 40.1"/><path d="M85.8 46A36 36 0 0 1 33 81.7" opacity=".75"/><path d="M28 79A36 36 0 0 1 44 14.5" opacity=".5"/></g><g stroke-linecap="round" stroke-linejoin="round"><path d="M50 37L45 55H55Z" fill="currentColor" stroke-width="2"/><path stroke-width="5.5" d="M33.4 33.2L66.6 40.8"/><path stroke-width="2.2" d="M27.4 43.2L33.4 33.2L39.4 43.2M60.6 50.8L66.6 40.8L72.6 50.8"/><path stroke-width="3.2" d="M26.9 43.2H39.9A6.5 6.5 0 0 1 26.9 43.2Z"/><path fill="currentColor" stroke="none" d="M60.1 50.8H73.1A6.5 6.5 0 0 1 60.1 50.8Z"/><path stroke-width="6.5" d="M43 59H57M43 66.5H57"/></g></g></svg>`
       + `<h2 id="tourTitle">${L.t1(s)}</h2><div class="tr-chips">${P.map(([a, o]) => `<div class="tr-chip">${tSel(a)}<b>${tOdds(o)}</b><span class="tr-ck">${TI_CHECK}</span></div>`).join('')}</div>`
       + `<p class="tr-lead">${L.p1(s)}</p><p class="tr-kick">${L.k1}</p>`;
   } else if (n === 1) {

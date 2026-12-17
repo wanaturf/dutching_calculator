@@ -1,4 +1,4 @@
-# 1.79 : écoute continue (le micro reste ouvert malgré les pauses, relance si le navigateur coupe, arrêt au toucher
+# 1.80 : écoute continue (le micro reste ouvert malgré les pauses, relance si le navigateur coupe, arrêt au toucher
 # ou après 10 s sans parole) et texte dicté ajouté au curseur sans rien effacer. Reconnaissance vocale simulée.
 # Usage : python tests/interface/dictee-continue.py site [captures]
 import os, sys, json, threading, http.server, functools

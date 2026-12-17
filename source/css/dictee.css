@@ -8,7 +8,7 @@
 .vc-mic:disabled{opacity:.45;border-color:var(--line);color:var(--muted)}
 @keyframes vcPulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--gold) 45%,transparent)}50%{box-shadow:0 0 0 9px color-mix(in srgb,var(--gold) 0%,transparent)}}
 .vc-st.err{color:var(--neg)}
-/* 1.79 : croix pour vider le texte */
+/* 1.80 : croix pour vider le texte */
 .vc-tx{position:relative}
 .vc-clr{position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;border:0;background:color-mix(in srgb,var(--ink) 12%,transparent);color:var(--ink);display:grid;place-items:center;padding:0}
 .vc-clr[hidden]{display:none}

@@ -579,7 +579,7 @@ function vcPaintMic() {
   b.setAttribute('aria-label', vcOn ? V.stop : V.mic);
   $('vcSt').classList.toggle('on', vcOn);
 }
-/* 1.79 (choix d'Arnaud) : écoute continue. Le micro reste ouvert jusqu'au toucher sur le micro (ou 10 s sans parole) :
+/* 1.80 (choix d'Arnaud) : écoute continue. Le micro reste ouvert jusqu'au toucher sur le micro (ou 10 s sans parole) :
    une pause ne le coupe plus. Le navigateur arrête parfois l'écoute de lui-même (Android, silence) : on la relance aussitôt.
    Ce qui est dicté s'ajoute à l'endroit du curseur (ou à la fin), sans jamais effacer le texte déjà là. */
 const VC_SILENCE = 10000;

@@ -765,7 +765,7 @@ body.navhide .toast,body.navhide .copybox{bottom:calc(var(--th,190px) - var(--nh
 .vc-mic:disabled{opacity:.45;border-color:var(--line);color:var(--muted)}
 @keyframes vcPulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--gold) 45%,transparent)}50%{box-shadow:0 0 0 9px color-mix(in srgb,var(--gold) 0%,transparent)}}
 .vc-st.err{color:var(--neg)}
-/* 1.79 : croix pour vider le texte */
+/* 1.80 : croix pour vider le texte */
 .vc-tx{position:relative}
 .vc-clr{position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;border:0;background:color-mix(in srgb,var(--ink) 12%,transparent);color:var(--ink);display:grid;place-items:center;padding:0}
 .vc-clr[hidden]{display:none}
@@ -1282,7 +1282,7 @@ if (typeof module !== 'undefined') module.exports = WTEngine;
 <script>
 {
 const KEY = 'wanaturf.v1';
-const APPVER = { v: '1.79', d: '2026-12-17' };
+const APPVER = { v: '1.80', d: '2026-12-17' };
 const dchipTxt = (c, on) => on ? t().cut + ' ' + cutTxt(c) : t().cut;
 const cutTxt = c => (c > 0 ? '−' : '') + Math.round(c * 100) + lc().pct;
 const CLOTH = [['#D7263D','#fff'],['#F2F2EE','#111'],['#1F5FBF','#fff'],['#F6D02F','#111'],['#1E8A4C','#fff'],['#141414','#F6D02F'],['#F28C28','#111'],['#F4A6C1','#111'],['#2BB3B1','#111'],['#6B3FA0','#fff'],['#A3A8AE','#6E0B1C'],['#B5D334','#111'],['#7A4A2A','#fff'],['#7B1E3A','#F6D02F'],['#C8B88A','#111'],['#8EC5F0','#7A0F22'],['#22337A','#fff'],['#1F4D2B','#F6D02F'],['#3B5BDB','#fff'],['#D4A017','#111']];
@@ -4439,7 +4439,7 @@ function vcPaintMic() {
   b.setAttribute('aria-label', vcOn ? V.stop : V.mic);
   $('vcSt').classList.toggle('on', vcOn);
 }
-/* 1.79 (choix d'Arnaud) : écoute continue. Le micro reste ouvert jusqu'au toucher sur le micro (ou 10 s sans parole) :
+/* 1.80 (choix d'Arnaud) : écoute continue. Le micro reste ouvert jusqu'au toucher sur le micro (ou 10 s sans parole) :
    une pause ne le coupe plus. Le navigateur arrête parfois l'écoute de lui-même (Android, silence) : on la relance aussitôt.
    Ce qui est dicté s'ajoute à l'endroit du curseur (ou à la fin), sans jamais effacer le texte déjà là. */
 const VC_SILENCE = 10000;

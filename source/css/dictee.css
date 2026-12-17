@@ -8,6 +8,11 @@
 .vc-mic:disabled{opacity:.45;border-color:var(--line);color:var(--muted)}
 @keyframes vcPulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--gold) 45%,transparent)}50%{box-shadow:0 0 0 9px color-mix(in srgb,var(--gold) 0%,transparent)}}
 .vc-st.err{color:var(--neg)}
+/* 1.79 : croix pour vider le texte */
+.vc-tx{position:relative}
+.vc-clr{position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;border:0;background:color-mix(in srgb,var(--ink) 12%,transparent);color:var(--ink);display:grid;place-items:center;padding:0}
+.vc-clr[hidden]{display:none}
+.vc-tx #vcText{padding-right:40px}
 #vcText{width:100%;min-height:64px;resize:vertical;border-radius:12px;border:1px solid var(--line);background:var(--field);color:var(--ink);padding:10px 12px;font:16px/1.4 'Barlow',sans-serif;box-sizing:border-box}
 .vc-ex{font-size:12.5px;color:var(--muted);margin:-4px 2px 0}
 .vc-list{display:flex;flex-wrap:wrap;gap:6px;min-height:0;margin:0;padding:0;list-style:none}
@@ -43,6 +48,7 @@
 @keyframes vcBar{0%,100%{height:6px}50%{height:22px}}
 @media (prefers-reduced-motion:reduce){.vc-wave i{animation:none;height:14px}#voiceSheet .vc-mic.on{animation:none}}
 #voiceSheet #vcText{min-height:60px;resize:none;border-radius:16px;font-size:17px;text-align:center;padding:12px 14px}
+#voiceSheet .vc-tx #vcText{padding-left:40px;padding-right:40px}
 #voiceSheet #vcText:focus{outline:0;border-color:var(--gold);box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 35%,transparent)}
 .vc-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:-2px}
 .vc-chips span{padding:5px 10px;border-radius:999px;border:1px solid var(--line);font-size:12.5px;color:var(--muted)}

@@ -191,6 +191,9 @@ CMDS = [
   ('débloque le 3', 'turf', 'fr', [('unlock', True)], []), ('libère la mise', 'turf', 'fr', [('unlock', True)], []),
   ('fixe la mise du 3 à 20', 'turf', 'fr', [('lock', {'lab': '3', 'amt': 20})], []),
   ('la cote du 3 à 5', 'turf', 'fr', [], [('3', '5')]), ('mets PSG à 2,10', 'sport', 'fr', [], [('PSG', '2,10')]),
+  # 1.84 (Arnaud) : « concernant le pari de Toulon, la mise doit être remboursée »
+  ('concernant le pari de Toulon, la mise doit être remboursée', 'sport', 'fr', [], [('Toulon', '')]), ('le pari de Toulon est remboursé', 'sport', 'fr', [], [('Toulon', '')]),
+  ('la mise du 3 doit être remboursée', 'turf', 'fr', [], [('3', '')]),
   # sans commande : rien ne doit être pris pour une commande
   ('numéro 3 à 4,5 numéro 7 à 8 mise 100 euros', 'turf', 'fr', [], [('3', '4,5'), ('7', '8')]),
   ('PSG 2,10 nul 3,40 France 3,60', 'sport', 'fr', [], [('PSG', '2,10'), ('Nul', '3,40'), ('France', '3,60')]),

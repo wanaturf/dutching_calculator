@@ -73,6 +73,16 @@ with sync_playwright() as p:
         check(f'{w} croix vide le texte', val() == '' and pg.is_hidden('#vcClr'), val())
         pg.click('#vcMic'); pg.clock.run_for(100)
         pg.evaluate("__say([['numéro 2 à 3', true]])"); pg.clock.run_for(50)
+        # 1.84 : « efface tout » à la voix vide la liste tout de suite, sans valider, et l'écoute continue
+        pg.click('#vcGo'); pg.clock.run_for(400)
+        rows = lambda: pg.evaluate("() => { const s = JSON.parse(localStorage.getItem('wanaturf.v1')); return s.vols[s.vol].rows.filter(r => r.odds).length; }")
+        pg.evaluate(f"document.querySelector('{mic}').click()"); pg.clock.run_for(100)
+        check(f'{w} liste remplie avant « efface tout »', rows() >= 1, rows())
+        pg.evaluate("__say([['efface tout', true]])"); pg.clock.run_for(100)
+        check(f'{w} « efface tout » vide la liste sans valider', rows() == 0 and val() == '' and on() and pg.is_visible('#voiceSheet'), [rows(), val(), on()])
+        check(f'{w} message « Liste vidée »', 'vidée' in pg.text_content('#vcMsg'), pg.text_content('#vcMsg'))
+        pg.evaluate("__say([['efface tout', true], ['numéro 5 à 6', true]])"); pg.clock.run_for(50)
+        check(f'{w} nouvelle dictée aussitôt', val() == 'numéro 5 à 6', val())
         pg.click('#vcCancel'); pg.clock.run_for(200)
         st = [pg.is_hidden('#voiceSheet'), on(), pg.evaluate("window.__srs[window.__srs.length-1].state")]
         check(f'{w} fermer arrête sans relancer', st == [True, False, 'off'], st)

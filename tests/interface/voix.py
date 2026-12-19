@@ -179,7 +179,7 @@ CMDS = [
   ('lock number 3 at 20', 'turf', 'en', [('lock', {'lab': '3', 'amt': 20})], []),
   ('open the legal notice', 'turf', 'en', [('legal', True)], []),
   ('turn off analytics', 'turf', 'en', [('stats', False)], []),
-  # 1.82 : corrections après coup
+  # 1.83 : corrections après coup
   ('annule', 'turf', 'fr', [('undo', True)], []), ('annule la dernière correction', 'turf', 'fr', [('undo', True)], []), ('undo', 'turf', 'en', [('undo', True)], []),
   ('efface la cote du 3', 'turf', 'fr', [('clearodds', {'lab': '3'})], []), ('vide le 3', 'turf', 'fr', [('clearrow', {'lab': '3'})], []),
   ('échange le 3 et le 5', 'turf', 'fr', [('swap', {'a': '3', 'b': '5'})], []), ('swap PSG and Arsenal', 'sport', 'en', [('swap', {'a': 'PSG', 'b': 'Arsenal'})], []),
@@ -311,7 +311,7 @@ with sync_playwright() as p:
     if shots: pg3.screenshot(path=f'{shots}/voix-commandes-390.png')
     pg3.click('#vcCancel')
     check('sans erreur (commandes)', not pg3._errs, pg3._errs)
-    # 1.82 : corrections après coup, sur la liste à l'écran
+    # 1.83 : corrections après coup, sur la liste à l'écran
     pg4 = page(w=390)
     pg4.evaluate("document.querySelector('#tabbar button[data-vol=turf]').click()"); pg4.wait_for_timeout(100)
     def say4(t, wait=300):
@@ -334,7 +334,7 @@ with sync_playwright() as p:
     pg4.fill('#vcText', 'la deuxième ligne remboursée, augmente la mise de 10, mets le 7 en bas'); pg4.wait_for_timeout(80)
     if shots: pg4.screenshot(path=f'{shots}/voix-corrections-390.png')
     pg4.click('#vcCancel')
-    check('sans erreur (corrections 1.82)', not pg4._errs, pg4._errs)
+    check('sans erreur (corrections 1.83)', not pg4._errs, pg4._errs)
     # panneau : sans reconnaissance vocale (Chromium sans micro) on tape la phrase, puis « Remplir la liste »
     for w, h, scheme in ((360, 740, 'dark'), (390, 844, 'light'), (1024, 768, 'dark'), (1440, 900, 'light')):
         pg = page(w=w, h=h, scheme=scheme)

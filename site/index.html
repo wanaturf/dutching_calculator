@@ -1299,7 +1299,7 @@ if (typeof module !== 'undefined') module.exports = WTEngine;
 <script>
 {
 const KEY = 'wanaturf.v1';
-const APPVER = { v: '1.82', d: '2026-12-19' };
+const APPVER = { v: '1.83', d: '2026-12-19' };
 const dchipTxt = (c, on) => on ? t().cut + ' ' + cutTxt(c) : t().cut;
 const cutTxt = c => (c > 0 ? '−' : '') + Math.round(c * 100) + lc().pct;
 const CLOTH = [['#D7263D','#fff'],['#F2F2EE','#111'],['#1F5FBF','#fff'],['#F6D02F','#111'],['#1E8A4C','#fff'],['#141414','#F6D02F'],['#F28C28','#111'],['#F4A6C1','#111'],['#2BB3B1','#111'],['#6B3FA0','#fff'],['#A3A8AE','#6E0B1C'],['#B5D334','#111'],['#7A4A2A','#fff'],['#7B1E3A','#F6D02F'],['#C8B88A','#111'],['#8EC5F0','#7A0F22'],['#22337A','#fff'],['#1F4D2B','#F6D02F'],['#3B5BDB','#fff'],['#D4A017','#111']];
@@ -4019,7 +4019,7 @@ const VC_VTF = "(?:(?:les[\\s']+)?(?:paris|bets|betting)[\\s']+)?(?:hippiques?|t
 const VC_VART = "(?:(?:le|les|la|l|the|die|den|i|gli|il|los|las|el)[\\s']+)?(?:(?:volets?|onglets?|tabs?|reiter|bereiche?|sezion[ei]|schede|secci(?:on|ones)|pestanas?|flikar?|flikarna|faner?|fanene|版面)[\\s']+)?";
 const VC_VWAY = "(?:volets|onglets|tabs|reiter|bereiche|sezioni|schede|secciones|pestanas|flikar|flikarna|faner|fanene|版面)";
 const vcVolOf = m => new RegExp(VC_CB + '(?:' + VC_VSP + ')' + VC_CE, 'u').test(m) && !new RegExp(VC_CB + '(?:' + VC_VTF + ')' + VC_CE, 'u').test(m) ? 'sport' : 'turf';
-/* 1.82 : montants à la voix (« augmente la mise de 20 », « double le gain visé ») et libellé d'une ligne citée */
+/* 1.83 : montants à la voix (« augmente la mise de 20 », « double le gain visé ») et libellé d'une ligne citée */
 const VC_AART = "(?:(?:la|le|l|ma|mon|the|my|die|den|meinen|il|el|mi|min)[\\s']+)?";
 const VC_AW = "(mises?(?:[\\s']+(?:totale|fixe|globale))?|stakes?|total|budget|einsatz|puntata|apuesta|insats(?:en)?|innsats(?:en)?|gains?(?:[\\s']+(?:vise|visee|brut))?|objectif|target|profit|gewinn|zielgewinn|vincita|guadagno|ganancia|beneficio|vinst(?:en)?|gevinst(?:en)?)";
 const VC_ANUM = "(\\d+(?:[.,]\\d+)?|" + VC_NUMW + ")(?:[\\s']*(?:€|£|\\$|euros?|livres?|pounds?|dollars?|kr|chf|francs?))?";
@@ -4030,7 +4030,7 @@ const VC_CMDS = [
     + "|(?:" + VC_VSP + "|" + VC_VTF + ")[\\s']+(?:en[\\s']+premier|d[\\s']+abord|first|zuerst|per[\\s']+prim[oa]|primero|forst|排先)"
     + "|(?:" + VC_VART.replace("(?:(?:le|", "(?:(?:mets|met|place|put|setze|metti|pon|satt|sett)[\\s']+)?(?:(?:le|") + ")(?:" + VC_VSP + "|" + VC_VTF + ")[\\s']+(?:en[\\s']+)?(?:premier|premiere)(?:[\\s']+position)?"),
     m => /inverse|echange|swap|reverse|tausch|inverti|invierte|byt|對調/.test(m) ? 'swap' : 'f:' + vcVolOf(m)],
-  /* 1.82 (demande d'Arnaud) : corrections après coup. Les places (« la 2e ligne ») sont déjà devenues « numéro 7 » ou « #2 » (vcRefs). */
+  /* 1.83 (demande d'Arnaud) : corrections après coup. Les places (« la 2e ligne ») sont déjà devenues « numéro 7 » ou « #2 » (vcRefs). */
   ['undo', () => vcRe0("^[\\s,.!]*(?:(?:annule|annuler|annulez|defais|defaire|undo|revert|mach[\\s']+(?:das[\\s']+)?ruckgangig|ruckgangig|annulla|deshacer|deshaz|angra|angre|復原|撤銷)(?:[\\s']+(?:ca|cela|tout|ce|que|j|ai|dit|la|le|l|ma|mon|derniere|dernier|the|last|that|it|this|my|die|letzte|l|ultima|el|la|det|den|siste|sista|senaste))*(?:[\\s']+(?:correction|modification|modif|changement|action|change|edit|anderung|correzione|modifica|cambio|correccion|andring|endring|endringen|andringen))?|(?:retour|reviens|revenir)[\\s']+en[\\s']+arriere|go[\\s']+back|zuruck|torna[\\s']+indietro|vuelve[\\s']+atras|ga[\\s']+tillbaka|ga[\\s']+tilbake)[\\s,.!]*$"), () => true],
   ['clearodds', () => vcRe0("(?:efface|effacer|supprime|supprimer|enleve|enlever|retire|retirer|vide|vider|clear|delete|remove|erase|losche|loschen|entferne|cancella|togli|borra|quita|ta[\\s']+bort|radera|fjern|slett)[\\s']+(?:(?:la|les|le|l|the|die|den|il|el|lo)[\\s']+)?(?:cotes?|odds|price|quote|quota|cuota|kvoten?|oddset)[\\s']+(?:(?:du|de|la|l|des|of|for|on|von|vom|der|del|della|di|for|pa|til|the|numero|no|n|le)[\\s']+)+(#?[\\p{L}\\p{N}]+)"),
     (m, g, sport, o) => vcLabOf(g, sport, o)],
@@ -4082,7 +4082,7 @@ const VC_CMDS = [
   ['reg', () => vcRe0("(?:(?:la[\\s']+)?(?:region|pays|country|land|paese|pais|地區)(?:[\\s']+(?:en|in|to|a|:))?|(?:je[\\s']+suis|je[\\s']+joue|i[\\s']+am|i[\\s']+bet|i[\\s']+play)[\\s']+(?:en|au|aux|in|a))[\\s']+(?:(?:la|le|les|l|the)[\\s']+)?(?:" + vcRegW().map(x => vcEsc(x[0])).join('|') + ")"),
     m => { const n = m.replace(/[-’']/g, ' ').replace(/\s+/g, ' '); const f = vcRegW().find(x => n.endsWith(' ' + x[0]) || n === x[0]); return f ? f[1] : null; }]
 ].map(([k, re, val]) => ({ k, re: null, mk: re, val }));
-/* 1.82 (demande d'Arnaud : corriger le pari après coup à la voix) : désigner une ligne par sa place (« la deuxième ligne », « la 2e »,
+/* 1.83 (demande d'Arnaud : corriger le pari après coup à la voix) : désigner une ligne par sa place (« la deuxième ligne », « la 2e »,
    « ligne 2 » = la place, alors que « le 2 » reste le numéro, « la dernière », « l'avant-dernière »), ou par « celui-là » (la dernière citée).
    vcRefs remplace ces mots par une forme déjà comprise : « numéro 7 » en Turf (le numéro affiché sur cette ligne), « #2 » en Sport.
    vcFix remet ensuite les tournures de correction dans l'ordre que lit parseVoice (« enlève la décote du 7 » → « 7 sans décote »). */
@@ -4304,9 +4304,9 @@ function zhSeg(t) {
 function parseVoice(text, o) {
   o = o || {};
   text = zhSeg(text);
-  const F = vcRefs(text, (o.vol || S.vol) === 'sport'); text = F.s;  // 1.82 : « la deuxième ligne », « la dernière », « celui-là »
+  const F = vcRefs(text, (o.vol || S.vol) === 'sport'); text = F.s;  // 1.83 : « la deuxième ligne », « la dernière », « celui-là »
   const C = vcCmds(text, (o.vol || S.vol) === 'sport');  // 1.68 : commandes de toute l'appli
-  const X = vcFix(C.rest); text = X.s;  // 1.82 : « enlève la décote du 7 », « décote 30 sur le 7 », « la cote du 3 à 5 »
+  const X = vcFix(C.rest); text = X.s;  // 1.83 : « enlève la décote du 7 », « décote 30 sur le 7 », « la cote du 3 à 5 »
   let fmt = o.fmt || S.oddsFmt, sport = (o.vol || S.vol) === 'sport';
   const T = vcTokens(text, o.lang || S.lang), used = new Array(T.length).fill(false), res = { rows: [], mode: null, total: null, target: null, comm: null, miss: [] };
   const isSkip = x => x && x.k === 'w' && vcIs(x.key, 'skip');
@@ -4510,7 +4510,7 @@ function parseVoice(text, o) {
         // « … remboursé, le 9 à 12 » : un nombre suivi de « à » et d'une cote est le numéro suivant, pas la cote de celui-ci
         let q = k + 1; while (T[q] && (isSkip(T[q]) || T[q].k === 'cm')) q++;
         const nextLab = T[k] && T[k].k === 'num' && T[k].int && T[q] && T[q].k === 'at' && vcOddsTok(T[q + 1]);
-        // « le 3 décote 20 et le 7 décote 10 » : après « remboursé » ou « décote », « et le 7 » commence une autre sélection (1.82)
+        // « le 3 décote 20 et le 7 décote 10 » : après « remboursé » ou « décote », « et le 7 » commence une autre sélection (1.83)
         const newSel = hasMod(j + 1, k) && T.slice(j + 1, k).some((z, q) => (z.k === 'w' && ['et', 'and', 'puis', 'then', 'und', 'e', 'y', 'och', 'og'].includes(z.key) && T.slice(j + 1, j + 1 + q).some(w => w.k === 'mod')));
         if (vcOddsTok(T[k]) && !used[k] && !nextLab && !newSel) { push(String(n.v), T[k], i, k); i = k; continue; }
         if (newSel) { pushBare(String(n.v), i, k - 1); i = k - 1; continue; }
@@ -4658,7 +4658,7 @@ function vcStop(auto) { if (!auto) vcWant = false; clearTimeout(vcSil); try { if
 function vcClrShow() { $('vcClr').hidden = !$('vcText').value; }
 /* lignes déjà à l'écran visées par une phrase sans cote (« numéro 5 remboursé ») */
 const vcFind = lab => { if (/^#\d+$/.test(lab)) { const i = +lab.slice(1) - 1; return i < S.rows.length ? i : -1; } const k = vcKey(String(lab).trim()); return S.rows.findIndex((r, i) => sp() ? vcKey((r.name || '').trim()) === k && k !== '' : String(label(r, i)) === String(lab)); };
-const vcRefTxt = lab => { const L = t(); if (/^#\d+$/.test(lab)) { const r = S.rows[+lab.slice(1) - 1]; return sp() ? (r && (r.name || '').trim()) || L.outcome + ' ' + lab.slice(1) : lab.slice(1); } return sp() ? lab : L.no + ' ' + lab; };  // 1.82 : « #2 » = 2e ligne
+const vcRefTxt = lab => { const L = t(); if (/^#\d+$/.test(lab)) { const r = S.rows[+lab.slice(1) - 1]; return sp() ? (r && (r.name || '').trim()) || L.outcome + ' ' + lab.slice(1) : lab.slice(1); } return sp() ? lab : L.no + ' ' + lab; };  // 1.83 : « #2 » = 2e ligne
 const vcNum = x => lc().dc === ',' ? String(x).replace('.', ',') : String(x);
 const vcEmpty = r => !r.num && !r.name && !r.odds && !r.cut && !r.refund && !r.manual;
 function vcShow() {
@@ -4730,7 +4730,7 @@ function closeVoice() {
 function vcFill() {
   if (!vcRes) return;
   mz('dictee', { etape: 'remplie', reconnaissance: SR ? vcLang() : 'clavier' });
-  if (vcRes.cmds.some(c => c.k === 'undo')) { closeVoice(); vcUndo(); return; }  // 1.82 : « annule » défait la dernière correction dictée
+  if (vcRes.cmds.some(c => c.k === 'undo')) { closeVoice(); vcUndo(); return; }  // 1.83 : « annule » défait la dernière correction dictée
   if (vcRes.vol && vcRes.vol !== S.vol) { setVol(vcRes.vol); vcRes = parseVoice($('vcText').value); }  // 1.52 : changer de volet d'abord
   if (vcRes.cmds.some(c => VC_SETS.includes(c.k))) { const fr = vcRes.fresh; vcRunSet(vcRes); vcRes = parseVoice($('vcText').value); vcRes.fresh = fr; }  // 1.68 : réglages avant les lignes
   const R = vcRes, before = JSON.stringify({ rows: S.rows, mode: S.mode, total: S.total, target: S.target, commOn: S.commOn, rate: S.rate }), vol = S.vol;
@@ -4776,7 +4776,7 @@ function vcFill() {
   if (R.total != null) { S.mode = 'stake'; S.total = vcNum(R.total); }
   if (R.target != null) { S.mode = 'target'; S.target = vcNum(R.target); }
   if (R.comm) { S.commOn = R.comm.on; if (R.comm.rate != null) S.rate = vcNum(R.comm.rate); }
-  R.cmds.forEach(c => {  // 1.82 : vider, effacer la cote, échanger, déplacer, plus de décote, augmenter ou baisser un montant
+  R.cmds.forEach(c => {  // 1.83 : vider, effacer la cote, échanger, déplacer, plus de décote, augmenter ou baisser un montant
     const v = c.v, i = v && v.lab != null ? vcFind(v.lab) : -1, r = S.rows[i];
     if (c.k === 'nocut') S.rows.forEach(x => { if (x.cut) { x.cut = ''; x.showCut = false; n++; } });
     else if ((c.k === 'clearodds' || c.k === 'clearrow') && r) { r.odds = ''; if (c.k === 'clearrow') Object.assign(r, { cut: '', showCut: false, refund: false, manual: false, manualStake: '', floor: false }); n++; }
@@ -4802,7 +4802,7 @@ function vcFill() {
   const back = vcLast = { vol, before };
   toast(R.fresh ? VT().filled(n) : R.clear && !n && !R.rows.length ? t().cleared : VT().apply + ' ✓', () => { if (S.vol !== vol) return; vcRestore(back); if (vcLast === back) vcLast = null; });
 }
-/* 1.82 : « annule » (choix d'Arnaud : un seul pas) défait la dernière modification dictée, même fenêtre fermée, tant que l'appli reste ouverte */
+/* 1.83 : « annule » (choix d'Arnaud : un seul pas) défait la dernière modification dictée, même fenêtre fermée, tant que l'appli reste ouverte */
 let vcLast = null;
 function vcRestore(L) {
   if (S.vol !== L.vol) setVol(L.vol);

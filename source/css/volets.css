@@ -22,7 +22,15 @@ body.typing .tabbar{display:none}
 body.navhide .tabbar{transform:translate(-50%,calc(100% - env(safe-area-inset-bottom)))}
 body.navhide .ticket{transform:translate(-50%,calc(var(--nh,0px) - env(safe-area-inset-bottom)))}
 body.navhide .toast,body.navhide .copybox{bottom:calc(var(--th,190px) - var(--nh,0px) + env(safe-area-inset-bottom) + 14px)}
+/* 1.84 (choix d'Arnaud) : barre cachée, le micro reste en petit rond doré flottant, en bas à droite, juste au-dessus du ticket */
+.vcfab{position:fixed;z-index:41;right:max(14px,calc(50% - 306px));bottom:calc(var(--th,190px) - var(--nh,0px) + env(safe-area-inset-bottom) + 10px);width:48px;height:48px;border-radius:50%;border:3px solid var(--bg);display:grid;place-items:center;background:var(--grad);color:#1A1405;box-shadow:0 6px 18px rgba(0,0,0,.35);opacity:0;transform:scale(.6);pointer-events:none;transition:opacity .2s,transform .2s}
+body.navhide .vcfab{opacity:1;transform:none;pointer-events:auto}
+body.navhide .tabmic .mc{opacity:0;transition:opacity .2s}
+body.typing .vcfab{display:none}
+.vcfab:active{transform:scale(.92)}
+:root[data-mode=light] .vcfab{background:#8F6F1A;color:#fff}
 }
+@media (min-width:1024px){.vcfab{display:none}}
 @media (min-width:1024px){
 .tabbar{position:static;z-index:auto;transform:none;width:auto;margin:0 auto 0 20px;padding:0;gap:6px;background:none;border:0;box-shadow:none!important}
 .tabbar button{flex:none;flex-direction:row;gap:8px;height:44px;padding:0 18px;border-radius:22px;font-size:15px;transition:background .2s,color .2s}

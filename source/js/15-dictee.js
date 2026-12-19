@@ -1039,6 +1039,7 @@ function vcOpenCmd(c) {
 }
 $('voiceBtn').addEventListener('click', openVoice);
 $('voiceTab').addEventListener('click', openVoice);
+$('voiceFab').addEventListener('click', openVoice);  // 1.84 : petit micro flottant quand la barre du bas est cachée
 $('vcCancel').addEventListener('click', closeVoice);
 $('vcHelp').addEventListener('click', () => { const box = $('vcHelpBox'); box.hidden = !box.hidden; $('vcHelp').setAttribute('aria-expanded', String(!box.hidden)); });
 $('vcClose').addEventListener('click', closeVoice);

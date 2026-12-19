@@ -127,6 +127,7 @@ html,body{overscroll-behavior-y:contain}
     <div><h1 class="wt"><svg class="word" role="img" aria-label="Equilibet"><use href="#wrd"/></svg></h1><p data-t="subtitle">Répartis tes mises</p></div>
   </div>
   <nav class="tabbar" id="tabbar"><button type="button" data-vol="turf"><span class="ic"><svg class="vi" aria-hidden="true"><use href="#emb"/></svg></span><span data-t="volTurf">Paris hippiques</span></button><button type="button" class="tabmic" id="voiceTab" aria-haspopup="dialog"><span class="mc"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><span class="ml" id="voiceTabL">Dicter</span></button><button type="button" data-vol="sport"><span class="ic"><svg class="vi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.6l4.2 3-1.6 4.9H9.4l-1.6-4.9z"/><path d="M12 3v4.6M16.2 10.6l4.4-1.4M14.6 15.5l2.7 3.8M9.4 15.5l-2.7 3.8M7.8 10.6L3.4 9.2"/></svg></span><span data-t="volSport">Paris sportifs</span></button></nav>
+  <button type="button" class="vcfab" id="voiceFab" aria-haspopup="dialog" aria-label="Dicter" tabindex="-1"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
   <div class="prefs"><button type="button" class="pill prefbtn" id="prefBtn" aria-haspopup="dialog"><span id="prefSum"></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
   <button type="button" class="pill b18h" id="rgHead" aria-haspopup="dialog"><span id="rgAge4">18+</span></button>
   <button type="button" class="pill gear" id="gear" aria-haspopup="dialog"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg></button>
@@ -629,7 +630,15 @@ body.typing .tabbar{display:none}
 body.navhide .tabbar{transform:translate(-50%,calc(100% - env(safe-area-inset-bottom)))}
 body.navhide .ticket{transform:translate(-50%,calc(var(--nh,0px) - env(safe-area-inset-bottom)))}
 body.navhide .toast,body.navhide .copybox{bottom:calc(var(--th,190px) - var(--nh,0px) + env(safe-area-inset-bottom) + 14px)}
+/* 1.84 (choix d'Arnaud) : barre cachée, le micro reste en petit rond doré flottant, en bas à droite, juste au-dessus du ticket */
+.vcfab{position:fixed;z-index:41;right:max(14px,calc(50% - 306px));bottom:calc(var(--th,190px) - var(--nh,0px) + env(safe-area-inset-bottom) + 10px);width:48px;height:48px;border-radius:50%;border:3px solid var(--bg);display:grid;place-items:center;background:var(--grad);color:#1A1405;box-shadow:0 6px 18px rgba(0,0,0,.35);opacity:0;transform:scale(.6);pointer-events:none;transition:opacity .2s,transform .2s}
+body.navhide .vcfab{opacity:1;transform:none;pointer-events:auto}
+body.navhide .tabmic .mc{opacity:0;transition:opacity .2s}
+body.typing .vcfab{display:none}
+.vcfab:active{transform:scale(.92)}
+:root[data-mode=light] .vcfab{background:#8F6F1A;color:#fff}
 }
+@media (min-width:1024px){.vcfab{display:none}}
 @media (min-width:1024px){
 .tabbar{position:static;z-index:auto;transform:none;width:auto;margin:0 auto 0 20px;padding:0;gap:6px;background:none;border:0;box-shadow:none!important}
 .tabbar button{flex:none;flex-direction:row;gap:8px;height:44px;padding:0 18px;border-radius:22px;font-size:15px;transition:background .2s,color .2s}
@@ -1299,7 +1308,7 @@ if (typeof module !== 'undefined') module.exports = WTEngine;
 <script>
 {
 const KEY = 'wanaturf.v1';
-const APPVER = { v: '1.83', d: '2026-12-19' };
+const APPVER = { v: '1.84', d: '2026-12-19' };
 const dchipTxt = (c, on) => on ? t().cut + ' ' + cutTxt(c) : t().cut;
 const cutTxt = c => (c > 0 ? '−' : '') + Math.round(c * 100) + lc().pct;
 const CLOTH = [['#D7263D','#fff'],['#F2F2EE','#111'],['#1F5FBF','#fff'],['#F6D02F','#111'],['#1E8A4C','#fff'],['#141414','#F6D02F'],['#F28C28','#111'],['#F4A6C1','#111'],['#2BB3B1','#111'],['#6B3FA0','#fff'],['#A3A8AE','#6E0B1C'],['#B5D334','#111'],['#7A4A2A','#fff'],['#7B1E3A','#F6D02F'],['#C8B88A','#111'],['#8EC5F0','#7A0F22'],['#22337A','#fff'],['#1F4D2B','#F6D02F'],['#3B5BDB','#fff'],['#D4A017','#111']];
@@ -1839,7 +1848,7 @@ function applyStatic() {
   root.dataset.vfirst = firstVol();
   paintTheme();
   { const vb = $('voiceBtn'), vl = { fr: 'Dicter la liste', en: 'Dictate the list', de: 'Liste diktieren', it: 'Detta la lista', es: 'Dictar la lista', sv: 'Diktera listan', nb: 'Dikter listen', zh: '口述清單' }[S.lang] || 'Dictate the list'; vb.setAttribute('aria-label', vl); vb.title = vl; $('voiceTab').setAttribute('aria-label', vl);
-    $('voiceTabL').textContent = { fr: 'Dicter', en: 'Dictate', de: 'Diktieren', it: 'Detta', es: 'Dictar', sv: 'Diktera', nb: 'Dikter', zh: '口述' }[S.lang] || 'Dictate'; }
+    $('voiceTabL').textContent = { fr: 'Dicter', en: 'Dictate', de: 'Diktieren', it: 'Detta', es: 'Dictar', sv: 'Diktera', nb: 'Dikter', zh: '口述' }[S.lang] || 'Dictate'; $('voiceFab').setAttribute('aria-label', $('voiceTabL').textContent); }
   document.querySelectorAll('[data-t]').forEach(el => { const v = L[el.dataset.t]; if (typeof v !== 'string') return; if (el.dataset.t === 'credit') el.innerHTML = v.replace('WanaCreations', '<svg class="wcw" role="img" aria-label="WanaCreations"><use href="#wcr"/></svg>'); else el.textContent = v; });
   document.querySelectorAll('[data-set]').forEach(b => b.setAttribute('aria-pressed', String(S[b.dataset.set] === b.dataset.val)));
   document.querySelectorAll('[data-g]').forEach(g => g.setAttribute('aria-label', L[g.dataset.g]));
@@ -4916,6 +4925,7 @@ function vcOpenCmd(c) {
 }
 $('voiceBtn').addEventListener('click', openVoice);
 $('voiceTab').addEventListener('click', openVoice);
+$('voiceFab').addEventListener('click', openVoice);  // 1.84 : petit micro flottant quand la barre du bas est cachée
 $('vcCancel').addEventListener('click', closeVoice);
 $('vcHelp').addEventListener('click', () => { const box = $('vcHelpBox'); box.hidden = !box.hidden; $('vcHelp').setAttribute('aria-expanded', String(!box.hidden)); });
 $('vcClose').addEventListener('click', closeVoice);

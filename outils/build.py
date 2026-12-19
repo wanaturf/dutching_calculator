@@ -17,8 +17,8 @@ import re
 import shutil
 from pathlib import Path
 
-VERSION = '1.81'
-DATE = '2026-12-17'
+VERSION = '1.82'
+DATE = '2026-12-19'
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / 'source'

@@ -179,6 +179,18 @@ CMDS = [
   ('lock number 3 at 20', 'turf', 'en', [('lock', {'lab': '3', 'amt': 20})], []),
   ('open the legal notice', 'turf', 'en', [('legal', True)], []),
   ('turn off analytics', 'turf', 'en', [('stats', False)], []),
+  # 1.82 : corrections après coup
+  ('annule', 'turf', 'fr', [('undo', True)], []), ('annule la dernière correction', 'turf', 'fr', [('undo', True)], []), ('undo', 'turf', 'en', [('undo', True)], []),
+  ('efface la cote du 3', 'turf', 'fr', [('clearodds', {'lab': '3'})], []), ('vide le 3', 'turf', 'fr', [('clearrow', {'lab': '3'})], []),
+  ('échange le 3 et le 5', 'turf', 'fr', [('swap', {'a': '3', 'b': '5'})], []), ('swap PSG and Arsenal', 'sport', 'en', [('swap', {'a': 'PSG', 'b': 'Arsenal'})], []),
+  ('mets le 5 en premier', 'turf', 'fr', [('move', {'lab': '5', 'to': 'top'})], []), ('PSG en bas', 'sport', 'fr', [('move', {'lab': 'PSG', 'to': 'bottom'})], []),
+  ('augmente la mise de 20', 'turf', 'fr', [('amt', {'f': 'stake', 'op': '+', 'n': 20})], []), ('baisse le gain visé de 10 €', 'turf', 'fr', [('amt', {'f': 'target', 'op': '-', 'n': 10})], []),
+  ('double la mise', 'turf', 'fr', [('amt', {'f': 'stake', 'op': '*', 'n': 2})], []), ('divise la mise par deux', 'turf', 'fr', [('amt', {'f': 'stake', 'op': '/', 'n': 2})], []),
+  ('ajoute 20 à la mise', 'turf', 'fr', [('amt', {'f': 'stake', 'op': '+', 'n': 20})], []), ('increase the stake by 20', 'turf', 'en', [('amt', {'f': 'stake', 'op': '+', 'n': 20})], []),
+  ('plus de décote', 'turf', 'fr', [('nocut', True)], []), ('no more cuts', 'turf', 'en', [('nocut', True)], []),
+  ('débloque le 3', 'turf', 'fr', [('unlock', True)], []), ('libère la mise', 'turf', 'fr', [('unlock', True)], []),
+  ('fixe la mise du 3 à 20', 'turf', 'fr', [('lock', {'lab': '3', 'amt': 20})], []),
+  ('la cote du 3 à 5', 'turf', 'fr', [], [('3', '5')]), ('mets PSG à 2,10', 'sport', 'fr', [], [('PSG', '2,10')]),
   # sans commande : rien ne doit être pris pour une commande
   ('numéro 3 à 4,5 numéro 7 à 8 mise 100 euros', 'turf', 'fr', [], [('3', '4,5'), ('7', '8')]),
   ('PSG 2,10 nul 3,40 France 3,60', 'sport', 'fr', [], [('PSG', '2,10'), ('Nul', '3,40'), ('France', '3,60')]),
@@ -299,6 +311,30 @@ with sync_playwright() as p:
     if shots: pg3.screenshot(path=f'{shots}/voix-commandes-390.png')
     pg3.click('#vcCancel')
     check('sans erreur (commandes)', not pg3._errs, pg3._errs)
+    # 1.82 : corrections après coup, sur la liste à l'écran
+    pg4 = page(w=390)
+    pg4.evaluate("document.querySelector('#tabbar button[data-vol=turf]').click()"); pg4.wait_for_timeout(100)
+    def say4(t, wait=300):
+        pg4.click('#voiceTab'); pg4.wait_for_timeout(150); pg4.fill('#vcText', t); pg4.wait_for_timeout(80); pg4.click('#vcGo'); pg4.wait_for_timeout(wait)
+        return pg4.evaluate("() => { const s = JSON.parse(localStorage.getItem('wanaturf.v1')); const v = s.vols[s.vol]; return { v, rows: v.rows.filter(r => r.num || r.name || r.odds).map(r => (r.num || r.name) + '@' + r.odds + (r.refund ? 'R' : '') + (r.cut ? 'D' + r.cut : '') + (r.manual ? 'L' + r.manualStake : '')) }; }")
+    st = say4('numéro 3 à 5, numéro 7 à 8, numéro 9 à 12, mise 100')
+    for t, exp in (('la deuxième ligne est remboursée', ['3@5', '7@8R', '9@12']), ('annule', ['3@5', '7@8', '9@12']), ('le dernier ne court pas', ['3@5', '7@8', '9@12R']),
+                   ("le 9 n'est plus remboursé", ['3@5', '7@8', '9@12']), ('décote 30 sur le 7', ['3@5', '7@8D0.3', '9@12']), ('enlève la décote du 7', ['3@5', '7@8', '9@12']),
+                   ('la cote du 3 à 6', ['3@6', '7@8', '9@12']), ('verrouille la 2e ligne à 20', ['3@6', '7@8L20', '9@12']), ('débloque le 7', ['3@6', '7@8', '9@12']),
+                   ('mets le 9 en premier', ['9@12', '3@6', '7@8']), ('échange le 3 et le 7', ['9@12', '7@8', '3@6']), ('vide la ligne 1', ['9@', '7@8', '3@6']),
+                   ('efface la ligne 1', ['7@8', '3@6'])):
+        st = say4(t); check(f'correction « {t} »', st['rows'] == exp, st['rows'])
+    st = say4('augmente la mise de 20'); check('augmente la mise de 20', st['v']['total'] == '120', st['v']['total'])
+    st = say4('double la mise'); check('double la mise', st['v']['total'] == '240', st['v']['total'])
+    st = say4('annule'); check('annule (montant)', st['v']['total'] == '120', st['v']['total'])
+    pg4.click('#voiceTab'); pg4.wait_for_timeout(150); pg4.fill('#vcText', 'annule'); pg4.wait_for_timeout(80)
+    check('rien à annuler (un seul pas)', pg4.is_disabled('#vcGo'), pg4.text_content('#vcList'))
+    pg4.fill('#vcText', 'la cinquième ligne est remboursée, échange le 3 et le 8'); pg4.wait_for_timeout(80)
+    miss = pg4.text_content('#vcMiss'); check('ligne absente signalée', 'cinquième' in miss and '8' in miss, miss)
+    pg4.fill('#vcText', 'la deuxième ligne remboursée, augmente la mise de 10, mets le 7 en bas'); pg4.wait_for_timeout(80)
+    if shots: pg4.screenshot(path=f'{shots}/voix-corrections-390.png')
+    pg4.click('#vcCancel')
+    check('sans erreur (corrections 1.82)', not pg4._errs, pg4._errs)
     # panneau : sans reconnaissance vocale (Chromium sans micro) on tape la phrase, puis « Remplir la liste »
     for w, h, scheme in ((360, 740, 'dark'), (390, 844, 'light'), (1024, 768, 'dark'), (1440, 900, 'light')):
         pg = page(w=w, h=h, scheme=scheme)
